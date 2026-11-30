@@ -59,6 +59,8 @@ public class RunTask extends BaseTask {
 
   private List<String> compileExtensions;
 
+  private List<String> watchDirs;
+
   private Integer port;
 
   /**
@@ -173,6 +175,15 @@ public class RunTask extends BaseTask {
         Path conf = project.getProjectDir().toPath().resolve("conf");
         joobyRun.addResource(conf);
         joobyRun.addWatchDir(conf, onFileChanged);
+
+        if (watchDirs != null) {
+          for (var watchDir : watchDirs) {
+            Path path = project.getProjectDir().toPath().resolve(watchDir).normalize();
+            if (!joobyRun.addWatchDir(path, onFileChanged)) {
+              getLogger().warn("Watch directory does not exist: " + path);
+            }
+          }
+        }
 
         // build classes
         binDirectories(project, sourceSet).forEach(joobyRun::addClasses);
@@ -340,6 +351,28 @@ public class RunTask extends BaseTask {
    */
   public void setWaitTimeBeforeRestart(Long waitTimeBeforeRestart) {
     this.waitTimeBeforeRestart = waitTimeBeforeRestart;
+  }
+
+  /**
+   * Additional directories to watch, resolved relative to each project directory. Changes are
+   * handled according to compileExtensions and restartExtensions.
+   *
+   * @return Additional directories to watch.
+   */
+  @Input
+  @org.gradle.api.tasks.Optional
+  public List<String> getWatchDirs() {
+    return watchDirs;
+  }
+
+  /**
+   * Set additional directories to watch. Extensions in compileExtensions trigger a build before
+   * restarting; extensions in restartExtensions only trigger a restart.
+   *
+   * @param watchDirs Directories, absolute or relative to each project directory.
+   */
+  public void setWatchDirs(List<String> watchDirs) {
+    this.watchDirs = watchDirs;
   }
 
   /**

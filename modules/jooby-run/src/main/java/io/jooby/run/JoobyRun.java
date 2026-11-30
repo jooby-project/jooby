@@ -309,8 +309,8 @@ public class JoobyRun {
     if (Files.exists(path)) {
       if (Files.isDirectory(path)) {
         watchDirs.put(path, callback);
+        return true;
       }
-      return true;
     }
     return false;
   }

@@ -11,6 +11,7 @@ import static org.apache.maven.plugins.annotations.ResolutionScope.COMPILE_PLUS_
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -24,8 +25,6 @@ import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.jooby.run.JoobyRun;
 import io.jooby.run.JoobyRunOptions;
@@ -43,8 +42,6 @@ import io.jooby.run.JoobyRunOptions;
     aggregator = true)
 @Execute(phase = PROCESS_CLASSES)
 public class RunMojo extends BaseMojo {
-
-  private static final Logger log = LoggerFactory.getLogger(RunMojo.class);
 
   static {
     /* Turn off shutdown hook on Server. */
@@ -65,6 +62,13 @@ public class RunMojo extends BaseMojo {
   @Parameter(property = "jooby.compileExtensions")
   private List<String> compileExtensions;
 
+  /**
+   * File extensions that force recompilation by touching the main Java source before building.
+   * Extensions are specified without a leading dot.
+   */
+  @Parameter(property = "jooby.recompileExtensions")
+  private List<String> recompileExtensions;
+
   /** Application port. */
   @Parameter(property = "jooby.port")
   private Integer port;
@@ -80,6 +84,13 @@ public class RunMojo extends BaseMojo {
   @Parameter(property = "jooby.useSingleClassLoader")
   private boolean useSingleClassLoader;
 
+  /**
+   * Additional directories to watch for file changes. By default, only source directories and
+   * resources are watched.
+   */
+  @Parameter(property = "jooby.watchDirs")
+  private List<String> watchDirs;
+
   @Override
   protected void doExecute(List<MavenProject> projects, String mainClass) throws Throwable {
     Maven maven = getMaven();
@@ -90,9 +101,22 @@ public class RunMojo extends BaseMojo {
 
     Runtime.getRuntime().addShutdownHook(new Thread(joobyRun::shutdown));
 
+    var mainJava = mainJava(projects);
     BiConsumer<String, Path> onFileChanged =
         (event, path) -> {
-          if (options.isCompileExtension(path)) {
+          if (options.isCompileExtension(path) || isRecompileExtension(path)) {
+            if (isRecompileExtension(path)) {
+              if (mainJava != null) {
+                getLog().debug("Touching main class: " + mainJava);
+                try {
+                  Files.setLastModifiedTime(
+                      mainJava,
+                      java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
+                } catch (Exception x) {
+                  getLog().error("Failed to touch main class: " + mainJava, x);
+                }
+              }
+            }
             getLog().debug("Restarting application on file change: " + path);
             joobyRun.restart(
                 path,
@@ -120,19 +144,27 @@ public class RunMojo extends BaseMojo {
           }
         };
 
-    for (MavenProject project : projects) {
+    for (var project : projects) {
       getLog().debug("Adding project: " + project.getArtifactId());
 
       // main resources + conf, etc..
       resources(project, useTestScope)
-          .forEach(
-              file -> {
-                joobyRun.addResource(file);
-                joobyRun.addWatchDir(file, onFileChanged);
-              });
+          .forEach(file -> {
+            joobyRun.addResource(file);
+            joobyRun.addWatchDir(file, onFileChanged);
+          });
 
       // target/classes
       bin(project, useTestScope).forEach(joobyRun::addClasses);
+
+      if (watchDirs != null) {
+        for (var watchDir : watchDirs) {
+          Path path = project.getBasedir().toPath().resolve(watchDir);
+          if (!joobyRun.addWatchDir(path, onFileChanged)) {
+            getLog().warn("Watch directory does not exist: " + path);
+          }
+        }
+      }
 
       Set<Path> src = sourceDirectories(project, useTestScope);
       if (src.isEmpty()) {
@@ -153,9 +185,13 @@ public class RunMojo extends BaseMojo {
     JoobyRunOptions options = new JoobyRunOptions();
     options.setBasedir(project.getBasedir().toPath());
     options.setMainClass(mainClass);
-    if (compileExtensions != null) {
-      options.setCompileExtensions(compileExtensions);
+    var compileExt =
+        new ArrayList<>(
+            compileExtensions == null ? options.getCompileExtensions() : compileExtensions);
+    if (recompileExtensions != null) {
+      compileExt.addAll(recompileExtensions);
     }
+    options.setCompileExtensions(compileExt);
     options.setPort(port);
     options.setWaitTimeBeforeRestart(waitTimeBeforeRestart);
     options.setProjectName(session.getCurrentProject().getArtifactId());
@@ -212,6 +248,30 @@ public class RunMojo extends BaseMojo {
     this.useSingleClassLoader = useSingleClassLoader;
   }
 
+  public List<String> getWatchDirs() {
+    return watchDirs;
+  }
+
+  public void setWatchDirs(List<String> watchDirs) {
+    this.watchDirs = watchDirs;
+  }
+
+  /**
+   * @return File extensions that force recompilation by touching the main Java source before
+   *     building. Extensions are specified without a leading dot.
+   */
+  public List<String> getRecompileExtensions() {
+    return recompileExtensions;
+  }
+
+  /**
+   * @param recompileExtensions File extensions that force recompilation by touching the main Java
+   *     source before building. Extensions are specified without a leading dot.
+   */
+  public void setRecompileExtensions(List<String> recompileExtensions) {
+    this.recompileExtensions = recompileExtensions;
+  }
+
   protected void setUseTestScope(boolean useTestScope) {
     this.useTestScope = useTestScope;
   }
@@ -226,6 +286,18 @@ public class RunMojo extends BaseMojo {
     return DefaultMavenExecutionRequest.copy(session.getRequest()).setGoals(List.of(goal));
   }
 
+  private Path mainJava(List<MavenProject> projects) {
+    for (MavenProject mavenProject : projects) {
+      var mainJava =
+          Paths.get(mavenProject.getBuild().getSourceDirectory())
+              .resolve(getMainClass().replace('.', '/') + ".java");
+      if (Files.exists(mainJava)) {
+        return mainJava;
+      }
+    }
+    return null;
+  }
+
   private Set<Path> sourceDirectories(MavenProject project, boolean useTestScope) {
     Path eclipse = project.getBasedir().toPath().resolve(".classpath");
     if (Files.exists(eclipse)) {
@@ -237,6 +309,14 @@ public class RunMojo extends BaseMojo {
       return Set.of(Paths.get(project.getBuild().getTestSourceDirectory()), sourceDir);
     }
     return Collections.singleton(sourceDir);
+  }
+
+  private boolean isRecompileExtension(Path path) {
+    if (recompileExtensions != null) {
+      String filename = path.getFileName().toString();
+      return recompileExtensions.stream().anyMatch(ext -> filename.endsWith("." + ext));
+    }
+    return false;
   }
 
   @Override
