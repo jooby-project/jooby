@@ -17,7 +17,7 @@ public class JoobyModuleLoader extends ModuleLoader {
   }
 
   protected JoobyModuleFinder joobyModuleFinder() {
-    return (JoobyMultiModuleFinder) getFinders()[0];
+    return (JoobyModuleFinder) getFinders()[0];
   }
 
   public void unload(String name, Module module) {

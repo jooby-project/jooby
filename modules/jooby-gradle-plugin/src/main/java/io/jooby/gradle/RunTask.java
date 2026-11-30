@@ -98,7 +98,7 @@ public class RunTask extends BaseTask {
           .orElseGet(() -> computeMainClassName(projects));
 
       var config = new JoobyRunOptions();
-      config.setUseSingleClassLoader(useSingleClassLoader = Boolean.TRUE);
+      config.setUseSingleClassLoader(Boolean.TRUE.equals(useSingleClassLoader));
       config.setBasedir(current.getProjectDir().toPath());
       config.setMainClass(mainClass);
       config.setPort(port);
