@@ -5,8 +5,13 @@
  */
 package io.jooby.internal.apt.mcp;
 
-import static io.jooby.internal.apt.CodeBlock.*;
+import static io.jooby.internal.apt.CodeBlock.clazz;
+import static io.jooby.internal.apt.CodeBlock.indent;
+import static io.jooby.internal.apt.CodeBlock.of;
+import static io.jooby.internal.apt.CodeBlock.semicolon;
+import static io.jooby.internal.apt.CodeBlock.statement;
 import static io.jooby.internal.apt.CodeBlock.string;
+import static io.jooby.internal.apt.CodeBlock.type;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -339,7 +344,7 @@ public class McpRoute extends WebRoute<McpRouter> {
           || type.equals("io.jooby.mcp.McpOperation")) continue;
 
       var mcpName = param.getMcpName();
-      var isRequired = !param.isNullable(kt);
+      var isRequired = param.isMcpArgRequired(kt);
 
       if (kt) {
         buffer.add(
@@ -472,6 +477,10 @@ public class McpRoute extends WebRoute<McpRouter> {
       if (paramDescription == null) {
         paramDescription = method.map(it -> it.getParameterDoc(param.getName())).orElse("");
       }
+      var schemaArguments =
+          param.getType().getArguments().stream()
+              .map(it -> type(kt, it.getRawType().toString()) + clazz(kt))
+              .collect(java.util.stream.Collectors.joining(", "));
 
       if (kt) {
         buffer.add(
@@ -482,6 +491,19 @@ public class McpRoute extends WebRoute<McpRouter> {
                 " = schemaGenerator.generateSchema(",
                 type,
                 "::class.java)"));
+        if (param.getType().isParameterizedType()) {
+          buffer.set(
+              buffer.size() - 1,
+              statement(
+                  indent(6),
+                  "val schema_",
+                  mcpName,
+                  " = schemaGenerator.generateSchema(",
+                  type,
+                  "::class.java, ",
+                  schemaArguments,
+                  ")"));
+        }
 
         if (!paramDescription.isEmpty()) {
           buffer.add(
@@ -498,7 +520,7 @@ public class McpRoute extends WebRoute<McpRouter> {
 
         buffer.add(statement(indent(6), "props.put(", string(mcpName), ", schema_", mcpName, ")"));
 
-        if (!param.isNullable(kt)) {
+        if (param.isMcpArgRequired(kt)) {
           buffer.add(statement(indent(6), "req.add(", string(mcpName), ")"));
         }
       } else {
@@ -511,6 +533,20 @@ public class McpRoute extends WebRoute<McpRouter> {
                 type,
                 ".class)",
                 semicolon(kt)));
+        if (param.getType().isParameterizedType()) {
+          buffer.set(
+              buffer.size() - 1,
+              statement(
+                  indent(6),
+                  "var schema_",
+                  mcpName,
+                  " = schemaGenerator.generateSchema(",
+                  type,
+                  ".class, ",
+                  schemaArguments,
+                  ")",
+                  semicolon(kt)));
+        }
 
         if (!paramDescription.isEmpty()) {
           buffer.add(
@@ -536,7 +572,7 @@ public class McpRoute extends WebRoute<McpRouter> {
                 ")",
                 semicolon(kt)));
 
-        if (!param.isNullable(kt)) {
+        if (param.isMcpArgRequired(kt)) {
           buffer.add(statement(indent(6), "req.add(", string(mcpName), ")", semicolon(kt)));
         }
       }
@@ -920,7 +956,7 @@ public class McpRoute extends WebRoute<McpRouter> {
       var javaName = param.getName();
       var mcpName = param.getMcpName();
       var type = param.getType().getRawType().toString();
-      var isNullable = param.isNullable(kt);
+      var isNullable = !param.isMcpArgRequired(kt);
       javaParamNames.add(javaName);
 
       if (type.equals("io.jooby.Context")
@@ -1004,16 +1040,41 @@ public class McpRoute extends WebRoute<McpRouter> {
                   " as Boolean",
                   isNullable ? "?" : ""));
         } else {
-          buffer.add(
-              statement(
-                  indent(6),
-                  "val ",
-                  javaName,
-                  " = raw_",
-                  javaName,
-                  " as ",
-                  type,
-                  isNullable ? "?" : ""));
+          var parameterizedType =
+              param.getType().isParameterizedType()
+                  ? type + param.getType().getArgumentsString(kt, true, java.util.Set.of()).trim()
+                  : type;
+          if (param.getType().isParameterizedType()) {
+            buffer.add(
+                statement(
+                    indent(6),
+                    "val ",
+                    javaName,
+                    " = if (raw_",
+                    javaName,
+                    " == null) null else this.json.convertValue(raw_",
+                    javaName,
+                    ", object : io.modelcontextprotocol.json.TypeRef<",
+                    parameterizedType,
+                    ">() {})"));
+          } else {
+            buffer.add(
+                statement(
+                    indent(6),
+                    "val ",
+                    javaName,
+                    " = if (raw_",
+                    javaName,
+                    " == null) null else (raw_",
+                    javaName,
+                    " as? ",
+                    type,
+                    " ?: this.json.convertValue(raw_",
+                    javaName,
+                    ", ",
+                    type,
+                    "::class.java))"));
+          }
         }
 
       } else {
@@ -1082,9 +1143,45 @@ public class McpRoute extends WebRoute<McpRouter> {
           buffer.add(
               statement(indent(6), "var ", javaName, " = (Boolean) raw_", javaName, semicolon(kt)));
         } else {
-          buffer.add(
-              statement(
-                  indent(6), "var ", javaName, " = (", type, ") raw_", javaName, semicolon(kt)));
+          if (param.getType().isParameterizedType()) {
+            var parameterizedType =
+                type + param.getType().getArgumentsString(kt, false, java.util.Set.of()).trim();
+            buffer.add(
+                statement(
+                    indent(6),
+                    "var ",
+                    javaName,
+                    " = raw_",
+                    javaName,
+                    " == null ? null : this.json.convertValue(raw_",
+                    javaName,
+                    ", new io.modelcontextprotocol.json.TypeRef<",
+                    parameterizedType,
+                    ">() {})",
+                    semicolon(kt)));
+          } else {
+            buffer.add(
+                statement(
+                    indent(6),
+                    "var ",
+                    javaName,
+                    " = raw_",
+                    javaName,
+                    " == null || raw_",
+                    javaName,
+                    " instanceof ",
+                    type,
+                    " ? (",
+                    type,
+                    ") raw_",
+                    javaName,
+                    " : this.json.convertValue(raw_",
+                    javaName,
+                    ", ",
+                    type,
+                    ".class)",
+                    semicolon(kt)));
+          }
         }
       }
     }
