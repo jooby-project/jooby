@@ -1562,7 +1562,7 @@
                   <failFast>true</failFast>
                   <rules>
                     <requireMavenVersion>
-                      <version>[3.9.16,)</version>
+                      <version>[3.9.15,)</version>
                     </requireMavenVersion>
                     <requireJavaVersion>
                       <version>[${maven.compiler.source},)</version>
