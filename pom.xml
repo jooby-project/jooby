@@ -993,6 +993,18 @@
         <artifactId>rest-assured</artifactId>
         <version>${rest-assured.version}</version>
       </dependency>
+      <!-- Rest Assured 7+: path engines are optional; needed for jsonPath()/body("a.b", ...) -->
+      <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>json-path-gpath</artifactId>
+        <version>${rest-assured.version}</version>
+      </dependency>
+      <!-- Rest Assured 7+: JDK client can't send Connection; Apache 5 is needed for that -->
+      <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>http-client-apache5</artifactId>
+        <version>${rest-assured.version}</version>
+      </dependency>
 
       <!-- Hikari -->
       <dependency>
@@ -1550,7 +1562,7 @@
                   <failFast>true</failFast>
                   <rules>
                     <requireMavenVersion>
-                      <version>[3.8,)</version>
+                      <version>[3.9.16,)</version>
                     </requireMavenVersion>
                     <requireJavaVersion>
                       <version>[${maven.compiler.source},)</version>

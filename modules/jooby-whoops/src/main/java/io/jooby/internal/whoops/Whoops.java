@@ -186,7 +186,7 @@ public class Whoops implements ErrorHandler {
     loader.setPrefix("io/jooby/whoops/views");
     loader.setSuffix(".html");
     return new PebbleEngine.Builder()
-        .methodAccessValidator(new NoOpMethodAccessValidator())
+        .methodAccessValidator(NoOpMethodAccessValidator.builder().build())
         .loader(loader)
         .build();
   }
