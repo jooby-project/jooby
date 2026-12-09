@@ -8,7 +8,11 @@ package io.jooby.internal.apt;
 import static io.jooby.internal.apt.AnnotationSupport.NON_NULL;
 import static io.jooby.internal.apt.AnnotationSupport.NULLABLE;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -156,6 +160,18 @@ public class MvcParameter {
       return false;
     }
     return !parameter.asType().getKind().isPrimitive();
+  }
+
+  public boolean isMcpArgRequired(boolean kt) {
+    var annotation = annotations.get("io.jooby.annotation.mcp.McpParam");
+    if (annotation != null) {
+      return AnnotationSupport.findAnnotationValue(annotation, "required"::equals)
+          .stream()
+          .findFirst()
+          .map(Boolean::parseBoolean)
+          .orElse(!isNullable(kt));
+    }
+    return !isNullable(kt);
   }
 
   private boolean hasAnnotation(Predicate<String> predicate) {

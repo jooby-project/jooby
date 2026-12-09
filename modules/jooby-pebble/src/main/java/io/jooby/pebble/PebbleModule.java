@@ -186,12 +186,13 @@ public class PebbleModule implements Extension {
       if (conf.hasPath("pebble.strictVariables")) {
         builder.strictVariables(conf.getBoolean("pebble.strictVariables"));
       }
-      if (conf.hasPath("pebble.allowUnsafeMethods")) {
-        if (conf.getBoolean("pebble.allowUnsafeMethods")) {
-          builder.methodAccessValidator(new NoOpMethodAccessValidator());
-        } else {
-          builder.methodAccessValidator(new BlacklistMethodAccessValidator());
-        }
+      // Pebble 4.2+ defaults to a restrictive allowlist that blocks app model getters.
+      // Keep the previous blacklist default so templates can access domain objects.
+      if (conf.hasPath("pebble.allowUnsafeMethods")
+          && conf.getBoolean("pebble.allowUnsafeMethods")) {
+        builder.methodAccessValidator(NoOpMethodAccessValidator.builder().build());
+      } else {
+        builder.methodAccessValidator(BlacklistMethodAccessValidator.builder().build());
       }
       if (conf.hasPath("pebble.literalDecimalTreatedAsInteger")) {
         builder.literalDecimalTreatedAsInteger(

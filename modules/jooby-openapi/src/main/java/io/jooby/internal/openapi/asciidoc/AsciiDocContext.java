@@ -30,6 +30,7 @@ import io.jooby.SneakyThrows;
 import io.jooby.StatusCode;
 import io.jooby.internal.openapi.OpenAPIExt;
 import io.pebbletemplates.pebble.PebbleEngine;
+import io.pebbletemplates.pebble.attributes.methodaccess.AllowlistMethodAccessValidator;
 import io.pebbletemplates.pebble.error.PebbleException;
 import io.pebbletemplates.pebble.extension.AbstractExtension;
 import io.pebbletemplates.pebble.extension.Filter;
@@ -121,6 +122,12 @@ public class AsciiDocContext {
         .autoEscaping(false)
         .loader(new DelegatingLoader(loaders))
         .syntax(new Syntax.Builder().setEnableNewLineTrimming(false).build())
+        // Pebble 4.2+ defaults to a restrictive allowlist; OpenAPI templates need model/helpers.
+        .methodAccessValidator(
+            AllowlistMethodAccessValidator.builder()
+                .allowDefaults()
+                .allowPackages("io.swagger.v3.oas.models", "io.jooby.internal.openapi")
+                .build())
         .extension(
             new AbstractExtension() {
               @Override
