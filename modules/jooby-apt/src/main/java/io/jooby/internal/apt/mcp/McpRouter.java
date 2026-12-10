@@ -142,7 +142,7 @@ public class McpRouter extends WebRouter<McpRoute> {
     var completionGroups = buildCompletionGroups();
     var allCompletionRefs = buildAllCompletionRefs(prompts, resources, completionGroups);
 
-    appendFields(buffer, kt);
+    appendFields(buffer, kt, tools);
     appendCapabilities(buffer, kt, tools, prompts, resources, completionGroups);
     appendGenerateOutputSchema(buffer, kt);
     appendServerKey(buffer, kt);
@@ -206,7 +206,7 @@ public class McpRouter extends WebRouter<McpRoute> {
     return refs;
   }
 
-  private void appendFields(StringBuilder buffer, boolean kt) {
+  private void appendFields(StringBuilder buffer, boolean kt, List<McpRoute> tools) {
     if (kt) {
       buffer.append(
           statement(
@@ -218,6 +218,25 @@ public class McpRouter extends WebRouter<McpRoute> {
               indent(4), "private io.modelcontextprotocol.json.McpJsonMapper json", semicolon(kt)));
       buffer.append(
           statement(indent(4), "private boolean generateOutputSchema = false", semicolon(kt)));
+    }
+    for (var tool : tools) {
+      for (var param : tool.getParameters(true)) {
+        if (param.isMcpUnwrapped()) {
+          var fieldName = tool.getMethodName() + "_" + param.getName() + "Keys";
+          if (kt) {
+            buffer.append(
+                statement(indent(4), "private var ", fieldName, ": Set<String> = emptySet()"));
+          } else {
+            buffer.append(
+                statement(
+                    indent(4),
+                    "private java.util.Set<String> ",
+                    fieldName,
+                    " = java.util.Set.of()",
+                    semicolon(kt)));
+          }
+        }
+      }
     }
   }
 
@@ -623,6 +642,9 @@ public class McpRouter extends WebRouter<McpRoute> {
         var invokeArgs = new ArrayList<String>();
 
         for (var param : route.getParameters(true)) {
+          if (param.isMcpUnwrapped()) {
+            route.validateUnwrappedParameter(param);
+          }
           var type = param.getType().getRawType().toString();
           if (type.equals("io.jooby.Context")) invokeArgs.add("ctx");
           else if (type.equals("io.modelcontextprotocol.server.McpSyncServerExchange"))
