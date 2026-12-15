@@ -187,7 +187,9 @@ public class RunMojo extends BaseMojo {
     options.setMainClass(mainClass);
     var compileExt =
         new ArrayList<>(
-            compileExtensions == null ? options.getCompileExtensions() : compileExtensions);
+            compileExtensions == null || compileExtensions.isEmpty()
+                ? options.getCompileExtensions()
+                : compileExtensions);
     if (recompileExtensions != null) {
       compileExt.addAll(recompileExtensions);
     }
