@@ -675,7 +675,11 @@ public class McpRoute extends WebRoute<McpRouter> {
 
       if (kt) {
         buffer.add(
-            statement(indent(6), "var ", outputSchemaArg, ": java.util.Map<String, Any>? = null"));
+            statement(
+                indent(6),
+                "var ",
+                outputSchemaArg,
+                ": kotlin.collections.Map<String, Any>? = null"));
       } else {
         buffer.add(
             statement(
@@ -710,7 +714,7 @@ public class McpRoute extends WebRoute<McpRouter> {
                 outputSchemaArg,
                 "Map = this.json.convertValue(",
                 outputSchemaArg,
-                "Node, java.util.Map::class.java) as java.util.Map<String, Any>"));
+                "Node, java.util.Map::class.java) as kotlin.collections.Map<String, Any>"));
       } else {
         buffer.add(
             statement(
@@ -843,8 +847,8 @@ public class McpRoute extends WebRoute<McpRouter> {
               indent(6),
               "return io.modelcontextprotocol.spec.McpSchema.Tool.builder(",
               string(toolName),
-              ", this.json.convertValue(schema, java.util.Map::class.java) as java.util.Map<String,"
-                  + " Any>)",
+              ", this.json.convertValue(schema, java.util.Map::class.java) as"
+                  + " kotlin.collections.Map<String, Any>)",
               ".title(",
               titleArg,
               ")",
@@ -947,7 +951,7 @@ public class McpRoute extends WebRoute<McpRouter> {
               " {"));
 
       buffer.add(
-          statement(indent(6), "val ctx = transportContext.get(\"CTX\") as? io.jooby.Context"));
+          statement(indent(6), "val ctx = transportContext.get(\"CTX\") as io.jooby.Context"));
       buffer.add(
           statement(
               indent(6),

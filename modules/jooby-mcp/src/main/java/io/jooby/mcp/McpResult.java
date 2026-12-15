@@ -12,6 +12,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
+
 import io.jooby.SneakyThrows;
 import io.modelcontextprotocol.json.McpJsonMapper;
 import io.modelcontextprotocol.spec.McpError;
@@ -66,7 +68,8 @@ public class McpResult {
    *     false to serialize them as JSON text.
    * @return A valid {@link McpSchema.CallToolResult}.
    */
-  public McpSchema.CallToolResult toCallToolResult(Object result, boolean structuredContent) {
+  public McpSchema.CallToolResult toCallToolResult(
+      @Nullable Object result, boolean structuredContent) {
     try {
       if (result == null) {
         return buildTextResult("null", false);
@@ -97,7 +100,7 @@ public class McpResult {
    * @param result The raw return value from the prompt execution.
    * @return A valid {@link McpSchema.GetPromptResult}.
    */
-  public McpSchema.GetPromptResult toPromptResult(Object result) {
+  public McpSchema.GetPromptResult toPromptResult(@Nullable Object result) {
     if (result == null) {
       return new McpSchema.GetPromptResult(null, List.of());
     } else if (result instanceof McpSchema.GetPromptResult promptResult) {
@@ -127,7 +130,7 @@ public class McpResult {
    * @param result The raw return value from the resource execution.
    * @return A valid {@link McpSchema.ReadResourceResult}.
    */
-  public McpSchema.ReadResourceResult toResourceResult(String uri, Object result) {
+  public McpSchema.ReadResourceResult toResourceResult(String uri, @Nullable Object result) {
     try {
       if (result == null) {
         return new McpSchema.ReadResourceResult(List.of());
