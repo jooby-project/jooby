@@ -162,6 +162,18 @@ public class MvcParameter {
     return !parameter.asType().getKind().isPrimitive();
   }
 
+  public boolean isMcpUnwrapped() {
+    return annotations.containsKey("io.jooby.annotation.mcp.McpUnwrapped");
+  }
+
+  public boolean hasMcpParam() {
+    return annotations.containsKey("io.jooby.annotation.mcp.McpParam");
+  }
+
+  public boolean isExplicitlyNullable() {
+    return hasAnnotation(NULLABLE);
+  }
+
   public boolean isMcpArgRequired(boolean kt) {
     var annotation = annotations.get("io.jooby.annotation.mcp.McpParam");
     if (annotation != null) {

@@ -121,6 +121,31 @@ public class WeatherService {
 
 In the example above, the LLM will automatically receive the method's Javadoc summary as the tool description, and the `@param` comments as the descriptions for the `location` and `units` JSON schema properties.
 
+=== Flattening POJO Arguments (`@McpUnwrapped`)
+
+When a tool groups multiple flat parameters into a POJO or Java record, annotating that parameter with `@McpUnwrapped` flattens its properties directly into the top-level tool `inputSchema` instead of nesting them under the parameter name.
+
+.Flattened POJO Parameter Example
+[source, java]
+----
+import io.jooby.annotation.mcp.McpTool;
+import io.jooby.annotation.mcp.McpUnwrapped;
+import org.jspecify.annotations.Nullable;
+
+public class PetService {
+
+  public record PetFilter(String species, Integer minAge) {}
+
+  @McpTool(description = "Searches for pets matching the given criteria")
+  public List<Pet> findPets(String tenantId, @McpUnwrapped @Nullable PetFilter filter) {
+    // LLM sees flat top-level arguments: tenantId, species, minAge
+    return repository.find(tenantId, filter);
+  }
+}
+----
+
+`@McpUnwrapped` is supported on `@McpTool` POJO and record parameters. If the parameter is annotated with `@Nullable` and none of its fields are supplied in the tool call arguments, Jooby passes `null`.
+
 === Transports
 
 By default, the MCP module starts a single server using the `STREAMABLE_HTTP` transport. You can easily switch to other supported transports such as `SSE` (Server-Sent Events), `WEBSOCKET`, or `STATELESS_STREAMABLE_HTTP`.

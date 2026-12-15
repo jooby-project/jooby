@@ -17,15 +17,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
+import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.type.TypeKind;
 
 import io.jooby.internal.apt.AnnotationSupport;
+import io.jooby.internal.apt.MvcParameter;
 import io.jooby.internal.apt.WebRoute;
 import io.jooby.javadoc.JavaDocNode;
 import io.jooby.javadoc.MethodDoc;
 
 public class McpRoute extends WebRoute<McpRouter> {
+  private static final Set<String> NON_UNWRAPPABLE_TYPES =
+      Set.of(
+          "io.jooby.Context",
+          "io.jooby.StatusCode",
+          "io.jooby.mcp.McpOperation",
+          "com.fasterxml.jackson.databind.JsonNode",
+          "tools.jackson.databind.JsonNode");
+
   private boolean isMcpTool = false;
   private boolean isMcpPrompt = false;
   private boolean isMcpResource = false;
@@ -337,6 +349,9 @@ public class McpRoute extends WebRoute<McpRouter> {
     }
 
     for (var param : getParameters(true)) {
+      if (param.isMcpUnwrapped()) {
+        validateUnwrappedParameter(param);
+      }
       var type = param.getType().getRawType().toString();
       if (type.equals("io.modelcontextprotocol.server.McpSyncServerExchange")
           || type.equals("io.modelcontextprotocol.common.McpTransportContext")
@@ -465,7 +480,53 @@ public class McpRoute extends WebRoute<McpRouter> {
     }
 
     // --- PARAMETER SCHEMA GENERATION ---
+    boolean hasUnwrapped = getParameters(true).stream().anyMatch(MvcParameter::isMcpUnwrapped);
     for (var param : getParameters(true)) {
+      if (param.isMcpUnwrapped()) {
+        validateUnwrappedParameter(param);
+        var type = param.getType().getRawType().toString();
+        var javaName = param.getName();
+        var fieldName = getMethodName() + "_" + javaName + "Keys";
+        if (kt) {
+          buffer.add(
+              statement(
+                  indent(6),
+                  "val schema_",
+                  javaName,
+                  " = schemaGenerator.generateSchema(",
+                  type,
+                  "::class.java)"));
+          buffer.add(
+              statement(
+                  indent(6),
+                  "this.",
+                  fieldName,
+                  " = io.jooby.mcp.McpSupport.unwrapSchema(this.json, schema_",
+                  javaName,
+                  ", schema, props, req)"));
+        } else {
+          buffer.add(
+              statement(
+                  indent(6),
+                  "var schema_",
+                  javaName,
+                  " = schemaGenerator.generateSchema(",
+                  type,
+                  ".class)",
+                  semicolon(kt)));
+          buffer.add(
+              statement(
+                  indent(6),
+                  "this.",
+                  fieldName,
+                  " = io.jooby.mcp.McpSupport.unwrapSchema(this.json, schema_",
+                  javaName,
+                  ", schema, props, req)",
+                  semicolon(kt)));
+        }
+        continue;
+      }
+
       var type = param.getType().getRawType().toString();
       if (type.equals("io.modelcontextprotocol.server.McpSyncServerExchange")
           || type.equals("io.modelcontextprotocol.common.McpTransportContext")
@@ -518,6 +579,16 @@ public class McpRoute extends WebRoute<McpRouter> {
                   ")"));
         }
 
+        if (hasUnwrapped) {
+          buffer.add(
+              statement(
+                  indent(6),
+                  "if (props.containsKey(",
+                  string(mcpName),
+                  ")) throw IllegalArgumentException(",
+                  string("Duplicate MCP tool property: " + mcpName),
+                  ")"));
+        }
         buffer.add(statement(indent(6), "props.put(", string(mcpName), ", schema_", mcpName, ")"));
 
         if (param.isMcpArgRequired(kt)) {
@@ -562,6 +633,17 @@ public class McpRoute extends WebRoute<McpRouter> {
                   semicolon(kt)));
         }
 
+        if (hasUnwrapped) {
+          buffer.add(
+              statement(
+                  indent(6),
+                  "if (props.containsKey(",
+                  string(mcpName),
+                  ")) throw new IllegalArgumentException(",
+                  string("Duplicate MCP tool property: " + mcpName),
+                  ")",
+                  semicolon(kt)));
+        }
         buffer.add(
             statement(
                 indent(6),
@@ -959,6 +1041,42 @@ public class McpRoute extends WebRoute<McpRouter> {
       var isNullable = !param.isMcpArgRequired(kt);
       javaParamNames.add(javaName);
 
+      if (param.isMcpUnwrapped()) {
+        validateUnwrappedParameter(param);
+        var fieldName = getMethodName() + "_" + javaName + "Keys";
+        var convertMethod =
+            param.isExplicitlyNullable() ? "convertUnwrappedOrNull" : "convertUnwrapped";
+        if (kt) {
+          buffer.add(
+              statement(
+                  indent(6),
+                  "val ",
+                  javaName,
+                  " = io.jooby.mcp.McpSupport.",
+                  convertMethod,
+                  "(this.json, args, this.",
+                  fieldName,
+                  ", ",
+                  type,
+                  "::class.java)"));
+        } else {
+          buffer.add(
+              statement(
+                  indent(6),
+                  "var ",
+                  javaName,
+                  " = io.jooby.mcp.McpSupport.",
+                  convertMethod,
+                  "(this.json, args, this.",
+                  fieldName,
+                  ", ",
+                  type,
+                  ".class)",
+                  semicolon(kt)));
+        }
+        continue;
+      }
+
       if (type.equals("io.jooby.Context")
           || type.equals("io.modelcontextprotocol.server.McpSyncServerExchange")
           || type.equals("io.modelcontextprotocol.common.McpTransportContext")) {
@@ -1262,6 +1380,54 @@ public class McpRoute extends WebRoute<McpRouter> {
     buffer.add(statement(indent(4), "}", System.lineSeparator()));
 
     return buffer;
+  }
+
+  void validateUnwrappedParameter(MvcParameter param) {
+    if (!isMcpTool()) {
+      throw new IllegalArgumentException(
+          "@McpUnwrapped is only supported on @McpTool parameters: "
+              + router.getTargetType().getQualifiedName()
+              + "."
+              + getMethodName()
+              + "("
+              + param.getName()
+              + ")");
+    }
+    if (param.hasMcpParam()) {
+      throw new IllegalArgumentException(
+          "@McpUnwrapped cannot be combined with @McpParam: "
+              + router.getTargetType().getQualifiedName()
+              + "."
+              + getMethodName()
+              + "("
+              + param.getName()
+              + ")");
+    }
+    var typeDef = param.getType();
+    var rawType = typeDef.getRawType().toString();
+    var typeElement =
+        context.getProcessingEnvironment().getTypeUtils().asElement(typeDef.getRawType());
+    if (typeDef.isPrimitive()
+        || typeDef.isParameterizedType()
+        || typeDef.getType().getKind() == TypeKind.ARRAY
+        || typeDef.getType().getKind() == TypeKind.TYPEVAR
+        || (typeElement != null
+            && (typeElement.getKind() == ElementKind.ENUM
+                || typeElement.getKind() == ElementKind.ANNOTATION_TYPE))
+        || rawType.startsWith("java.")
+        || rawType.startsWith("io.modelcontextprotocol.")
+        || NON_UNWRAPPABLE_TYPES.contains(rawType)) {
+      throw new IllegalArgumentException(
+          "@McpUnwrapped can only be applied to a non-generic POJO or record type, found '"
+              + typeDef
+              + "' on "
+              + router.getTargetType().getQualifiedName()
+              + "."
+              + getMethodName()
+              + "("
+              + param.getName()
+              + ")");
+    }
   }
 
   private static boolean isNumber(String type) {
