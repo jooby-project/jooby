@@ -133,15 +133,15 @@ public class CorsHandler implements Route.Filter {
       ctx.setResponseHeader(AC_ALLOW_ORIGIN, ANY_ORIGIN);
     } else {
       ctx.setResponseHeader(AC_ALLOW_ORIGIN, origin);
-      if (!options.anyHeader()) {
-        ctx.setResponseHeader("Vary", ORIGIN);
-      }
+      // the allowed origin is the request origin, so caches must not share the response
+      ctx.setResponseHeader("Vary", ORIGIN);
       if (options.getUseCredentials()) {
         ctx.setResponseHeader(AC_ALLOW_CREDENTIALS, true);
       }
       if (!options.getExposedHeaders().isEmpty()) {
         ctx.setResponseHeader(
-            AC_EXPOSE_HEADERS, options.getExposedHeaders().stream().collect(Collectors.joining()));
+            AC_EXPOSE_HEADERS,
+            options.getExposedHeaders().stream().collect(Collectors.joining(",")));
       }
     }
   }
