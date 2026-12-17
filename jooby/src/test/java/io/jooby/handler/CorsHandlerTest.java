@@ -262,10 +262,8 @@ public class CorsHandlerTest {
     when(ctx.isPreflight()).thenReturn(false);
     when(ctx.getMethod()).thenReturn("GET");
 
-    when(options.anyHeader()).thenReturn(false); // Triggers Vary: Origin
     when(options.getUseCredentials()).thenReturn(true);
-    // Collectors.joining() on exposed headers concatenates elements directly
-    when(options.getExposedHeaders()).thenReturn(Arrays.asList("X-Exposed-1"));
+    when(options.getExposedHeaders()).thenReturn(Arrays.asList("X-Exposed-1", "X-Exposed-2"));
 
     CorsHandler handler = new CorsHandler(options);
     handler.apply(next).apply(ctx);
@@ -274,6 +272,20 @@ public class CorsHandlerTest {
     verify(ctx).setResponseHeader("Access-Control-Allow-Origin", "http://foo.com");
     verify(ctx).setResponseHeader("Vary", "Origin");
     verify(ctx).setResponseHeader("Access-Control-Allow-Credentials", true);
-    verify(ctx).setResponseHeader("Access-Control-Expose-Headers", "X-Exposed-1");
+    verify(ctx).setResponseHeader("Access-Control-Expose-Headers", "X-Exposed-1,X-Exposed-2");
+  }
+
+  @Test
+  @DisplayName("Verify simple CORS sends Vary: Origin when any request header is allowed")
+  void testSimpleCorsVaryWithAnyHeader() throws Exception {
+    doReturn(mockHeader("http://foo.com")).when(ctx).header("Origin");
+    when(ctx.isPreflight()).thenReturn(false);
+    when(ctx.getMethod()).thenReturn("GET");
+
+    Cors cors = new Cors().setOrigin("http://foo.com", "http://bar.com").setHeaders("*");
+    new CorsHandler(cors).apply(next).apply(ctx);
+
+    verify(ctx).setResponseHeader("Access-Control-Allow-Origin", "http://foo.com");
+    verify(ctx).setResponseHeader("Vary", "Origin");
   }
 }
