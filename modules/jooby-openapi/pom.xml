@@ -59,7 +59,7 @@
     <dependency>
       <groupId>org.asciidoctor</groupId>
       <artifactId>asciidoctorj</artifactId>
-      <version>3.0.1</version>
+      <version>3.1.0</version>
     </dependency>
     <dependency>
       <groupId>io.pebbletemplates</groupId>
@@ -80,7 +80,7 @@
     <dependency>
       <groupId>org.mozilla</groupId>
       <artifactId>rhino</artifactId>
-      <version>1.9.2</version>
+      <version>1.9.3</version>
     </dependency>
 
     <dependency>
@@ -116,7 +116,7 @@
     <dependency>
       <groupId>io.avaje</groupId>
       <artifactId>avaje-inject</artifactId>
-      <version>12.7</version>
+      <version>12.8</version>
       <scope>test</scope>
     </dependency>
 
