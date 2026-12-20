@@ -12,7 +12,5 @@
 
 ## Reporting a Vulnerability
 
-- Open an issue at https://github.com/jooby-project/jooby/issues or 
-- On issue ask for new security advisor. Please don't describe the vulnerability here
-- Wait until project owners creates a security advisor
+- Open a security advisor at https://github.com/jooby-project/jooby/security/advisories (DO NOT open an issue)
 - Describe the security vulnerability in the security advisor
