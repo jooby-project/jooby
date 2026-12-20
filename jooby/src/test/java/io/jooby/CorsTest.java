@@ -28,7 +28,7 @@ public class CorsTest {
         cors -> {
           assertEquals(true, cors.anyOrigin());
           assertEquals(Arrays.asList("*"), cors.getOrigin());
-          assertEquals(true, cors.getUseCredentials());
+          assertEquals(false, cors.getUseCredentials());
 
           assertEquals(true, cors.allowMethod("get"));
           assertEquals(true, cors.allowMethod("post"));

@@ -3556,7 +3556,7 @@ public class FeaturedTest {
                       rsp -> {
                         assertEquals("Hello World!", rsp.body().string());
                         assertEquals("http://foo.com", rsp.header("Access-Control-Allow-Origin"));
-                        assertEquals("true", rsp.header("Access-Control-Allow-Credentials"));
+                        assertNull(rsp.header("Access-Control-Allow-Credentials"));
                       });
 
               client.get(
@@ -3588,7 +3588,7 @@ public class FeaturedTest {
                         assertEquals("", rsp.body().string());
                         assertEquals(200, rsp.code());
                         assertEquals("http://foo.com", rsp.header("Access-Control-Allow-Origin"));
-                        assertEquals("true", rsp.header("Access-Control-Allow-Credentials"));
+                        assertNull(rsp.header("Access-Control-Allow-Credentials"));
                         assertEquals("GET,POST", rsp.header("Access-Control-Allow-Methods"));
                         assertEquals(
                             "X-Requested-With,Content-Type,Accept,Origin",

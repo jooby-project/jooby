@@ -14,7 +14,6 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
 import io.jooby.Context;
 import io.jooby.Route;
 import io.jooby.Router;
@@ -58,8 +57,14 @@ public class CorsHandler implements Route.Filter {
    *
    * @param options Cors options, or empty for using default options.
    */
-  public CorsHandler(@NonNull final Cors options) {
+  public CorsHandler(final Cors options) {
     this.options = options;
+    if (options.anyOrigin() && options.getUseCredentials()) {
+      throw new IllegalArgumentException(
+          "CORS origin \"*\" cannot be combined with credentials: any website could make"
+              + " credentialed requests. Configure an explicit list of origins or disable"
+              + " credentials.");
+    }
   }
 
   /** Creates a new {@link CorsHandler} with default options. */
@@ -67,8 +72,8 @@ public class CorsHandler implements Route.Filter {
     this(new Cors());
   }
 
-  @NonNull @Override
-  public Route.Handler apply(@NonNull Route.Handler next) {
+  @Override
+  public Route.Handler apply(Route.Handler next) {
     return ctx -> {
       String origin = ctx.header("Origin").valueOrNull();
       if (origin != null) {
@@ -134,21 +139,21 @@ public class CorsHandler implements Route.Filter {
       ctx.setResponseHeader(AC_ALLOW_ORIGIN, ANY_ORIGIN);
     } else {
       ctx.setResponseHeader(AC_ALLOW_ORIGIN, origin);
-      if (!options.anyHeader()) {
-        ctx.setResponseHeader("Vary", ORIGIN);
-      }
+      // the allowed origin is the request origin, so caches must not share the response
+      ctx.setResponseHeader("Vary", ORIGIN);
       if (options.getUseCredentials()) {
         ctx.setResponseHeader(AC_ALLOW_CREDENTIALS, true);
       }
       if (!options.getExposedHeaders().isEmpty()) {
         ctx.setResponseHeader(
-            AC_EXPOSE_HEADERS, options.getExposedHeaders().stream().collect(Collectors.joining()));
+            AC_EXPOSE_HEADERS,
+            options.getExposedHeaders().stream().collect(Collectors.joining(",")));
       }
     }
   }
 
-  @NonNull @Override
-  public void setRoute(@NonNull Route route) {
+  @Override
+  public void setRoute(Route route) {
     route.setHttpOptions(true);
   }
 

@@ -16,7 +16,6 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import com.typesafe.config.Config;
-import edu.umd.cs.findbugs.annotations.NonNull;
 
 /**
  * Cross-origin resource sharing.
@@ -47,7 +46,6 @@ public class Cors {
       return values.contains("*");
     }
 
-    @Override
     public String toString() {
       return values.toString();
     }
@@ -78,7 +76,7 @@ public class Cors {
    *
    * <pre>
    *  origin: "*"
-   *  credentials: true
+   *  credentials: false
    *  allowedMethods: [GET, POST]
    *  allowedHeaders: [X-Requested-With, Content-Type, Accept, Origin]
    *  maxAge: 30m
@@ -87,7 +85,7 @@ public class Cors {
    */
   public Cors() {
     setOrigin("*");
-    setUseCredentials(true);
+    setUseCredentials(false);
     setMethods("GET", "POST");
     setHeaders("X-Requested-With", "Content-Type", "Accept", "Origin");
     setMaxAge(Duration.ofMinutes(_30));
@@ -103,9 +101,11 @@ public class Cors {
   }
 
   /**
-   * If true, set the <code>Access-Control-Allow-Credentials</code> header.
+   * If true, set the <code>Access-Control-Allow-Credentials</code> header. Combining credentials
+   * with the any-origin wildcard ("*") is rejected by {@link CorsHandler}, so credentials require
+   * an explicit list of origins.
    *
-   * @param credentials Credentials.
+   * @param credentials Credentials. Default is: <code>false</code>
    * @return This cors.
    */
   public Cors setUseCredentials(boolean credentials) {
@@ -114,6 +114,8 @@ public class Cors {
   }
 
   /**
+   * True if any origin is accepted.
+   *
    * @return True if any origin is accepted.
    */
   public boolean anyOrigin() {
@@ -174,6 +176,8 @@ public class Cors {
   }
 
   /**
+   * List of allowed methods.
+   *
    * @return List of allowed methods.
    */
   public List<String> getMethods() {
@@ -202,6 +206,8 @@ public class Cors {
   }
 
   /**
+   * True if any header is allowed: <code>*</code>.
+   *
    * @return True if any header is allowed: <code>*</code>.
    */
   public boolean anyHeader() {
@@ -229,8 +235,16 @@ public class Cors {
   }
 
   /**
-   * @return List of allowed headers. Default are: <code>X-Requested-With</code>, <code>Content-Type
-   *     </code>, <code>Accept</code> and <code>Origin</code>.
+   * List of allowed headers. Default are:
+   *
+   * <ul>
+   *   <li><code>X-Requested-With</code>
+   *   <li><code>Content-Type</code>
+   *   <li><code>Accept</code>
+   *   <li><code>Origin</code>
+   * </ul>
+   *
+   * @return List of allowed headers.
    */
   public List<String> getHeaders() {
     return headers.values;
@@ -260,6 +274,8 @@ public class Cors {
   }
 
   /**
+   * List of exposed headers.
+   *
    * @return List of exposed headers.
    */
   public List<String> getExposedHeaders() {
@@ -288,6 +304,8 @@ public class Cors {
   }
 
   /**
+   * Preflight max age. How many seconds a client can cache a preflight request.
+   *
    * @return Preflight max age. How many seconds a client can cache a preflight request.
    */
   public Duration getMaxAge() {
@@ -322,7 +340,7 @@ public class Cors {
    * @param conf Configuration.
    * @return Cors options.
    */
-  public static @NonNull Cors from(@NonNull Config conf) {
+  public static Cors from(Config conf) {
     Config cors = conf.hasPath("cors") ? conf.getConfig("cors") : conf;
     Cors options = new Cors();
     if (cors.hasPath("origin")) {

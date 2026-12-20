@@ -199,7 +199,7 @@ public class Issue1413 {
                         assertEquals("", rsp.body().string());
                         assertEquals(200, rsp.code());
                         assertEquals("http://foo.com", rsp.header("Access-Control-Allow-Origin"));
-                        assertEquals("true", rsp.header("Access-Control-Allow-Credentials"));
+                        assertNull(rsp.header("Access-Control-Allow-Credentials"));
                         assertEquals(
                             "GET,POST,HEAD,OPTIONS", rsp.header("Access-Control-Allow-Methods"));
                       });

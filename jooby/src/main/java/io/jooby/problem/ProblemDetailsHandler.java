@@ -16,7 +16,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 
 import com.typesafe.config.Config;
-import edu.umd.cs.findbugs.annotations.NonNull;
 import io.jooby.*;
 import io.jooby.exception.NotAcceptableException;
 
@@ -35,18 +34,29 @@ public class ProblemDetailsHandler extends DefaultErrorHandler {
   private static final String MUTE_TYPES_KEY = "muteTypes";
   private static final String LOG_4XX_ERRORS_KEY = "log4xxErrors";
 
+  /** Root config path constant. */
   public static final String ROOT_CONFIG_PATH = "problem.details";
+
+  /** Root config path constant for enabling/disabling. */
   public static final String ENABLED_KEY = ROOT_CONFIG_PATH + ".enabled";
 
   private boolean log4xxErrors;
 
+  /** Default constructor. */
+  public ProblemDetailsHandler() {}
+
+  /**
+   * Enabled logging of 4xx errors.
+   *
+   * @return This handler.
+   */
   public ProblemDetailsHandler log4xxErrors() {
     this.log4xxErrors = true;
     return this;
   }
 
   @Override
-  public void apply(@NonNull Context ctx, @NonNull Throwable cause, @NonNull StatusCode code) {
+  public void apply(Context ctx, Throwable cause, StatusCode code) {
     Logger log = ctx.getRouter().getLog();
     if (cause instanceof NotAcceptableException ex) {
       // no matching produce type, respond in html
@@ -141,33 +151,39 @@ public class ProblemDetailsHandler extends DefaultErrorHandler {
             .append("</title>\n")
             .append("<body>\n")
             .append("<h1>")
-            .append(title)
+            .append(XSS.html(title))
             .append("</h1>\n")
             .append("<hr>\n")
             .append("<h2>timestamp: ")
-            .append(problem.getTimestamp())
+            .append(XSS.html(problem.getTimestamp()))
             .append("</h2>\n")
             .append("<h2>type: ")
-            .append(problem.getType())
+            .append(XSS.html(problem.getType().toString()))
             .append("</h2>\n")
             .append("<h2>title: ")
-            .append(title)
+            .append(XSS.html(title))
             .append("</h2>\n")
             .append("<h2>status: ")
             .append(problem.getStatus())
             .append("</h2>\n");
 
     if (problem.getInstance() != null) {
-      html.append("<h2>instance: ").append(problem.getInstance()).append("</h2>\n");
+      html.append("<h2>instance: ")
+          .append(XSS.html(problem.getInstance().toString()))
+          .append("</h2>\n");
     }
     if (problem.getDetail() != null) {
-      html.append("<h2>detail: ").append(problem.getDetail()).append("</h2>\n");
+      html.append("<h2>detail: ").append(XSS.html(problem.getDetail())).append("</h2>\n");
     }
     if (problem.hasParameters()) {
-      html.append("<h2>parameters: ").append(problem.getParameters()).append("</h2>\n");
+      html.append("<h2>parameters: ")
+          .append(XSS.html(problem.getParameters().toString()))
+          .append("</h2>\n");
     }
     if (problem.hasErrors()) {
-      html.append("<h2>errors: ").append(problem.getErrors()).append("</h2>\n");
+      html.append("<h2>errors: ")
+          .append(XSS.html(problem.getErrors().toString()))
+          .append("</h2>\n");
     }
 
     html.append("</body>\n").append("</html>");
