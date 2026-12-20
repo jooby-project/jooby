@@ -15,6 +15,11 @@ class CustomError extends HttpProblem.Error {
     this.type = type;
   }
 
+  @Override
+  public String toString() {
+    return getType() + ": " + getDetail() + " at " + getPointer();
+  }
+
   public String getType() {
     return type;
   }

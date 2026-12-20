@@ -6,6 +6,7 @@
 package io.jooby.problem.data;
 
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -74,6 +75,9 @@ public class App extends Jooby {
     get(
         "/throw-problem-with-builder-all-parameters",
         ctx -> {
+          var predictableMap = new LinkedHashMap<String, Object>();
+          predictableMap.put("m1", List.of());
+          predictableMap.put("m2", Map.of());
           throw HttpProblem.builder()
               .type(URI.create("http://example.com/invalid-params"))
               .title("Invalid input parameters")
@@ -85,7 +89,7 @@ public class App extends Jooby {
               .header("x-object-header", Map.of("test", 45))
               .param("key1", "value1")
               .param("key2", List.of(1, 2, 3, 4, 5))
-              .param("key3", Map.of("m1", List.of(), "m2", Map.of()))
+              .param("key3", predictableMap)
               .error(new CustomError("Error 1", "#/firstName", "FIELD"))
               .errors(List.of(new CustomError("Error 2", "#/lastName", "FIELD")))
               .build();

@@ -73,8 +73,8 @@ public class HttpProblem extends RuntimeException {
     this.detail = builder.detail;
     this.instance = builder.instance;
     this.errors = Collections.unmodifiableList(builder.errors);
-    this.parameters = Collections.unmodifiableMap(builder.parameters);
-    this.headers = Collections.unmodifiableMap(builder.headers);
+    this.parameters = Collections.unmodifiableSequencedMap(builder.parameters);
+    this.headers = Collections.unmodifiableSequencedMap(builder.headers);
   }
 
   private static String createMessage(String title, String detail) {
@@ -353,8 +353,8 @@ public class HttpProblem extends RuntimeException {
     private int status;
     private String detail;
     private URI instance;
-    private final Map<String, Object> parameters = new LinkedHashMap<>();
-    private final Map<String, Object> headers = new LinkedHashMap<>();
+    private final LinkedHashMap<String, Object> parameters = new LinkedHashMap<>();
+    private final LinkedHashMap<String, Object> headers = new LinkedHashMap<>();
     private final List<Error> errors = new LinkedList<>();
 
     Builder() {}
