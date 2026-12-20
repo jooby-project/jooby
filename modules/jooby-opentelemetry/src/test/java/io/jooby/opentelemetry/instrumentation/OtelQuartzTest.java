@@ -52,13 +52,12 @@ public class OtelQuartzTest {
     extension.install(application, otelTesting.getOpenTelemetry());
 
     // Assert
-    // 1. Verify we requested the Scheduler from Jooby
     verify(application).require(Scheduler.class);
 
-    // 2. Verify OpenTelemetry actually interacted with the Quartz Scheduler to hook its listener
+    // Verify OpenTelemetry actually interacted with the Quartz Scheduler to hook its listener
     verify(scheduler, times(2)).getListenerManager();
 
-    // 3. Verify our success debug log was fired
+    // Verify our success debug log was fired
     verify(appLogger).debug("OpenTelemetry Quartz JobListener installed.");
   }
 }
