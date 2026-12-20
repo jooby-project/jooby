@@ -9,8 +9,9 @@ import java.net.JarURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.jar.JarFile;
 import java.util.zip.ZipEntry;
 
@@ -44,10 +45,14 @@ public class ClassPathAssetSource implements AssetSource {
   public Asset resolve(String path) {
     String fullpath;
     if (isDir) {
-      fullpath = safePath(prefix + path);
-      if (!fullpath.startsWith(prefix)) {
+      if (path.indexOf('\\') >= 0) {
         return null;
       }
+      String relative = normalize(path);
+      if (relative == null) {
+        return null;
+      }
+      fullpath = prefix + relative;
     } else {
       fullpath = source;
     }
@@ -99,22 +104,23 @@ public class ClassPathAssetSource implements AssetSource {
     }
   }
 
-  private static String safePath(String path) {
-    if (path.indexOf("./") > 0) {
-      return normalize(path.split("/"));
+  /** Resolves "." and ".." segments, returns null when the path escapes its root. */
+  private static @Nullable String normalize(String path) {
+    Deque<String> segments = new ArrayDeque<>();
+    for (String segment : path.split("/")) {
+      if (segment.isEmpty() || segment.equals(".")) {
+        continue;
+      }
+      if (segment.equals("..")) {
+        if (segments.isEmpty()) {
+          return null;
+        }
+        segments.removeLast();
+      } else {
+        segments.addLast(segment);
+      }
     }
-    return path;
-  }
-
-  private static String normalize(String[] segments) {
-    Path path = Paths.get(segments[0]);
-    for (int i = 1; i < segments.length; i++) {
-      path = path.resolve(segments[i]);
-    }
-    StringBuilder buffer = new StringBuilder();
-    for (Path segment : path.normalize()) {
-      buffer.append("/").append(segment);
-    }
-    return buffer.substring(1);
+    String result = String.join("/", segments);
+    return path.endsWith("/") && !result.isEmpty() ? result + "/" : result;
   }
 }

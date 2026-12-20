@@ -16,6 +16,8 @@ import java.util.Properties;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 import io.jooby.MediaType;
 import io.jooby.SneakyThrows;
@@ -41,6 +43,38 @@ public class ClassPathAssetSourceTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> new ClassPathAssetSource(getClass().getClassLoader(), " / "));
+  }
+
+  @Test
+  public void rejectBackslashTraversal() {
+    assetSource(
+        "/META-INF/resources/webjars/vue/" + VUE,
+        source -> {
+          assertNull(source.resolve("..\\secret.properties"));
+          assertNull(source.resolve("..\\..\\WEB-INF\\web.xml"));
+        });
+  }
+
+  @Test
+  @EnabledOnOs(OS.WINDOWS)
+  public void shouldNotReadClasspathRootWithBackslashOnWindows() {
+    assertNotNull(getClass().getClassLoader().getResource("logback.xml"));
+    assetSource(
+        "/log",
+        source -> {
+          assertNotNull(source.resolve("logback.xml"));
+          assertNull(source.resolve("..\\logback.xml"));
+        });
+  }
+
+  @Test
+  public void rejectParentSegmentsWithDotSlashSource() {
+    assetSource(
+        "./META-INF/resources/webjars/vue",
+        source -> {
+          assertNull(source.resolve("../vue/" + VUE));
+          assertNull(source.resolve("../../secret.properties"));
+        });
   }
 
   @Test
@@ -85,6 +119,8 @@ public class ClassPathAssetSourceTest {
           Asset logback = source.resolve("logback.xml");
           assertNotNull(logback);
           assertEquals(MediaType.xml, logback.getContentType());
+          assertNotNull(source.resolve("nested/../logback.xml"));
+          assertNull(source.resolve("../logback.xml"));
         });
   }
 
