@@ -6,6 +6,7 @@
 package io.jooby.handler;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
@@ -68,17 +69,16 @@ public class CorsHandlerTest {
     when(ctx.getRouter()).thenReturn(router);
 
     when(router.match(ctx))
-        .thenAnswer(
-            inv -> {
-              Router.Match match = mock(Router.Match.class);
-              // Simulate matches for GET and POST, but not for others
-              if ("GET".equals(currentMethod.get()) || "POST".equals(currentMethod.get())) {
-                when(match.matches()).thenReturn(true);
-              } else {
-                when(match.matches()).thenReturn(false);
-              }
-              return match;
-            });
+        .thenAnswer(inv -> {
+          Router.Match match = mock(Router.Match.class);
+          // Simulate matches for GET and POST, but not for others
+          if ("GET".equals(currentMethod.get()) || "POST".equals(currentMethod.get())) {
+            when(match.matches()).thenReturn(true);
+          } else {
+            when(match.matches()).thenReturn(false);
+          }
+          return match;
+        });
   }
 
   @Test
@@ -89,6 +89,15 @@ public class CorsHandlerTest {
     handler.setRoute(route);
 
     verify(route).setHttpOptions(true);
+  }
+
+  @Test
+  @DisplayName("Verify wildcard origin with credentials is rejected")
+  void testWildcardWithCredentialsRejected() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new CorsHandler(new Cors().setOrigin("*").setUseCredentials(true)));
+    new CorsHandler(new Cors().setOrigin("http://foo.com").setUseCredentials(true));
   }
 
   @Test

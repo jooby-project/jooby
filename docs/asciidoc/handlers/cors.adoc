@@ -37,10 +37,12 @@ import io.jooby.handler.CorsHandler
 The default configuration is:
 
 * **Origin:** `*` (All origins)
-* **Credentials:** `true`
+* **Credentials:** `false`
 * **Methods:** `GET`, `POST`
 * **Headers:** `X-Requested-With`, `Content-Type`, `Accept`, and `Origin`
 * **Max Age:** `30m`
+
+WARNING: Do not combine `origin: "*"` with `credentials: true`. The handler reflects the request `Origin`, so any website could make credentialed requests and read the responses. When enabling credentials, always set an explicit list of origins. Jooby fails at startup with an `IllegalArgumentException` for this combination.
 
 ===== Customizing CORS Options
 

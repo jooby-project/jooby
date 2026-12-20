@@ -76,7 +76,7 @@ public class Cors {
    *
    * <pre>
    *  origin: "*"
-   *  credentials: true
+   *  credentials: false
    *  allowedMethods: [GET, POST]
    *  allowedHeaders: [X-Requested-With, Content-Type, Accept, Origin]
    *  maxAge: 30m
@@ -85,7 +85,7 @@ public class Cors {
    */
   public Cors() {
     setOrigin("*");
-    setUseCredentials(true);
+    setUseCredentials(false);
     setMethods("GET", "POST");
     setHeaders("X-Requested-With", "Content-Type", "Accept", "Origin");
     setMaxAge(Duration.ofMinutes(_30));
@@ -101,9 +101,11 @@ public class Cors {
   }
 
   /**
-   * If true, set the <code>Access-Control-Allow-Credentials</code> header.
+   * If true, set the <code>Access-Control-Allow-Credentials</code> header. Combining credentials
+   * with the any-origin wildcard ("*") is rejected by {@link CorsHandler}, so credentials require
+   * an explicit list of origins.
    *
-   * @param credentials Credentials.
+   * @param credentials Credentials. Default is: <code>false</code>
    * @return This cors.
    */
   public Cors setUseCredentials(boolean credentials) {

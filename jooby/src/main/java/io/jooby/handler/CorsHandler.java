@@ -59,6 +59,12 @@ public class CorsHandler implements Route.Filter {
    */
   public CorsHandler(final Cors options) {
     this.options = options;
+    if (options.anyOrigin() && options.getUseCredentials()) {
+      throw new IllegalArgumentException(
+          "CORS origin \"*\" cannot be combined with credentials: any website could make"
+              + " credentialed requests. Configure an explicit list of origins or disable"
+              + " credentials.");
+    }
   }
 
   /** Creates a new {@link CorsHandler} with default options. */

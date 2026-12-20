@@ -37,7 +37,7 @@ public class CorsTest {
 
     assertTrue(cors.anyOrigin());
     assertTrue(cors.allowOrigin("http://jooby.io"));
-    assertTrue(cors.getUseCredentials());
+    assertFalse(cors.getUseCredentials());
     assertEquals(List.of("GET", "POST"), cors.getMethods());
     assertEquals(
         List.of("X-Requested-With", "Content-Type", "Accept", "Origin"), cors.getHeaders());
@@ -143,7 +143,7 @@ public class CorsTest {
     var cors = Cors.from(rootConf);
 
     assertTrue(cors.anyOrigin());
-    assertTrue(cors.getUseCredentials());
+    assertFalse(cors.getUseCredentials());
     assertEquals(List.of("GET", "POST"), cors.getMethods());
   }
 
@@ -168,32 +168,29 @@ public class CorsTest {
 
   @Test
   public void defaults() {
-    cors(
-        cors -> {
-          assertEquals(true, cors.anyOrigin());
-          assertEquals(Arrays.asList("*"), cors.getOrigin());
-          assertEquals(true, cors.getUseCredentials());
+    cors(cors -> {
+      assertEquals(true, cors.anyOrigin());
+      assertEquals(Arrays.asList("*"), cors.getOrigin());
+      assertEquals(false, cors.getUseCredentials());
 
-          assertEquals(true, cors.allowMethod("get"));
-          assertEquals(true, cors.allowMethod("post"));
-          assertEquals(Arrays.asList("GET", "POST"), cors.getMethods());
+      assertEquals(true, cors.allowMethod("get"));
+      assertEquals(true, cors.allowMethod("post"));
+      assertEquals(Arrays.asList("GET", "POST"), cors.getMethods());
 
-          assertEquals(true, cors.allowHeader("X-Requested-With"));
-          assertEquals(true, cors.allowHeader("Content-Type"));
-          assertEquals(true, cors.allowHeader("Accept"));
-          assertEquals(true, cors.allowHeader("Origin"));
-          assertEquals(
-              true, cors.allowHeader("X-Requested-With", "Content-Type", "Accept", "Origin"));
-          assertEquals(
-              Arrays.asList("X-Requested-With", "Content-Type", "Accept", "Origin"),
-              cors.getHeaders());
+      assertEquals(true, cors.allowHeader("X-Requested-With"));
+      assertEquals(true, cors.allowHeader("Content-Type"));
+      assertEquals(true, cors.allowHeader("Accept"));
+      assertEquals(true, cors.allowHeader("Origin"));
+      assertEquals(true, cors.allowHeader("X-Requested-With", "Content-Type", "Accept", "Origin"));
+      assertEquals(
+          Arrays.asList("X-Requested-With", "Content-Type", "Accept", "Origin"), cors.getHeaders());
 
-          assertEquals(Duration.ofMinutes(30), cors.getMaxAge());
+      assertEquals(Duration.ofMinutes(30), cors.getMaxAge());
 
-          assertEquals(Arrays.asList(), cors.getExposedHeaders());
+      assertEquals(Arrays.asList(), cors.getExposedHeaders());
 
-          assertEquals(false, cors.setUseCredentials(false).getUseCredentials());
-        });
+      assertEquals(false, cors.setUseCredentials(false).getUseCredentials());
+    });
   }
 
   @Test
