@@ -154,23 +154,51 @@ public final class MediaType implements Comparable<MediaType> {
    * @return Parameter value or <code>null</code>.
    */
   public @Nullable String getParameter(String name) {
+    if (subtypeEnd >= raw.length()) {
+      return null;
+    }
     int paramStart = subtypeEnd + 1;
-    for (int i = subtypeEnd; i < raw.length(); i++) {
-      char ch = raw.charAt(i);
-      if (ch == '=') {
-        String pname = raw.substring(paramStart, i).trim();
-        int paramValueEnd = raw.indexOf(';', i);
-        if (paramValueEnd < 0) {
-          paramValueEnd = raw.length();
+    boolean quoted = false;
+    for (int i = paramStart; i <= raw.length(); i++) {
+      if (i < raw.length()) {
+        char ch = raw.charAt(i);
+        if (quoted && ch == '\\') {
+          i++;
+          continue;
         }
-        if (pname.equals(name)) {
-          return raw.substring(i + 1, paramValueEnd).trim();
+        if (ch == '"') {
+          quoted = !quoted;
+          continue;
         }
-        paramStart = paramValueEnd + 1;
-        i = paramStart;
+        if (quoted || ch != ';') {
+          continue;
+        }
       }
+      // End of one parameter (or of the raw value): parse name=value.
+      String param = raw.substring(paramStart, i);
+      int eq = param.indexOf('=');
+      if (eq > 0 && param.substring(0, eq).trim().equalsIgnoreCase(name)) {
+        return unquote(param.substring(eq + 1).trim());
+      }
+      paramStart = i + 1;
     }
     return null;
+  }
+
+  private static String unquote(String value) {
+    if (value.length() < 2 || value.charAt(0) != '"' || value.charAt(value.length() - 1) != '"') {
+      return value;
+    }
+    StringBuilder result = new StringBuilder(value.length() - 2);
+    for (int i = 1; i < value.length() - 1; i++) {
+      char ch = value.charAt(i);
+      if (ch == '\\' && i + 1 < value.length() - 1) {
+        i++;
+        ch = value.charAt(i);
+      }
+      result.append(ch);
+    }
+    return result.toString();
   }
 
   /**

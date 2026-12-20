@@ -125,6 +125,19 @@ public class MediaTypeTest {
   }
 
   @Test
+  public void getParameterQuotedAndCaseInsensitive() {
+    // Parameter names are case-insensitive and values may be quoted-strings.
+    MediaType quoted = MediaType.valueOf("text/plain; Charset=\"ISO-8859-1\"");
+    assertEquals("ISO-8859-1", quoted.getParameter("charset"));
+    assertEquals("ISO-8859-1", quoted.getCharset().name());
+
+    // A semicolon inside a quoted value does not start a new parameter.
+    MediaType semicolon = MediaType.valueOf("application/json; foo=\"a;b\"; charset=UTF-8");
+    assertEquals("a;b", semicolon.getParameter("foo"));
+    assertEquals("UTF-8", semicolon.getParameter("charset"));
+  }
+
+  @Test
   public void toContentTypeHeader() {
     assertEquals("application/json", MediaType.json.toContentTypeHeader());
     assertEquals("application/octet-stream", MediaType.octetStream.toContentTypeHeader());
