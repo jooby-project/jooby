@@ -355,10 +355,8 @@ public class Pac4jModule implements Extension {
     /* Should add simple login form? */
     var devLogin = app.getEnvironment().isActive("dev", "test");
     if (clientMap.isEmpty() && devLogin) {
-      client(
-          conf ->
-              new FormClient(
-                  contextPath + "/login", new SimpleTestUsernamePasswordAuthenticator()));
+      client(conf ->
+          new FormClient(contextPath + "/login", new SimpleTestUsernamePasswordAuthenticator()));
     }
     var conf = app.getConfig();
     /* Initialize clients from DSL: */
@@ -410,21 +408,20 @@ public class Pac4jModule implements Extension {
         allClients.values().stream().flatMap(List::stream).filter(r -> !r.isResolved()).toList();
 
     if (!unresolved.isEmpty()) {
-      app.onStarting(
-          () -> {
-            List<Client> clientList = new ArrayList<>(clients.getClients());
-            unresolved.stream()
-                .peek(r -> r.resolve(app::require))
-                .map(ClientReference::getClient)
-                .forEachOrdered(clientList::add);
-            clients.setClients(clientList);
+      app.onStarting(() -> {
+        List<Client> clientList = new ArrayList<>(clients.getClients());
+        unresolved.stream()
+            .peek(r -> r.resolve(app::require))
+            .map(ClientReference::getClient)
+            .forEachOrdered(clientList::add);
+        clients.setClients(clientList);
 
-            /** If the global client was unresolved at initialization, try to set it now: */
-            List<ClientReference> defaultSecurityFilter = allClients.get("*");
-            if (defaultSecurityFilter != null && options.getDefaultClient() == null) {
-              options.setDefaultClient(defaultSecurityFilter.get(0).getClient().getName());
-            }
-          });
+        /** If the global client was unresolved at initialization, try to set it now: */
+        List<ClientReference> defaultSecurityFilter = allClients.get("*");
+        if (defaultSecurityFilter != null && options.getDefaultClient() == null) {
+          options.setDefaultClient(defaultSecurityFilter.get(0).getClient().getName());
+        }
+      });
     }
 
     /* Set default http action adapter: */
@@ -609,10 +606,9 @@ public class Pac4jModule implements Extension {
     ofNullable(pac4j.getClients())
         .map(Clients::getClients)
         .map(list -> list == null ? Stream.empty() : list.stream())
-        .ifPresent(
-            list ->
-                list.forEach(
-                    it -> result.computeIfAbsent("*", k -> new ProtectedPath()).add(null, it)));
+        .ifPresent(list ->
+            list.forEach(
+                it -> result.computeIfAbsent("*", k -> new ProtectedPath()).add(null, it)));
 
     return result;
   }

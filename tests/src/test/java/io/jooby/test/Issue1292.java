@@ -26,66 +26,64 @@ public class Issue1292 {
   @ServerTest
   public void shouldSwitchBaseOnDomain(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.domain(
-                  "foo.devd.io",
-                  () -> {
-                    app.get("/", ctx -> "foo");
-                  });
+        .define(app -> {
+          app.domain(
+              "foo.devd.io",
+              () -> {
+                app.get("/", ctx -> "foo");
+              });
 
-              app.domain(
-                  "bar.devd.io",
-                  () -> {
-                    app.get("/", ctx -> "bar");
-                  });
+          app.domain(
+              "bar.devd.io",
+              () -> {
+                app.get("/", ctx -> "bar");
+              });
 
-              app.domain(
-                  "mvc.devd.io",
-                  () -> {
-                    app.mvc(new Controller1292_());
-                  });
+          app.domain(
+              "mvc.devd.io",
+              () -> {
+                app.mvc(new Controller1292_());
+              });
 
-              app.domain("subapp.devd.io", new SubApp());
+          app.domain("subapp.devd.io", new SubApp());
 
-              app.get("/", ctx -> "app");
-            })
-        .ready(
-            client -> {
-              client.header("Host", "foo.devd.io");
-              client.get(
-                  "/",
-                  rsp -> {
-                    assertEquals("foo", rsp.body().string());
-                  });
+          app.get("/", ctx -> "app");
+        })
+        .ready(client -> {
+          client.header("Host", "foo.devd.io");
+          client.get(
+              "/",
+              rsp -> {
+                assertEquals("foo", rsp.body().string());
+              });
 
-              client.header("Host", "bar.devd.io");
-              client.get(
-                  "/",
-                  rsp -> {
-                    assertEquals("bar", rsp.body().string());
-                  });
+          client.header("Host", "bar.devd.io");
+          client.get(
+              "/",
+              rsp -> {
+                assertEquals("bar", rsp.body().string());
+              });
 
-              client.header("Host", "mvc.devd.io");
-              client.get(
-                  "/",
-                  rsp -> {
-                    assertEquals("mvc", rsp.body().string());
-                  });
+          client.header("Host", "mvc.devd.io");
+          client.get(
+              "/",
+              rsp -> {
+                assertEquals("mvc", rsp.body().string());
+              });
 
-              client.header("Host", "subapp.devd.io");
-              client.get(
-                  "/",
-                  rsp -> {
-                    assertEquals("subapp", rsp.body().string());
-                  });
+          client.header("Host", "subapp.devd.io");
+          client.get(
+              "/",
+              rsp -> {
+                assertEquals("subapp", rsp.body().string());
+              });
 
-              client.get(
-                  "/",
-                  rsp -> {
-                    assertEquals("app", rsp.body().string());
-                  });
-            });
+          client.get(
+              "/",
+              rsp -> {
+                assertEquals("app", rsp.body().string());
+              });
+        });
   }
 
   private Predicate<Context> domainIs(String host) {

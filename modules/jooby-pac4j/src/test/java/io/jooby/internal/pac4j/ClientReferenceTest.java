@@ -39,11 +39,10 @@ public class ClientReferenceTest {
     assertThrows(IllegalStateException.class, ref::getClient);
 
     Client client = mock(Client.class);
-    ref.resolve(
-        type -> {
-          assertEquals(clientClass, type);
-          return client;
-        });
+    ref.resolve(type -> {
+      assertEquals(clientClass, type);
+      return client;
+    });
 
     assertTrue(ref.isResolved());
     assertEquals(client, ref.getClient());

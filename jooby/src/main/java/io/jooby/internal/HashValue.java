@@ -199,14 +199,13 @@ public class HashValue implements Value {
   @Override
   public String value() {
     var joiner = new StringJoiner("&");
-    hash.forEach(
-        (k, v) -> {
-          for (var value : v) {
-            var str =
-                value instanceof FileUpload ? ((FileUpload) value).getFileName() : value.toString();
-            joiner.add(k + "=" + str);
-          }
-        });
+    hash.forEach((k, v) -> {
+      for (var value : v) {
+        var str =
+            value instanceof FileUpload ? ((FileUpload) value).getFileName() : value.toString();
+        joiner.add(k + "=" + str);
+      }
+    });
     return joiner.toString();
   }
 
@@ -265,10 +264,9 @@ public class HashValue implements Value {
       var value = entry.getValue();
       value
           .toMultimap()
-          .forEach(
-              (k, v) -> {
-                result.put(scope(k), v);
-              });
+          .forEach((k, v) -> {
+            result.put(scope(k), v);
+          });
     }
     return result;
   }

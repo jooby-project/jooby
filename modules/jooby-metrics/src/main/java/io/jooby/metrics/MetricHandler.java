@@ -104,11 +104,9 @@ public class MetricHandler implements Route.Handler {
       final double durationFactor,
       final boolean showSamples) {
     Map<String, Object> result = new TreeMap<>();
-    timers.forEach(
-        (name, timer) ->
-            result.put(
-                name,
-                timer(timer, rateUnit, rateFactor, durationUnit, durationFactor, showSamples)));
+    timers.forEach((name, timer) ->
+        result.put(
+            name, timer(timer, rateUnit, rateFactor, durationUnit, durationFactor, showSamples)));
     return result;
   }
 
@@ -155,14 +153,13 @@ public class MetricHandler implements Route.Handler {
   @SuppressWarnings("rawtypes")
   private static Map<String, Object> gauges(final SortedMap<String, Gauge> gauges) {
     Map<String, Object> result = new TreeMap<>();
-    gauges.forEach(
-        (name, gauge) -> {
-          try {
-            result.put(name, gauge.getValue());
-          } catch (Exception ex) {
-            result.put(name, ex.toString());
-          }
-        });
+    gauges.forEach((name, gauge) -> {
+      try {
+        result.put(name, gauge.getValue());
+      } catch (Exception ex) {
+        result.put(name, ex.toString());
+      }
+    });
     return result;
   }
 

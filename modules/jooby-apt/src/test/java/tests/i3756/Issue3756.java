@@ -17,13 +17,12 @@ public class Issue3756 {
   public void shouldCompile() throws Exception {
     // must compile
     new ProcessorRunner(new C3756((S3756) s -> {}))
-        .withRouter(
-            (app, source) -> {
-              var routes = app.getRoutes();
-              assertNotNull(routes);
-              assertFalse(routes.isEmpty());
-              var route = app.getRoutes().get(0);
-              assertNotNull(route);
-            });
+        .withRouter((app, source) -> {
+          var routes = app.getRoutes();
+          assertNotNull(routes);
+          assertFalse(routes.isEmpty());
+          var route = app.getRoutes().get(0);
+          assertNotNull(route);
+        });
   }
 }

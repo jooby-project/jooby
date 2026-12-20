@@ -40,37 +40,35 @@ public class WebjarTest {
                 .openConnection()
                 .getContentLength());
     runner
-        .define(
-            app -> {
-              app.assets("/jar/*", "/META-INF/resources/webjars/vue/" + VUE);
-              app.assets("/jar2/*", "/META-INF/resources/webjars/vue/" + VUE + "/dist");
-            })
-        .ready(
-            client -> {
-              // Inside jar
-              client.get(
-                  "/jar/dist/vue.cjs.js",
-                  rsp -> {
-                    assertEquals(
-                        "application/javascript;charset=utf-8",
-                        rsp.header("Content-Type").toLowerCase());
-                    assertEquals(vueSize, rsp.header("Content-Length").toLowerCase());
-                  });
-              client.get(
-                  "/jar2/dist/../package.json",
-                  rsp -> {
-                    assertEquals(404, rsp.code());
-                  });
-              client.get(
-                  "/jar/dist/nope.js",
-                  rsp -> {
-                    assertEquals(404, rsp.code());
-                  });
-              client.get(
-                  "/jar/dist",
-                  rsp -> {
-                    assertEquals(404, rsp.code());
-                  });
-            });
+        .define(app -> {
+          app.assets("/jar/*", "/META-INF/resources/webjars/vue/" + VUE);
+          app.assets("/jar2/*", "/META-INF/resources/webjars/vue/" + VUE + "/dist");
+        })
+        .ready(client -> {
+          // Inside jar
+          client.get(
+              "/jar/dist/vue.cjs.js",
+              rsp -> {
+                assertEquals(
+                    "application/javascript;charset=utf-8",
+                    rsp.header("Content-Type").toLowerCase());
+                assertEquals(vueSize, rsp.header("Content-Length").toLowerCase());
+              });
+          client.get(
+              "/jar2/dist/../package.json",
+              rsp -> {
+                assertEquals(404, rsp.code());
+              });
+          client.get(
+              "/jar/dist/nope.js",
+              rsp -> {
+                assertEquals(404, rsp.code());
+              });
+          client.get(
+              "/jar/dist",
+              rsp -> {
+                assertEquals(404, rsp.code());
+              });
+        });
   }
 }

@@ -21,19 +21,17 @@ public class RunMojoTest {
   @Test
   public void ensureConfigurationOptions() {
     Stream.of(JoobyRunOptions.class.getDeclaredFields())
-        .filter(
-            field ->
-                !field.getName().equals("projectName")
-                    && !field.getName().equals("basedir")
-                    && !Modifier.isStatic(field.getModifiers()))
-        .forEach(
-            field -> {
-              try {
-                Field target = FieldUtils.getField(RunMojo.class, field.getName(), true);
-                assertEquals(field.getGenericType(), target.getGenericType(), field.toString());
-              } catch (Exception x) {
-                throw new IllegalStateException(x);
-              }
-            });
+        .filter(field ->
+            !field.getName().equals("projectName")
+                && !field.getName().equals("basedir")
+                && !Modifier.isStatic(field.getModifiers()))
+        .forEach(field -> {
+          try {
+            Field target = FieldUtils.getField(RunMojo.class, field.getName(), true);
+            assertEquals(field.getGenericType(), target.getGenericType(), field.toString());
+          } catch (Exception x) {
+            throw new IllegalStateException(x);
+          }
+        });
   }
 }

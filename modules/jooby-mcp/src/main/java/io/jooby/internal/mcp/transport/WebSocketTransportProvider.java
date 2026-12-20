@@ -114,14 +114,13 @@ public class WebSocketTransportProvider extends AbstractMcpTransportProvider {
 
     @Override
     public Mono<Void> sendMessage(McpSchema.JSONRPCMessage message) {
-      return Mono.fromRunnable(
-          () -> {
-            try {
-              if (!closed) ws.send(mcpJsonMapper.writeValueAsString(message));
-            } catch (Exception e) {
-              log.error("Failed to send WebSocket message", e);
-            }
-          });
+      return Mono.fromRunnable(() -> {
+        try {
+          if (!closed) ws.send(mcpJsonMapper.writeValueAsString(message));
+        } catch (Exception e) {
+          log.error("Failed to send WebSocket message", e);
+        }
+      });
     }
 
     @Override

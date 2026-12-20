@@ -37,11 +37,10 @@ public class Issue2956 {
           ctx.render(cause.getMessage());
         });
 
-    app.error(
-        (ctx, cause, code) -> {
-          app.getLog().error("Fallback: {}", cause.getClass().getSimpleName());
-          ctx.send(code);
-        });
+    app.error((ctx, cause, code) -> {
+      app.getLog().error("Fallback: {}", cause.getClass().getSimpleName());
+      ctx.send(code);
+    });
 
     var router = new MockRouter(app);
 

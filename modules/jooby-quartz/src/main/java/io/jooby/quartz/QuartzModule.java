@@ -190,49 +190,46 @@ public class QuartzModule implements Extension {
     if (services.put(ServiceKey.key(Scheduler.class, schedulerName), scheduler) != null) {
       throw new IllegalStateException("Scheduler already exists: " + schedulerName);
     }
-    application.onStarted(
-        () -> {
-          if (scheduler.isStarted()) {
-            scheduler.standby();
-          }
+    application.onStarted(() -> {
+      if (scheduler.isStarted()) {
+        scheduler.standby();
+      }
 
-          if (this.cleanJobs) {
-            // clear all jobs
-            scheduler.clear();
-          } else {
-            if (this.cleanStaleJobs) {
-              cleanStaleJobs(application.getLog(), scheduler, jobs);
-            }
-          }
+      if (this.cleanJobs) {
+        // clear all jobs
+        scheduler.clear();
+      } else {
+        if (this.cleanStaleJobs) {
+          cleanStaleJobs(application.getLog(), scheduler, jobs);
+        }
+      }
 
-          for (Map.Entry<JobDetail, Trigger> e : jobMap.entrySet()) {
-            JobDetail jobDetail = e.getKey();
-            Trigger trigger = e.getValue();
-            var jobClass = jobDetail.getJobClass();
-            if (JobDelegate.class.isAssignableFrom(jobClass)) {
-              var jobMethod = (Method) jobDetail.getJobDataMap().remove("jobMethod");
-              context.put(jobDetail.getKey().toString(), jobMethod);
-            }
-            boolean jobEnabled = isJobPaused(properties, jobDetail.getKey());
-            if (scheduler.checkExists(jobDetail.getKey())) {
-              // make sure trigger is updated
-              scheduler.rescheduleJob(trigger.getKey(), trigger);
-            } else {
-              scheduler.scheduleJob(jobDetail, trigger);
-            }
-            if (jobEnabled) {
-              application.getLog().info("{} {}", jobDetail.getKey(), trigger.getDescription());
-            } else {
-              scheduler.pauseJob(jobDetail.getKey());
-              application
-                  .getLog()
-                  .info("{} {} (PAUSED)", jobDetail.getKey(), trigger.getDescription());
-            }
-          }
-          if (!scheduler.isStarted()) {
-            scheduler.start();
-          }
-        });
+      for (Map.Entry<JobDetail, Trigger> e : jobMap.entrySet()) {
+        JobDetail jobDetail = e.getKey();
+        Trigger trigger = e.getValue();
+        var jobClass = jobDetail.getJobClass();
+        if (JobDelegate.class.isAssignableFrom(jobClass)) {
+          var jobMethod = (Method) jobDetail.getJobDataMap().remove("jobMethod");
+          context.put(jobDetail.getKey().toString(), jobMethod);
+        }
+        boolean jobEnabled = isJobPaused(properties, jobDetail.getKey());
+        if (scheduler.checkExists(jobDetail.getKey())) {
+          // make sure trigger is updated
+          scheduler.rescheduleJob(trigger.getKey(), trigger);
+        } else {
+          scheduler.scheduleJob(jobDetail, trigger);
+        }
+        if (jobEnabled) {
+          application.getLog().info("{} {}", jobDetail.getKey(), trigger.getDescription());
+        } else {
+          scheduler.pauseJob(jobDetail.getKey());
+          application.getLog().info("{} {} (PAUSED)", jobDetail.getKey(), trigger.getDescription());
+        }
+      }
+      if (!scheduler.isStarted()) {
+        scheduler.start();
+      }
+    });
     boolean waitForJobsToComplete =
         Boolean.parseBoolean(properties.getProperty("org.quartz.scheduler.waitForJobsToComplete"));
     application.onStop(() -> scheduler.shutdown(waitForJobsToComplete));
@@ -339,10 +336,8 @@ public class QuartzModule implements Extension {
       config
           .getConfig("org.quartz")
           .entrySet()
-          .forEach(
-              e ->
-                  props.setProperty(
-                      "org.quartz." + e.getKey(), e.getValue().unwrapped().toString()));
+          .forEach(e ->
+              props.setProperty("org.quartz." + e.getKey(), e.getValue().unwrapped().toString()));
     }
     return props;
   }

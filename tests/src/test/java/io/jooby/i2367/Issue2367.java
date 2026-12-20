@@ -17,53 +17,48 @@ public class Issue2367 {
   @ServerTest
   public void shouldAfterHandlerGetTheRightCode(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.after(
-                  (ctx, result, failure) -> {
-                    ctx.send(
-                        "statusCode: "
-                            + ctx.getResponseCode().value()
-                            + ", result: "
-                            + result
-                            + ", failure: "
-                            + failure.getClass().getSimpleName());
-                  });
+        .define(app -> {
+          app.after((ctx, result, failure) -> {
+            ctx.send(
+                "statusCode: "
+                    + ctx.getResponseCode().value()
+                    + ", result: "
+                    + result
+                    + ", failure: "
+                    + failure.getClass().getSimpleName());
+          });
 
-              app.get(
-                  "/2367",
-                  ctx -> {
-                    throw new BadRequestException("intentional error");
-                  });
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/2367",
-                  rsp -> {
-                    assertEquals(
-                        "statusCode: 400, result: null, failure: BadRequestException",
-                        rsp.body().string());
-                  });
-            });
+          app.get(
+              "/2367",
+              ctx -> {
+                throw new BadRequestException("intentional error");
+              });
+        })
+        .ready(http -> {
+          http.get(
+              "/2367",
+              rsp -> {
+                assertEquals(
+                    "statusCode: 400, result: null, failure: BadRequestException",
+                    rsp.body().string());
+              });
+        });
   }
 
   @ServerTest
   public void shouldLog404(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.use(new AccessLogHandler().log(app.getLog()::debug));
+        .define(app -> {
+          app.use(new AccessLogHandler().log(app.getLog()::debug));
 
-              app.assets("/2367/*", "/2367");
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/2367/index.js",
-                  rsp -> {
-                    assertEquals(404, rsp.code());
-                  });
-            });
+          app.assets("/2367/*", "/2367");
+        })
+        .ready(http -> {
+          http.get(
+              "/2367/index.js",
+              rsp -> {
+                assertEquals(404, rsp.code());
+              });
+        });
   }
 }

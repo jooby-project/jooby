@@ -54,10 +54,9 @@ class JavaDocSupport {
     return backward(node)
         .filter(tokens(TokenTypes.COMPILATION_UNIT))
         .findFirst()
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    "Compilation unit missing: " + TokenUtil.getTokenName(node.getType())));
+        .orElseThrow(() ->
+            new IllegalArgumentException(
+                "Compilation unit missing: " + TokenUtil.getTokenName(node.getType())));
   }
 
   public static String getPackageName(DetailAST node) {
@@ -95,12 +94,11 @@ class JavaDocSupport {
             var cu = getCompilationUnit(classDef);
             yield children(cu)
                 .filter(tokens(TokenTypes.IMPORT))
-                .map(
-                    it ->
-                        tree(it.getFirstChild())
-                            .filter(tokens(TokenTypes.DOT).negate())
-                            .map(DetailAST::getText)
-                            .collect(Collectors.joining(".")))
+                .map(it ->
+                    tree(it.getFirstChild())
+                        .filter(tokens(TokenTypes.DOT).negate())
+                        .map(DetailAST::getText)
+                        .collect(Collectors.joining(".")))
                 .filter(qualifiedName -> qualifiedName.endsWith("." + typeName))
                 .findFirst()
                 .orElseGet(() -> String.join(".", getPackageName(classDef), typeName));

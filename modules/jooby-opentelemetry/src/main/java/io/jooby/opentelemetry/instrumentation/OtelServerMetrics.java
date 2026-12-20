@@ -125,16 +125,15 @@ public class OtelServerMetrics implements OtelExtension {
         .gaugeBuilder("server.jetty.connections.active")
         .setDescription("Number of active TCP connections to Jetty")
         .setUnit("{connection}")
-        .buildWithCallback(
-            m -> {
-              long totalConnections = 0;
-              for (var connector : jettyServer.getConnectors()) {
-                if (connector instanceof ServerConnector serverConnector) {
-                  totalConnections += serverConnector.getConnectedEndPoints().size();
-                }
-              }
-              m.record(totalConnections);
-            });
+        .buildWithCallback(m -> {
+          long totalConnections = 0;
+          for (var connector : jettyServer.getConnectors()) {
+            if (connector instanceof ServerConnector serverConnector) {
+              totalConnections += serverConnector.getConnectedEndPoints().size();
+            }
+          }
+          m.record(totalConnections);
+        });
   }
 
   private void instrumentNetty(Jooby application, Meter meter) {
@@ -145,30 +144,27 @@ public class OtelServerMetrics implements OtelExtension {
         .setDescription(
             "Number of pending tasks in Netty IO event loops. High numbers indicate blocking code.")
         .setUnit("{task}")
-        .buildWithCallback(
-            m -> {
-              long totalPending = 0;
-              for (var eventExecutor : nettyGroups.eventLoop()) {
-                if (eventExecutor
-                    instanceof io.netty.util.concurrent.SingleThreadEventExecutor stee) {
-                  totalPending += stee.pendingTasks();
-                }
-              }
-              m.record(totalPending);
-            });
+        .buildWithCallback(m -> {
+          long totalPending = 0;
+          for (var eventExecutor : nettyGroups.eventLoop()) {
+            if (eventExecutor instanceof io.netty.util.concurrent.SingleThreadEventExecutor stee) {
+              totalPending += stee.pendingTasks();
+            }
+          }
+          m.record(totalPending);
+        });
 
     meter
         .gaugeBuilder("server.netty.eventloop.count")
         .setDescription("Number of active Netty IO event loop threads")
         .setUnit("{thread}")
-        .buildWithCallback(
-            m -> {
-              long count = 0;
-              for (var ignored : nettyGroups.eventLoop()) {
-                count++;
-              }
-              m.record(count);
-            });
+        .buildWithCallback(m -> {
+          long count = 0;
+          for (var ignored : nettyGroups.eventLoop()) {
+            count++;
+          }
+          m.record(count);
+        });
 
     // --- 2. ACCEPTOR METRICS ---
     // Safely verify the acceptor exists AND is a distinct pool from the EventLoop
@@ -177,12 +173,11 @@ public class OtelServerMetrics implements OtelExtension {
           .gaugeBuilder("server.netty.acceptor.count")
           .setDescription("Number of active acceptor threads handling TCP connections")
           .setUnit("{thread}")
-          .buildWithCallback(
-              m -> {
-                long count = 0;
-                for (var ignored : nettyGroups.acceptor()) count++;
-                m.record(count);
-              });
+          .buildWithCallback(m -> {
+            long count = 0;
+            for (var ignored : nettyGroups.acceptor()) count++;
+            m.record(count);
+          });
     }
 
     // --- 3. WORKER EXECUTOR METRICS ---
@@ -207,27 +202,25 @@ public class OtelServerMetrics implements OtelExtension {
           .gaugeBuilder("server.netty.worker.pending_tasks")
           .setDescription("Number of pending tasks in the Netty EventExecutorGroup")
           .setUnit("{task}")
-          .buildWithCallback(
-              m -> {
-                long totalPending = 0;
-                for (var executor : nettyExecutor) {
-                  if (executor instanceof io.netty.util.concurrent.SingleThreadEventExecutor stee) {
-                    totalPending += stee.pendingTasks();
-                  }
-                }
-                m.record(totalPending);
-              });
+          .buildWithCallback(m -> {
+            long totalPending = 0;
+            for (var executor : nettyExecutor) {
+              if (executor instanceof io.netty.util.concurrent.SingleThreadEventExecutor stee) {
+                totalPending += stee.pendingTasks();
+              }
+            }
+            m.record(totalPending);
+          });
 
       meter
           .gaugeBuilder("server.netty.worker.threads.count")
           .setDescription("Number of active Netty worker threads")
           .setUnit("{thread}")
-          .buildWithCallback(
-              m -> {
-                long count = 0;
-                for (var ignored : nettyExecutor) count++;
-                m.record(count);
-              });
+          .buildWithCallback(m -> {
+            long count = 0;
+            for (var ignored : nettyExecutor) count++;
+            m.record(count);
+          });
     }
 
     // --- 4. GLOBAL MEMORY METRICS ---
@@ -281,16 +274,15 @@ public class OtelServerMetrics implements OtelExtension {
         .gaugeBuilder("server.undertow.connections.active")
         .setDescription("Active connections being managed by the Undertow event loops")
         .setUnit("{connection}")
-        .buildWithCallback(
-            m -> {
-              long activeConnections = 0;
-              for (var listener : undertow.getListenerInfo()) {
-                var stats = listener.getConnectorStatistics();
-                if (stats != null) {
-                  activeConnections += stats.getActiveConnections();
-                }
-              }
-              m.record(activeConnections);
-            });
+        .buildWithCallback(m -> {
+          long activeConnections = 0;
+          for (var listener : undertow.getListenerInfo()) {
+            var stats = listener.getConnectorStatistics();
+            if (stats != null) {
+              activeConnections += stats.getActiveConnections();
+            }
+          }
+          m.record(activeConnections);
+        });
   }
 }

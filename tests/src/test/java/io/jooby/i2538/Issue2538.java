@@ -33,29 +33,27 @@ public class Issue2538 {
   @ServerTest
   public void shouldSharedRegistryOnMountedResources(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new GuiceModule(binder -> binder.bind(A.class).to(AImpl.class)));
+        .define(app -> {
+          app.install(new GuiceModule(binder -> binder.bind(A.class).to(AImpl.class)));
 
-              app.get("/hello", ctx -> "World");
+          app.get("/hello", ctx -> "World");
 
-              app.get(
-                  "/not-mounted-works",
-                  ctx -> {
-                    final A a1 = ctx.require(A.class);
-                    final A a2 = ctx.require(A.class);
-                    return "OK";
-                  });
+          app.get(
+              "/not-mounted-works",
+              ctx -> {
+                final A a1 = ctx.require(A.class);
+                final A a2 = ctx.require(A.class);
+                return "OK";
+              });
 
-              app.mount(new AppA());
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/mounted-does-not-work",
-                  rsp -> {
-                    assertEquals("OK", rsp.body().string());
-                  });
-            });
+          app.mount(new AppA());
+        })
+        .ready(http -> {
+          http.get(
+              "/mounted-does-not-work",
+              rsp -> {
+                assertEquals("OK", rsp.body().string());
+              });
+        });
   }
 }

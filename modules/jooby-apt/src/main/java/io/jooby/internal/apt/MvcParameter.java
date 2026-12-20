@@ -77,13 +77,10 @@ public class MvcParameter {
   public String generateMapping(boolean kt) {
     var strategy =
         annotations.entrySet().stream()
-            .flatMap(
-                it -> {
-                  var found = ParameterGenerator.findByAnnotation(it.getKey());
-                  return found == null
-                      ? Stream.empty()
-                      : Stream.of(Map.entry(found, it.getValue()));
-                })
+            .flatMap(it -> {
+              var found = ParameterGenerator.findByAnnotation(it.getKey());
+              return found == null ? Stream.empty() : Stream.of(Map.entry(found, it.getValue()));
+            })
             .findFirst();
     var defaultParameterName = parameter.getSimpleName().toString();
     var parameterName =
@@ -177,8 +174,7 @@ public class MvcParameter {
   public boolean isMcpArgRequired(boolean kt) {
     var annotation = annotations.get("io.jooby.annotation.mcp.McpParam");
     if (annotation != null) {
-      return AnnotationSupport.findAnnotationValue(annotation, "required"::equals)
-          .stream()
+      return AnnotationSupport.findAnnotationValue(annotation, "required"::equals).stream()
           .findFirst()
           .map(Boolean::parseBoolean)
           .orElse(!isNullable(kt));
@@ -194,11 +190,10 @@ public class MvcParameter {
     return Stream.of(parameter.getAnnotationMirrors(), parameter.asType().getAnnotationMirrors())
         .filter(Objects::nonNull)
         .flatMap(List::stream)
-        .flatMap(
-            it ->
-                Stream.concat(
-                    Stream.of(it),
-                    annotationFromAnnotationType(it.getAnnotationType().asElement()).stream()))
+        .flatMap(it ->
+            Stream.concat(
+                Stream.of(it),
+                annotationFromAnnotationType(it.getAnnotationType().asElement()).stream()))
         .filter(Objects::nonNull)
         .map(it -> Map.entry(it.getAnnotationType().toString(), it))
         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1));

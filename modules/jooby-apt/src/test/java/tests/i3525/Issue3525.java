@@ -16,10 +16,9 @@ public class Issue3525 {
   @Test
   public void shouldNotRunOnInfiniteLoop() throws Exception {
     new ProcessorRunner(new C3525())
-        .withSourceCode(
-            source -> {
-              assertFalse(source.contains("\"Parameter.description\", \"paramA\","));
-              assertFalse(source.contains("\"Parameter.description\", \"paramB\","));
-            });
+        .withSourceCode(source -> {
+          assertFalse(source.contains("\"Parameter.description\", \"paramA\","));
+          assertFalse(source.contains("\"Parameter.description\", \"paramB\","));
+        });
   }
 }

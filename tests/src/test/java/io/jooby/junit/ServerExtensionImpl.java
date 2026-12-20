@@ -81,34 +81,28 @@ public class ServerExtensionImpl implements TestTemplateInvocationContextProvide
     }
     int repetitions = serverTest.iterations();
     return Stream.of(servers)
-        .flatMap(
-            it -> {
-              List<ServerInfo> serverInfos = new ArrayList<>();
-              IntStream.range(0, repetitions)
-                  .forEach(
-                      i -> {
-                        if (executionModes.isEmpty()) {
-                          serverInfos.add(
-                              new ServerInfo(
-                                  new ServerProvider(it),
-                                  null,
-                                  i,
-                                  displayName(it, null, i, repetitions)));
-                        } else {
-                          executionModes.stream()
-                              .map(
-                                  mode ->
-                                      new ServerInfo(
-                                          new ServerProvider(it),
-                                          mode,
-                                          i,
-                                          displayName(it, mode, i, repetitions)))
-                              .forEach(serverInfos::add);
-                        }
-                      });
+        .flatMap(it -> {
+          List<ServerInfo> serverInfos = new ArrayList<>();
+          IntStream.range(0, repetitions)
+              .forEach(i -> {
+                if (executionModes.isEmpty()) {
+                  serverInfos.add(
+                      new ServerInfo(
+                          new ServerProvider(it), null, i, displayName(it, null, i, repetitions)));
+                } else {
+                  executionModes.stream()
+                      .map(mode ->
+                          new ServerInfo(
+                              new ServerProvider(it),
+                              mode,
+                              i,
+                              displayName(it, mode, i, repetitions)))
+                      .forEach(serverInfos::add);
+                }
+              });
 
-              return serverInfos.stream();
-            })
+          return serverInfos.stream();
+        })
         .sorted()
         .map(this::invocationContext);
   }

@@ -16,11 +16,10 @@ public class Issue3455 {
   @Test
   public void shouldEscapeJavaSpecialCharacters() throws Exception {
     new ProcessorRunner(new C3455())
-        .withRouter(
-            (app, source) -> {
-              assertTrue(source.toString().contains("\"/\\\"path/required\\\"-string-param\""));
-              assertTrue(source.toString().contains("\"test\\\"ttttt\""));
-              assertTrue(source.toString().contains("\"value\\\"\""));
-            });
+        .withRouter((app, source) -> {
+          assertTrue(source.toString().contains("\"/\\\"path/required\\\"-string-param\""));
+          assertTrue(source.toString().contains("\"test\\\"ttttt\""));
+          assertTrue(source.toString().contains("\"value\\\"\""));
+        });
   }
 }

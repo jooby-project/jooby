@@ -76,11 +76,10 @@ public abstract class BaseMojo extends AbstractMojo {
                 .filter(it -> it.getProperties().containsKey(APP_CLASS))
                 .findFirst()
                 .map(it -> it.getProperties().getProperty(APP_CLASS))
-                .orElseThrow(
-                    () ->
-                        new MojoExecutionException(
-                            "Application class not found. Did you forget to set"
-                                + " `application.class`?"));
+                .orElseThrow(() ->
+                    new MojoExecutionException(
+                        "Application class not found. Did you forget to set"
+                            + " `application.class`?"));
       }
       getLog().debug("Found `" + APP_CLASS + "`: " + mainClass);
       doExecute(projects, mainClass);

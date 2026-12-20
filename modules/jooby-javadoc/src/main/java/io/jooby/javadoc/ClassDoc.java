@@ -60,12 +60,11 @@ public class ClassDoc extends JavaDocNode {
     return tree(javadoc)
         .filter(javadocToken(JavadocCommentsTokenTypes.VERSION_BLOCK_TAG))
         .findFirst()
-        .flatMap(
-            version ->
-                tree(version.getParent())
-                    .filter(javadocToken(JavadocCommentsTokenTypes.DESCRIPTION))
-                    .findFirst()
-                    .map(it -> getText(children(it).toList(), true)))
+        .flatMap(version ->
+            tree(version.getParent())
+                .filter(javadocToken(JavadocCommentsTokenTypes.DESCRIPTION))
+                .findFirst()
+                .map(it -> getText(children(it).toList(), true)))
         .orElse(null);
   }
 

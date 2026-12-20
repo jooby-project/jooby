@@ -16,30 +16,28 @@ public class DefaultControllerTest {
   @Test
   public void shouldGenerateDIDefaultConstructor() throws Exception {
     new ProcessorRunner(new DIController(new NoDIController()))
-        .withSourceCode(
-            source -> {
-              assertThat(source)
-                  .containsIgnoringWhitespaces(
-                      """
-                      public DIController_() {
-                        this(DIController.class);
-                      }
-                      """);
-            });
+        .withSourceCode(source -> {
+          assertThat(source)
+              .containsIgnoringWhitespaces(
+                  """
+                  public DIController_() {
+                    this(DIController.class);
+                  }
+                  """);
+        });
   }
 
   @Test
   public void shouldGenerateDefaultConstructorWithoutDI() throws Exception {
     new ProcessorRunner(new NoDIController())
-        .withSourceCode(
-            source -> {
-              assertThat(source)
-                  .containsIgnoringWhitespaces(
-                      """
-                      public NoDIController_() {
-                        this(io.jooby.SneakyThrows.singleton(NoDIController::new));
-                      }
-                      """);
-            });
+        .withSourceCode(source -> {
+          assertThat(source)
+              .containsIgnoringWhitespaces(
+                  """
+                  public NoDIController_() {
+                    this(io.jooby.SneakyThrows.singleton(NoDIController::new));
+                  }
+                  """);
+        });
   }
 }

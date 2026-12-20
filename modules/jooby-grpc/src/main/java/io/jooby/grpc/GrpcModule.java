@@ -162,33 +162,32 @@ public class GrpcModule implements Extension {
     services.put(GrpcProcessor.class, processor);
 
     // Lazy init service from DI.
-    app.onStarting(
-        () -> {
-          for (Class<? extends BindableService> serviceClass : serviceClasses) {
-            var service = app.require(serviceClass);
-            bindService(app, builder, registry, service);
-          }
-          // Sync both
-          builder.maxInboundMessageSize(app.getServerOptions().getMaxRequestSize());
-          builder.maxInboundMetadataSize(app.getServerOptions().getMaxRequestSize());
-          if (serverCustomizer != null) {
-            serverCustomizer.accept(builder);
-          }
-          var grpcServer = builder.build().start();
+    app.onStarting(() -> {
+      for (Class<? extends BindableService> serviceClass : serviceClasses) {
+        var service = app.require(serviceClass);
+        bindService(app, builder, registry, service);
+      }
+      // Sync both
+      builder.maxInboundMessageSize(app.getServerOptions().getMaxRequestSize());
+      builder.maxInboundMetadataSize(app.getServerOptions().getMaxRequestSize());
+      if (serverCustomizer != null) {
+        serverCustomizer.accept(builder);
+      }
+      var grpcServer = builder.build().start();
 
-          // KEEP .directExecutor() here!
-          // This ensures that when the background gRPC worker finishes, it instantly pushes
-          // the response back to Undertow/Netty without wasting time on another thread hop.
-          var channelBuilder = InProcessChannelBuilder.forName(serverName).directExecutor();
-          if (channelCustomizer != null) {
-            channelCustomizer.accept(channelBuilder);
-          }
-          var channel = channelBuilder.build();
-          processor.setChannel(channel);
+      // KEEP .directExecutor() here!
+      // This ensures that when the background gRPC worker finishes, it instantly pushes
+      // the response back to Undertow/Netty without wasting time on another thread hop.
+      var channelBuilder = InProcessChannelBuilder.forName(serverName).directExecutor();
+      if (channelCustomizer != null) {
+        channelCustomizer.accept(channelBuilder);
+      }
+      var channel = channelBuilder.build();
+      processor.setChannel(channel);
 
-          app.onStop(channel::shutdownNow);
-          app.onStop(grpcServer::shutdownNow);
-        });
+      app.onStop(channel::shutdownNow);
+      app.onStop(grpcServer::shutdownNow);
+    });
   }
 
   /**

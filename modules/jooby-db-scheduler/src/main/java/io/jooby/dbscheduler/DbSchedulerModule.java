@@ -245,10 +245,9 @@ public class DbSchedulerModule implements Extension {
 
       JdbcCustomization jdbcCustomization =
           Optional.ofNullable(this.jdbcCustomization)
-              .orElseGet(
-                  () ->
-                      new AutodetectJdbcCustomization(
-                          dataSource, properties.isAlwaysPersistTimestampInUtc()));
+              .orElseGet(() ->
+                  new AutodetectJdbcCustomization(
+                      dataSource, properties.isAlwaysPersistTimestampInUtc()));
       if (properties.isAutoCreateTable()) {
         createTableIfNotExists(jdbcCustomization.getName(), properties.getTableName(), dataSource);
       }

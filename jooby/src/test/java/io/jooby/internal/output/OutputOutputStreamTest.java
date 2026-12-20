@@ -63,11 +63,10 @@ public class OutputOutputStreamTest {
   @Test
   @DisplayName("Verify close() is idempotent and safe to call multiple times")
   void testCloseMultipleTimes() {
-    assertDoesNotThrow(
-        () -> {
-          stream.close();
-          stream.close(); // Triggers the `if (this.closed) return;` branch
-        });
+    assertDoesNotThrow(() -> {
+      stream.close();
+      stream.close(); // Triggers the `if (this.closed) return;` branch
+    });
   }
 
   @Test

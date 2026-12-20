@@ -70,11 +70,10 @@ public class DevLoginFormTest {
     verify(ctx).setResponseType(MediaType.html);
     verify(ctx)
         .send(
-            argThat(
-                (String html) ->
-                    html.contains("Invalid Credentials")
-                        && html.contains("http://localhost/callback?client_name=FormClient")
-                        && html.contains("value=\"joobyUser\"")));
+            argThat((String html) ->
+                html.contains("Invalid Credentials")
+                    && html.contains("http://localhost/callback?client_name=FormClient")
+                    && html.contains("value=\"joobyUser\"")));
   }
 
   @Test
@@ -96,11 +95,10 @@ public class DevLoginFormTest {
     // Verify HTML doesn't contain nulls or weird values for error/username
     verify(ctx)
         .send(
-            argThat(
-                (String html) ->
-                    html.contains("<h3>Login</h3>")
-                        && html.contains("action=\"/callback?client_name=FormClient\"")
-                        && html.contains("value=\"\"")));
+            argThat((String html) ->
+                html.contains("<h3>Login</h3>")
+                    && html.contains("action=\"/callback?client_name=FormClient\"")
+                    && html.contains("value=\"\"")));
   }
 
   @Test

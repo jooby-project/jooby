@@ -51,10 +51,9 @@ public class GracefulShutdownHandler implements Route.Filter {
         decrementRequests();
         return ctx.send(StatusCode.SERVICE_UNAVAILABLE);
       } else {
-        ctx.onComplete(
-            context -> {
-              decrementRequests();
-            });
+        ctx.onComplete(context -> {
+          decrementRequests();
+        });
         return next.apply(ctx);
       }
     };

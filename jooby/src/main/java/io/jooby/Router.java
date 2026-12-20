@@ -768,12 +768,11 @@ public interface Router extends Registry {
    * @return This router.
    */
   default Router error(Class<? extends Throwable> type, ErrorHandler handler) {
-    return error(
-        (ctx, x, statusCode) -> {
-          if (type.isInstance(x) || type.isInstance(x.getCause())) {
-            handler.apply(ctx, x, statusCode);
-          }
-        });
+    return error((ctx, x, statusCode) -> {
+      if (type.isInstance(x) || type.isInstance(x.getCause())) {
+        handler.apply(ctx, x, statusCode);
+      }
+    });
   }
 
   /**
@@ -784,12 +783,11 @@ public interface Router extends Registry {
    * @return This router.
    */
   default Router error(Predicate<StatusCode> predicate, ErrorHandler handler) {
-    return error(
-        (ctx, x, statusCode) -> {
-          if (predicate.test(statusCode)) {
-            handler.apply(ctx, x, statusCode);
-          }
-        });
+    return error((ctx, x, statusCode) -> {
+      if (predicate.test(statusCode)) {
+        handler.apply(ctx, x, statusCode);
+      }
+    });
   }
 
   /**

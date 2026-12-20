@@ -96,15 +96,14 @@ public class UndertowServerSentConnection implements Channel {
     }
     queue.add(new UndertowServerSentConnection.SSEData(message, callback));
     sink.getIoThread()
-        .execute(
-            () -> {
-              synchronized (UndertowServerSentConnection.this) {
-                if (pooled == null) {
-                  fillBuffer();
-                  writeListener.handleEvent(sink);
-                }
-              }
-            });
+        .execute(() -> {
+          synchronized (UndertowServerSentConnection.this) {
+            if (pooled == null) {
+              fillBuffer();
+              writeListener.handleEvent(sink);
+            }
+          }
+        });
   }
 
   private void fillBuffer() {
@@ -194,14 +193,13 @@ public class UndertowServerSentConnection implements Channel {
     }
     shutdown = true;
     sink.getIoThread()
-        .execute(
-            () -> {
-              synchronized (UndertowServerSentConnection.this) {
-                if (queue.isEmpty() && pooled == null) {
-                  exchange.endExchange();
-                }
-              }
-            });
+        .execute(() -> {
+          synchronized (UndertowServerSentConnection.this) {
+            if (queue.isEmpty() && pooled == null) {
+              exchange.endExchange();
+            }
+          }
+        });
   }
 
   @Override

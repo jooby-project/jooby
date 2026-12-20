@@ -87,42 +87,37 @@ public class StreamableTransportProvider implements McpStreamableServerTransport
 
     try {
       ctx.setResponseType(TEXT_EVENT_STREAM);
-      return ctx.upgrade(
-          sse -> {
-            var sessionTransport = new StreamableMcpSessionTransport(sessionId, sse);
-            if (ctx.header(HttpHeaders.LAST_EVENT_ID).isPresent()) {
-              sse.onClose(
-                  () -> log.debug("SSE connection closed by client for session: {}", sessionId));
+      return ctx.upgrade(sse -> {
+        var sessionTransport = new StreamableMcpSessionTransport(sessionId, sse);
+        if (ctx.header(HttpHeaders.LAST_EVENT_ID).isPresent()) {
+          sse.onClose(
+              () -> log.debug("SSE connection closed by client for session: {}", sessionId));
 
-              var lastId = ctx.header(HttpHeaders.LAST_EVENT_ID).value();
+          var lastId = ctx.header(HttpHeaders.LAST_EVENT_ID).value();
 
-              // FIX: Replaced blocking .forEach with non-blocking .concatMap
-              session
-                  .replay(lastId)
-                  .contextWrite(
-                      reactorCtx -> reactorCtx.put(McpTransportContext.KEY, transportContext))
-                  .concatMap(
-                      message ->
-                          sessionTransport
-                              .sendMessage(message)
-                              .contextWrite(
-                                  reactorCtx ->
-                                      reactorCtx.put(McpTransportContext.KEY, transportContext)))
-                  .subscribe(
-                      null,
-                      error -> {
-                        log.error("Failed to replay messages", error);
-                        sse.send(SSE_ERROR_EVENT, error.getMessage());
-                      });
-            } else {
-              var listeningStream = session.listeningStream(sessionTransport);
-              sse.onClose(
-                  () -> {
-                    log.debug("SSE connection has been closed for session: {}", sessionId);
-                    listeningStream.close();
+          // FIX: Replaced blocking .forEach with non-blocking .concatMap
+          session
+              .replay(lastId)
+              .contextWrite(reactorCtx -> reactorCtx.put(McpTransportContext.KEY, transportContext))
+              .concatMap(message ->
+                  sessionTransport
+                      .sendMessage(message)
+                      .contextWrite(
+                          reactorCtx -> reactorCtx.put(McpTransportContext.KEY, transportContext)))
+              .subscribe(
+                  null,
+                  error -> {
+                    log.error("Failed to replay messages", error);
+                    sse.send(SSE_ERROR_EVENT, error.getMessage());
                   });
-            }
+        } else {
+          var listeningStream = session.listeningStream(sessionTransport);
+          sse.onClose(() -> {
+            log.debug("SSE connection has been closed for session: {}", sessionId);
+            listeningStream.close();
           });
+        }
+      });
     } catch (Exception e) {
       log.error("Failed to handle GET request for session {}", sessionId, e);
       return SendError.internalError(ctx, sessionId);
@@ -187,26 +182,22 @@ public class StreamableTransportProvider implements McpStreamableServerTransport
         ctx.setResponseType(TEXT_EVENT_STREAM);
         String finalSessionId = sessionId;
 
-        return ctx.upgrade(
-            sse -> {
-              sse.onClose(
-                  () ->
-                      log.debug(
-                          "Request response stream completed for session: {}", finalSessionId));
-              var sessionTransport = new StreamableMcpSessionTransport(finalSessionId, sse);
+        return ctx.upgrade(sse -> {
+          sse.onClose(
+              () -> log.debug("Request response stream completed for session: {}", finalSessionId));
+          var sessionTransport = new StreamableMcpSessionTransport(finalSessionId, sse);
 
-              session
-                  .responseStream(jsonrpcRequest, sessionTransport)
-                  .contextWrite(
-                      reactorCtx -> reactorCtx.put(McpTransportContext.KEY, transportContext))
-                  .subscribe(
-                      null,
-                      error -> {
-                        log.error("Failed to handle request stream", error);
-                        sse.send(SSE_ERROR_EVENT, error.getMessage());
-                        sse.close();
-                      });
-            });
+          session
+              .responseStream(jsonrpcRequest, sessionTransport)
+              .contextWrite(reactorCtx -> reactorCtx.put(McpTransportContext.KEY, transportContext))
+              .subscribe(
+                  null,
+                  error -> {
+                    log.error("Failed to handle request stream", error);
+                    sse.send(SSE_ERROR_EVENT, error.getMessage());
+                    sse.close();
+                  });
+        });
       } else {
         return SendError.unknownMsgType(ctx, sessionId);
       }
@@ -252,13 +243,12 @@ public class StreamableTransportProvider implements McpStreamableServerTransport
     if (this.sessions.isEmpty()) return Mono.empty();
 
     return Flux.fromIterable(this.sessions.values())
-        .flatMap(
-            session ->
-                session
-                    .sendNotification(method, params)
-                    .doOnError(
-                        e -> log.error("Failed to send message to session {}", session.getId(), e))
-                    .onErrorComplete())
+        .flatMap(session ->
+            session
+                .sendNotification(method, params)
+                .doOnError(
+                    e -> log.error("Failed to send message to session {}", session.getId(), e))
+                .onErrorComplete())
         .then();
   }
 
@@ -267,11 +257,10 @@ public class StreamableTransportProvider implements McpStreamableServerTransport
     return Flux.fromIterable(sessions.values())
         .doFirst(() -> this.isClosing = true)
         .flatMap(McpStreamableServerSession::closeGracefully)
-        .doFinally(
-            signalType -> {
-              this.sessions.clear();
-              if (this.keepAliveScheduler != null) this.keepAliveScheduler.shutdown();
-            })
+        .doFinally(signalType -> {
+          this.sessions.clear();
+          if (this.keepAliveScheduler != null) this.keepAliveScheduler.shutdown();
+        })
         .then();
   }
 
@@ -292,25 +281,24 @@ public class StreamableTransportProvider implements McpStreamableServerTransport
 
     @Override
     public Mono<Void> sendMessage(McpSchema.JSONRPCMessage message, String messageId) {
-      return Mono.fromRunnable(
-          () -> {
-            try {
-              if (!closed) {
-                var jsonText = mcpJsonMapper.writeValueAsString(message);
-                sse.send(
-                    new ServerSentMessage(jsonText)
-                        .setId(messageId != null ? messageId : this.sessionId)
-                        .setEvent(MESSAGE_EVENT_TYPE));
-              }
-            } catch (Exception e) {
-              log.error("Failed to send message to session {}", this.sessionId, e);
-              try {
-                sse.send(SSE_ERROR_EVENT, e.getMessage());
-              } catch (Exception errorEx) {
-                log.error("Failed to send error to SSE session {}", this.sessionId, errorEx);
-              }
-            }
-          });
+      return Mono.fromRunnable(() -> {
+        try {
+          if (!closed) {
+            var jsonText = mcpJsonMapper.writeValueAsString(message);
+            sse.send(
+                new ServerSentMessage(jsonText)
+                    .setId(messageId != null ? messageId : this.sessionId)
+                    .setEvent(MESSAGE_EVENT_TYPE));
+          }
+        } catch (Exception e) {
+          log.error("Failed to send message to session {}", this.sessionId, e);
+          try {
+            sse.send(SSE_ERROR_EVENT, e.getMessage());
+          } catch (Exception errorEx) {
+            log.error("Failed to send error to SSE session {}", this.sessionId, errorEx);
+          }
+        }
+      });
     }
 
     @Override

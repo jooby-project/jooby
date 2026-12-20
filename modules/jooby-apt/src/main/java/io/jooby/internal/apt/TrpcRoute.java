@@ -180,12 +180,11 @@ public class TrpcRoute extends WebRoute<TrpcRouter> {
               semicolon(kt)));
       long payloadCount =
           parameters.stream()
-              .filter(
-                  p -> {
-                    String t = p.getType().getRawType().toString();
-                    return !t.equals("io.jooby.Context")
-                        && !p.getType().is("kotlin.coroutines.Continuation");
-                  })
+              .filter(p -> {
+                String t = p.getType().getRawType().toString();
+                return !t.equals("io.jooby.Context")
+                    && !p.getType().is("kotlin.coroutines.Continuation");
+              })
               .count();
       boolean isTuple = payloadCount > 1;
 

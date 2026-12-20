@@ -200,33 +200,32 @@ public class AccessLogHandler implements Route.Filter {
     return ctx -> {
       // Take remote address here (less chances of loosing it on interrupted requests).
       String remoteAddr = ctx.getRemoteAddress();
-      ctx.onComplete(
-          context -> {
-            StringBuilder sb = new StringBuilder(MESSAGE_SIZE);
-            sb.append(remoteAddr);
-            sb.append(SP).append(DASH).append(SP);
-            sb.append(userId.apply(ctx));
-            sb.append(SP);
-            sb.append(BL).append(df.apply(timestamp)).append(BR);
-            sb.append(SP);
-            sb.append(Q).append(ctx.getMethod());
-            sb.append(SP);
-            sb.append(ctx.getRequestPath());
-            sb.append(ctx.queryString());
-            sb.append(SP);
-            sb.append(ctx.getProtocol());
-            sb.append(Q).append(SP);
-            sb.append(ctx.getResponseCode().value());
-            sb.append(SP);
-            long responseLength = ctx.getResponseLength();
-            sb.append(responseLength >= 0 ? responseLength : DASH);
-            long now = System.currentTimeMillis();
-            sb.append(SP);
-            sb.append(now - timestamp);
-            appendHeaders(sb, requestHeaders, h -> ctx.header(h).valueOrNull());
-            appendHeaders(sb, responseHeaders, h -> ctx.getResponseHeader(h));
-            logRecord.accept(sb.toString());
-          });
+      ctx.onComplete(context -> {
+        StringBuilder sb = new StringBuilder(MESSAGE_SIZE);
+        sb.append(remoteAddr);
+        sb.append(SP).append(DASH).append(SP);
+        sb.append(userId.apply(ctx));
+        sb.append(SP);
+        sb.append(BL).append(df.apply(timestamp)).append(BR);
+        sb.append(SP);
+        sb.append(Q).append(ctx.getMethod());
+        sb.append(SP);
+        sb.append(ctx.getRequestPath());
+        sb.append(ctx.queryString());
+        sb.append(SP);
+        sb.append(ctx.getProtocol());
+        sb.append(Q).append(SP);
+        sb.append(ctx.getResponseCode().value());
+        sb.append(SP);
+        long responseLength = ctx.getResponseLength();
+        sb.append(responseLength >= 0 ? responseLength : DASH);
+        long now = System.currentTimeMillis();
+        sb.append(SP);
+        sb.append(now - timestamp);
+        appendHeaders(sb, requestHeaders, h -> ctx.header(h).valueOrNull());
+        appendHeaders(sb, responseHeaders, h -> ctx.getResponseHeader(h));
+        logRecord.accept(sb.toString());
+      });
       return next.apply(ctx);
     };
   }

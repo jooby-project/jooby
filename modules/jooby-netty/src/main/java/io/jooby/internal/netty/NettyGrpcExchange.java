@@ -78,14 +78,13 @@ public class NettyGrpcExchange implements GrpcExchange {
 
     // Write and flush, then map Netty's Future to your single-lambda callback
     ctx.writeAndFlush(chunk)
-        .addListener(
-            future -> {
-              if (future.isSuccess()) {
-                callback.accept(null);
-              } else {
-                callback.accept(future.cause());
-              }
-            });
+        .addListener(future -> {
+          if (future.isSuccess()) {
+            callback.accept(null);
+          } else {
+            callback.accept(future.cause());
+          }
+        });
   }
 
   @Override

@@ -13,8 +13,8 @@ import java.lang.annotation.Target;
 /**
  * Marks method as WebSocket incoming message callback.
  *
- *  @author kliushnichenko
- *  @since 4.4.1
+ * @author kliushnichenko
+ * @since 4.4.1
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)

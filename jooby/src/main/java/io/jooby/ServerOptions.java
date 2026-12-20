@@ -649,14 +649,13 @@ public class ServerOptions {
                         ServiceLoader.load(SslProvider.class).iterator(), Spliterator.ORDERED),
                     false)
                 .findFirst()
-                .map(
-                    provider -> {
-                      String name = provider.getName();
-                      if (Security.getProvider(name) == null) {
-                        Security.addProvider(provider.create());
-                      }
-                      return name;
-                    })
+                .map(provider -> {
+                  String name = provider.getName();
+                  if (Security.getProvider(name) == null) {
+                    Security.addProvider(provider.create());
+                  }
+                  return name;
+                })
                 .orElse(null);
 
         sslContext = sslContextProvider.create(loader, providerName, options);

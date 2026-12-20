@@ -61,53 +61,50 @@ public class Issue2539 {
   @ServerTest
   public void shouldErrorHandlerWorkForMountedResources(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.get(
-                  "/2539",
-                  ctx -> {
-                    throw new ExceptionRoot();
-                  });
+        .define(app -> {
+          app.get(
+              "/2539",
+              ctx -> {
+                throw new ExceptionRoot();
+              });
 
-              app.mount(new AppA());
-              app.mount(new AppB());
+          app.mount(new AppA());
+          app.mount(new AppB());
 
-              app.error(
-                  ExceptionRoot.class,
-                  (ctx, cause, code) -> {
-                    ctx.send("exception Root was thrown");
-                  });
+          app.error(
+              ExceptionRoot.class,
+              (ctx, cause, code) -> {
+                ctx.send("exception Root was thrown");
+              });
 
-              app.error(
-                  (ctx, cause, code) -> {
-                    ctx.send("exception was thrown");
-                  });
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/2539",
-                  rsp -> {
-                    assertEquals("exception Root was thrown", rsp.body().string());
-                  });
+          app.error((ctx, cause, code) -> {
+            ctx.send("exception was thrown");
+          });
+        })
+        .ready(http -> {
+          http.get(
+              "/2539",
+              rsp -> {
+                assertEquals("exception Root was thrown", rsp.body().string());
+              });
 
-              http.get(
-                  "/throwsGeneric",
-                  rsp -> {
-                    assertEquals("exception was thrown", rsp.body().string());
-                  });
+          http.get(
+              "/throwsGeneric",
+              rsp -> {
+                assertEquals("exception was thrown", rsp.body().string());
+              });
 
-              http.get(
-                  "/throwsA",
-                  rsp -> {
-                    assertEquals("exception A was thrown", rsp.body().string());
-                  });
+          http.get(
+              "/throwsA",
+              rsp -> {
+                assertEquals("exception A was thrown", rsp.body().string());
+              });
 
-              http.get(
-                  "/throwsB",
-                  rsp -> {
-                    assertEquals("exception B was thrown", rsp.body().string());
-                  });
-            });
+          http.get(
+              "/throwsB",
+              rsp -> {
+                assertEquals("exception B was thrown", rsp.body().string());
+              });
+        });
   }
 }

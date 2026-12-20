@@ -70,10 +70,9 @@ public class RequestParser {
                 false)
             .filter(MethodInsnNode.class::isInstance)
             .map(MethodInsnNode.class::cast)
-            .filter(
-                i ->
-                    i.owner.equals(TypeFactory.CONTEXT.getInternalName())
-                        && (isFormLike(i) || i.name.equals("body")))
+            .filter(i ->
+                i.owner.equals(TypeFactory.CONTEXT.getInternalName())
+                    && (isFormLike(i) || i.name.equals("body")))
             .collect(Collectors.toList());
     if (instructions.size() == 0) {
       return Optional.empty();
@@ -89,10 +88,8 @@ public class RequestParser {
       if (signature.matches(Class.class)) {
         String bodyType =
             valueType(i)
-                .orElseThrow(
-                    () ->
-                        new IllegalStateException(
-                            "Type not found, for: " + InsnSupport.toString(i)));
+                .orElseThrow(() ->
+                    new IllegalStateException("Type not found, for: " + InsnSupport.toString(i)));
         body.setJavaType(bodyType);
       } else {
         if (isFormLike(i)) {
@@ -227,15 +224,14 @@ public class RequestParser {
     }
     if (!pathParams.isEmpty()) {
       pathParams.stream()
-          .map(
-              name -> {
-                var it = new ParameterExt();
-                it.setName(name);
-                it.setRequired(true);
-                it.setIn("path");
-                it.setJavaType("java.lang.String");
-                return it;
-              })
+          .map(name -> {
+            var it = new ParameterExt();
+            it.setName(name);
+            it.setRequired(true);
+            it.setIn("path");
+            it.setJavaType("java.lang.String");
+            return it;
+          })
           .forEach(args::add);
     }
     return args;
@@ -250,10 +246,8 @@ public class RequestParser {
   private static void contextObjectToType(ParameterExt argument, MethodInsnNode node) {
     String type =
         valueType(node)
-            .orElseThrow(
-                () ->
-                    new IllegalStateException(
-                        "Parameter type not found, for: " + argument.getName()));
+            .orElseThrow(() ->
+                new IllegalStateException("Parameter type not found, for: " + argument.getName()));
     argument.setJavaType(type);
     argument.setSingle(false);
   }
@@ -305,20 +299,18 @@ public class RequestParser {
           .filter(optionalOrElse())
           .findFirst()
           .map(MethodInsnNode.class::cast)
-          .ifPresent(
-              elseCall -> {
-                // validate the else branch belong to the same toOptional
-                InsnSupport.prev(elseCall)
-                    .filter(valueToOptional())
-                    .findFirst()
-                    .map(MethodInsnNode.class::cast)
-                    .ifPresent(
-                        toOptional -> {
-                          if (toOptional.equals(convertCall)) {
-                            argument.defaultValue = argumentDefaultValue(elseCall.getPrevious());
-                          }
-                        });
-              });
+          .ifPresent(elseCall -> {
+            // validate the else branch belong to the same toOptional
+            InsnSupport.prev(elseCall)
+                .filter(valueToOptional())
+                .findFirst()
+                .map(MethodInsnNode.class::cast)
+                .ifPresent(toOptional -> {
+                  if (toOptional.equals(convertCall)) {
+                    argument.defaultValue = argumentDefaultValue(elseCall.getPrevious());
+                  }
+                });
+          });
     } else if (convert.matches("to")) {
       Type toType =
           InsnSupport.prev(convertCall)
@@ -326,10 +318,9 @@ public class RequestParser {
               .findFirst()
               .map(LdcInsnNode.class::cast)
               .map(e -> (Type) e.cst)
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "Parameter type not found: " + InsnSupport.toString(convertCall)));
+              .orElseThrow(() ->
+                  new IllegalStateException(
+                      "Parameter type not found: " + InsnSupport.toString(convertCall)));
       argument.javaType = toType.getClassName();
     } else if (convert.matches("toEnum")) {
       Type toType =
@@ -340,10 +331,9 @@ public class RequestParser {
               .findFirst()
               .map(i -> (Handle) i.bsmArgs[1])
               .map(h -> Type.getObjectType(h.getOwner()))
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "Parameter type not found: " + InsnSupport.toString(convertCall)));
+              .orElseThrow(() ->
+                  new IllegalStateException(
+                      "Parameter type not found: " + InsnSupport.toString(convertCall)));
       argument.javaType = toType.getClassName();
       argument.required = true;
     } else if (convert.matches("toMap")) {
@@ -460,9 +450,7 @@ public class RequestParser {
         .filter(LdcInsnNode.class::isInstance)
         .map(it -> ((LdcInsnNode) it).cst.toString())
         .findFirst()
-        .orElseThrow(
-            () ->
-                new IllegalStateException(
-                    "Parameter name not found: " + InsnSupport.toString(node)));
+        .orElseThrow(() ->
+            new IllegalStateException("Parameter name not found: " + InsnSupport.toString(node)));
   }
 }

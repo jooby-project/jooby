@@ -29,9 +29,8 @@ public class CustomRouterNameTest {
     new ProcessorRunner(
             new CustomRouterName(),
             Map.of("jooby.routerPrefix", prefix, "jooby.routerSuffix", suffix))
-        .withRouter(
-            (app, source) -> {
-              assertEquals(expectedClassName, source.getName());
-            });
+        .withRouter((app, source) -> {
+          assertEquals(expectedClassName, source.getName());
+        });
   }
 }

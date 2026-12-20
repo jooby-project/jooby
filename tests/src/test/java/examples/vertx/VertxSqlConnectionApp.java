@@ -66,17 +66,16 @@ public class VertxSqlConnectionApp extends Jooby {
         ctx -> {
           selectWorldQuery
               .execute(Tuple.of(Util.boxedRandomWorld()))
-              .onComplete(
-                  rsp -> {
-                    if (rsp.succeeded()) {
-                      var rs = rsp.result().iterator();
-                      var row = rs.next();
-                      ctx.setResponseType(JSON)
-                          .send(Json.encode(new World(row.getInteger(0), row.getInteger(1))));
-                    } else {
-                      ctx.sendError(rsp.cause());
-                    }
-                  });
+              .onComplete(rsp -> {
+                if (rsp.succeeded()) {
+                  var rs = rsp.result().iterator();
+                  var row = rs.next();
+                  ctx.setResponseType(JSON)
+                      .send(Json.encode(new World(row.getInteger(0), row.getInteger(1))));
+                } else {
+                  ctx.sendError(rsp.cause());
+                }
+              });
           return ctx;
         });
 
@@ -112,27 +111,25 @@ public class VertxSqlConnectionApp extends Jooby {
   }
 
   public void selectWorlds(Context ctx, int queries, Consumer<List<World>> consumer) {
-    sqlClient.group(
-        client -> {
-          var statement = client.preparedQuery(SELECT_WORLD);
-          List<World> worlds = new ArrayList<>(queries);
-          for (int i = 0; i < queries; i++) {
-            statement
-                .execute(Tuple.of(Util.boxedRandomWorld()))
-                .map(rs -> new World(rs.iterator().next().getInteger(0), Util.boxedRandomWorld()))
-                .onComplete(
-                    ar -> {
-                      if (ar.succeeded()) {
-                        worlds.add(ar.result());
-                        if (worlds.size() == queries) {
-                          consumer.accept(worlds);
-                        }
-                      } else {
-                        sendError(ctx, ar.cause());
-                      }
-                    });
-          }
-        });
+    sqlClient.group(client -> {
+      var statement = client.preparedQuery(SELECT_WORLD);
+      List<World> worlds = new ArrayList<>(queries);
+      for (int i = 0; i < queries; i++) {
+        statement
+            .execute(Tuple.of(Util.boxedRandomWorld()))
+            .map(rs -> new World(rs.iterator().next().getInteger(0), Util.boxedRandomWorld()))
+            .onComplete(ar -> {
+              if (ar.succeeded()) {
+                worlds.add(ar.result());
+                if (worlds.size() == queries) {
+                  consumer.accept(worlds);
+                }
+              } else {
+                sendError(ctx, ar.cause());
+              }
+            });
+      }
+    });
   }
 
   public void updateWorld(List<World> worlds, Handler<AsyncResult<RowSet<Row>>> handler) {

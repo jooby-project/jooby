@@ -13,10 +13,9 @@ import java.lang.annotation.Target;
 /**
  * Marks method as WebSocket close callback.
  *
- *  @author kliushnichenko
- *  @since 4.4.1
+ * @author kliushnichenko
+ * @since 4.4.1
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
-public @interface OnClose {
-}
+public @interface OnClose {}

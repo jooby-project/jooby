@@ -111,13 +111,12 @@ public class RouteParser {
         javaDoc
             .flatMap(
                 doc -> doc.getScript(operation.getMethod(), operation.getPath().substring(offset)))
-            .ifPresent(
-                scriptDoc -> {
-                  if (scriptDoc.getPath() != null) {
-                    JavaDocSetter.setPath(operation, scriptDoc.getPath());
-                  }
-                  JavaDocSetter.set(operation, scriptDoc);
-                });
+            .ifPresent(scriptDoc -> {
+              if (scriptDoc.getPath() != null) {
+                JavaDocSetter.setPath(operation, scriptDoc.getPath());
+              }
+              JavaDocSetter.set(operation, scriptDoc);
+            });
       }
     }
   }
@@ -172,11 +171,10 @@ public class RouteParser {
       if (requestBody.getJavaType() != null) {
         ctx.schemaRef(requestBody.getJavaType())
             .map(ref -> ref.schema)
-            .ifPresent(
-                schema -> {
-                  JakartaConstraints.apply(
-                      ctx.classNode(TypeFactory.fromJavaName(requestBody.getJavaType())), schema);
-                });
+            .ifPresent(schema -> {
+              JakartaConstraints.apply(
+                  ctx.classNode(TypeFactory.fromJavaName(requestBody.getJavaType())), schema);
+            });
       }
       if (requestBody.getExamples() != null) {
         requestBody
@@ -193,13 +191,12 @@ public class RouteParser {
       String javaType = paramExt.getJavaType();
       if (parameter.getSchema() == null) {
         Optional.ofNullable(ctx.schema(javaType))
-            .ifPresent(
-                schema -> {
-                  if (paramExt.isDefaultValueSet()) {
-                    schema.setDefault(paramExt.getDefaultValue());
-                  }
-                  parameter.setSchema(schema);
-                });
+            .ifPresent(schema -> {
+              if (paramExt.isDefaultValueSet()) {
+                schema.setDefault(paramExt.getDefaultValue());
+              }
+              parameter.setSchema(schema);
+            });
       }
       if (paramExt.isPassword()) {
         parameter.getSchema().setFormat("password");
@@ -209,11 +206,10 @@ public class RouteParser {
       if (parameter.getIn().equals("query")) {
         boolean expand =
             ctx.schemaRef(javaType)
-                .filter(
-                    ref ->
-                        "object".equals(ref.schema.getType())
-                            || (ref.schema.getTypes() != null
-                                && ref.schema.getTypes().contains("object")))
+                .filter(ref ->
+                    "object".equals(ref.schema.getType())
+                        || (ref.schema.getTypes() != null
+                            && ref.schema.getTypes().contains("object")))
                 .isPresent();
         if (expand) {
           SchemaRef ref = ctx.schemaRef(javaType).get();
@@ -274,10 +270,9 @@ public class RouteParser {
     }
     return Stream.of(pattern.split("\\W+"))
         .filter(s -> !s.isEmpty())
-        .map(
-            segment ->
-                Character.toUpperCase(segment.charAt(0))
-                    + (segment.length() > 1 ? segment.substring(1) : ""))
+        .map(segment ->
+            Character.toUpperCase(segment.charAt(0))
+                + (segment.length() > 1 ? segment.substring(1) : ""))
         .collect(Collectors.joining());
   }
 
@@ -323,12 +318,11 @@ public class RouteParser {
     ClassNode classNode = ctx.classNode(ctx.getRouter());
     findAnnotationByType(classNode.visibleAnnotations, OpenApiRegister.class).stream()
         .map(AsmUtils::toMap)
-        .forEach(
-            annotationMap -> {
-              for (Type registeredClass : ((List<Type>) annotationMap.get("value"))) {
-                handlerList.addAll(AnnotationParser.parse(ctx, null, registeredClass));
-              }
-            });
+        .forEach(annotationMap -> {
+          for (Type registeredClass : ((List<Type>) annotationMap.get("value"))) {
+            handlerList.addAll(AnnotationParser.parse(ctx, null, registeredClass));
+          }
+        });
 
     return handlerList;
   }
@@ -421,10 +415,8 @@ public class RouteParser {
                   if (astore != null) {
                     AbstractInsnNode varType =
                         InsnSupport.prev(astore)
-                            .filter(
-                                e ->
-                                    (e instanceof InvokeDynamicInsnNode
-                                        || e instanceof MethodInsnNode))
+                            .filter(e ->
+                                (e instanceof InvokeDynamicInsnNode || e instanceof MethodInsnNode))
                             .findFirst()
                             .orElse(null);
                     if (varType instanceof MethodInsnNode) {
@@ -611,15 +603,14 @@ public class RouteParser {
 
   private AbstractInsnNode findRouterInstruction(AbstractInsnNode node) {
     return InsnSupport.prev(node)
-        .filter(
-            e -> {
-              if (e instanceof TypeInsnNode) {
-                return e.getOpcode() != Opcodes.CHECKCAST;
-              } else if (e instanceof LdcInsnNode) {
-                return ((LdcInsnNode) e).cst instanceof Type;
-              }
-              return false;
-            })
+        .filter(e -> {
+          if (e instanceof TypeInsnNode) {
+            return e.getOpcode() != Opcodes.CHECKCAST;
+          } else if (e instanceof LdcInsnNode) {
+            return ((LdcInsnNode) e).cst instanceof Type;
+          }
+          return false;
+        })
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("Unsupported router type: " + node));
   }
@@ -684,46 +675,40 @@ public class RouteParser {
                   "invoke",
                   (method, signature) -> (method.access & Opcodes.ACC_PUBLIC) != 0)
               .stream()
-              .map(
-                  it -> {
-                    // visitMethod(ACC_PUBLIC | ACC_FINAL, "invoke", "()LReturnType", null, null);
-                    String desc = Optional.ofNullable(it.signature).orElse(it.desc);
-                    return Type.getReturnType(desc);
-                  })
+              .map(it -> {
+                // visitMethod(ACC_PUBLIC | ACC_FINAL, "invoke", "()LReturnType", null, null);
+                String desc = Optional.ofNullable(it.signature).orElse(it.desc);
+                return Type.getReturnType(desc);
+              })
               .filter(it -> !it.equals(OBJECT))
               .findFirst()
-              .orElseGet(
-                  () ->
-                      // SneakyThrows.Supplier
-                      findMethods(
-                              lambdaClass,
-                              "tryGet",
-                              (method, signature) ->
-                                  Type.getReturnType(method.desc).equals(JOOBY)
-                                      || Type.getReturnType(method.desc).equals(KOOBY))
-                          .stream()
-                          .findFirst()
-                          .map(
-                              it ->
-                                  ReturnTypeParser.parseIgnoreSignature(ctx, it).stream()
+              .orElseGet(() ->
+                  // SneakyThrows.Supplier
+                  findMethods(
+                          lambdaClass,
+                          "tryGet",
+                          (method, signature) ->
+                              Type.getReturnType(method.desc).equals(JOOBY)
+                                  || Type.getReturnType(method.desc).equals(KOOBY))
+                      .stream()
+                      .findFirst()
+                      .map(it ->
+                          ReturnTypeParser.parseIgnoreSignature(ctx, it).stream()
+                              .findFirst()
+                              .map(TypeFactory::fromJavaName)
+                              .orElse(null))
+                      .orElseGet(() ->
+                          findMethods(lambdaClass, "<init>", (method, signature) -> true).stream()
+                              .findFirst()
+                              .map(init ->
+                                  InsnSupport.next(init.instructions.getFirst())
+                                      .filter(LdcInsnNode.class::isInstance)
+                                      .map(LdcInsnNode.class::cast)
+                                      .filter(it -> Type.class.isInstance(it.cst))
+                                      .map(it -> (Type) it.cst)
                                       .findFirst()
-                                      .map(TypeFactory::fromJavaName)
                                       .orElse(null))
-                          .orElseGet(
-                              () ->
-                                  findMethods(lambdaClass, "<init>", (method, signature) -> true)
-                                      .stream()
-                                      .findFirst()
-                                      .map(
-                                          init ->
-                                              InsnSupport.next(init.instructions.getFirst())
-                                                  .filter(LdcInsnNode.class::isInstance)
-                                                  .map(LdcInsnNode.class::cast)
-                                                  .filter(it -> Type.class.isInstance(it.cst))
-                                                  .map(it -> (Type) it.cst)
-                                                  .findFirst()
-                                                  .orElse(null))
-                                      .orElse(null)));
+                              .orElse(null)));
     }
     if (type == null) {
       throw new UnsupportedOperationException(InsnSupport.toString(node));
@@ -762,31 +747,29 @@ public class RouteParser {
       // [2] - Method descriptor. Optional
       lookup =
           InsnSupport.prev(node.getPrevious())
-              .map(
-                  it -> {
-                    if (it instanceof InvokeDynamicInsnNode invokeDynamic) {
-                      Object[] args = invokeDynamic.bsmArgs;
-                      if (args.length > 1 && args[1] instanceof Handle handle) {
-                        return Arrays.asList(handle.getOwner(), handle.getName(), handle.getDesc());
-                      }
-                    }
-                    if (it instanceof FieldInsnNode fieldInsnNode) {
-                      return Collections.singletonList(fieldInsnNode.owner);
-                    }
-                    if (it instanceof MethodInsnNode methodInsnNode) {
-                      Signature signature = Signature.create(methodInsnNode);
-                      if (!signature.matches("<init>", KT_FUN_1)) {
-                        return Collections.singletonList(((MethodInsnNode) it).owner);
-                      }
-                    }
-                    return null;
-                  })
+              .map(it -> {
+                if (it instanceof InvokeDynamicInsnNode invokeDynamic) {
+                  Object[] args = invokeDynamic.bsmArgs;
+                  if (args.length > 1 && args[1] instanceof Handle handle) {
+                    return Arrays.asList(handle.getOwner(), handle.getName(), handle.getDesc());
+                  }
+                }
+                if (it instanceof FieldInsnNode fieldInsnNode) {
+                  return Collections.singletonList(fieldInsnNode.owner);
+                }
+                if (it instanceof MethodInsnNode methodInsnNode) {
+                  Signature signature = Signature.create(methodInsnNode);
+                  if (!signature.matches("<init>", KT_FUN_1)) {
+                    return Collections.singletonList(((MethodInsnNode) it).owner);
+                  }
+                }
+                return null;
+              })
               .filter(Objects::nonNull)
               .findFirst()
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "Kotlin lambda not found: " + InsnSupport.toString(node)));
+              .orElseThrow(() ->
+                  new IllegalStateException(
+                      "Kotlin lambda not found: " + InsnSupport.toString(node)));
     }
 
     ClassNode classNode = ctx.classNode(Type.getObjectType(lookup.get(0)));
@@ -796,10 +779,9 @@ public class RouteParser {
           classNode.methods.stream()
               .filter(it -> it.name.equals(lookup.get(1)) && it.desc.equals(lookup.get(2)))
               .findFirst()
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "Kotlin lambda not found: " + InsnSupport.toString(node)));
+              .orElseThrow(() ->
+                  new IllegalStateException(
+                      "Kotlin lambda not found: " + InsnSupport.toString(node)));
       ctx.debugHandlerLink(method);
       boolean synthetic = (method.access & Opcodes.ACC_PRIVATE) != 0;
       if (synthetic && (method.name.startsWith("invoke$") || method.name.contains("$lambda"))) {
@@ -895,14 +877,13 @@ public class RouteParser {
             ? classNode.methods.stream()
                 .filter(m -> m.name.equals("getName"))
                 .findFirst()
-                .map(
-                    m ->
-                        InsnSupport.next(m.instructions.getFirst())
-                            .filter(LdcInsnNode.class::isInstance)
-                            .findFirst()
-                            .map(LdcInsnNode.class::cast)
-                            .map(n -> n.cst.toString())
-                            .orElse(ref.name))
+                .map(m ->
+                    InsnSupport.next(m.instructions.getFirst())
+                        .filter(LdcInsnNode.class::isInstance)
+                        .findFirst()
+                        .map(LdcInsnNode.class::cast)
+                        .map(n -> n.cst.toString())
+                        .orElse(ref.name))
                 .orElse(ref.name)
             : ref.name;
     MethodNode method =
@@ -954,10 +935,9 @@ public class RouteParser {
         .filter(it -> it instanceof LdcInsnNode && (((LdcInsnNode) it).cst instanceof String))
         .findFirst()
         .map(LdcInsnNode.class::cast)
-        .orElseThrow(
-            () ->
-                new IllegalStateException(
-                    "Route pattern not found: " + InsnSupport.toString(methodInsnNode)));
+        .orElseThrow(() ->
+            new IllegalStateException(
+                "Route pattern not found: " + InsnSupport.toString(methodInsnNode)));
   }
 
   private String routePattern(MethodInsnNode methodInsnNode, AbstractInsnNode node) {
@@ -967,11 +947,10 @@ public class RouteParser {
   private MethodNode findRouteHandler(ParserContext ctx, MethodInsnNode node) {
     Type owner = TypeFactory.fromInternalName(node.owner);
     return ctx.classNode(owner).methods.stream()
-        .filter(
-            m -> {
-              Signature signature = new Signature(owner, "apply", m.desc);
-              return Modifier.isPublic(m.access) && signature.matches(Context.class);
-            })
+        .filter(m -> {
+          Signature signature = new Signature(owner, "apply", m.desc);
+          return Modifier.isPublic(m.access) && signature.matches(Context.class);
+        })
         .findFirst()
         .orElseThrow(
             () -> new IllegalStateException("Handler not found: " + InsnSupport.toString(node)));

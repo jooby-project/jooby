@@ -43,96 +43,94 @@ public class Issue3778 {
 
   private void shouldHandleVertxReactiveResponse(ServerTestRunner runner, boolean onVertx) {
     runner
-        .define(
-            app -> {
-              if (!onVertx) {
-                app.install(new VertxModule(new VertxOptions().setEventLoopPoolSize(4)));
-              }
-              app.install(new Jackson2Module());
+        .define(app -> {
+          if (!onVertx) {
+            app.install(new VertxModule(new VertxOptions().setEventLoopPoolSize(4)));
+          }
+          app.install(new Jackson2Module());
 
-              app.use(vertx());
+          app.use(vertx());
 
-              app.get(
-                  "/3778/side-effect",
-                  ctx -> {
-                    var vertx = ctx.require(Vertx.class);
-                    vertx.setTimer(
-                        100,
-                        t -> {
-                          ctx.render(Map.of("timer", t));
-                        });
-                    return ctx;
-                  });
-              app.get(
-                  "/3778/promise",
-                  ctx -> {
-                    var vertx = ctx.require(Vertx.class);
-                    var promise = Promise.<List<String>>promise();
-                    var result = new ArrayList<String>();
-                    vertx.setTimer(
-                        50,
-                        t1 -> {
-                          result.add("1");
-                          vertx.setTimer(
-                              50,
-                              t2 -> {
-                                result.add("2");
-                                vertx.setTimer(
-                                    50,
-                                    t3 -> {
-                                      result.add("3");
-                                      promise.complete(result);
-                                    });
-                              });
-                        });
-                    return promise;
-                  });
-              app.get(
-                  "/3778/future",
-                  ctx -> {
-                    var fs = ctx.require(FileSystem.class);
-                    return fs.props(File_19kb.toString());
-                  });
-              app.get(
-                  "/3778/asyncFile",
-                  ctx -> {
-                    var fs = ctx.require(FileSystem.class);
-                    return fs.open(File_19kb.toString(), new OpenOptions());
-                  });
-            })
-        .ready(
-            http -> {
-              var json = new ObjectMapper();
-              http.get(
-                  "/3778/side-effect",
-                  rsp -> {
-                    assertEquals("{\"timer\":0}", rsp.body().string());
-                  });
-              http.get(
-                  "/3778/promise",
-                  rsp -> {
-                    assertEquals("[\"1\",\"2\",\"3\"]", rsp.body().string());
-                  });
-              http.get(
-                  "/3778/future",
-                  rsp -> {
-                    var expected =
-                        Map.of(
-                            "directory",
-                            false,
-                            "symbolicLink",
-                            false,
-                            "regularFile",
-                            true,
-                            "other",
-                            false);
-                    assertEquals(expected, json.readValue(rsp.body().string(), Map.class));
-                  });
-              http.get(
-                  "/3778/asyncFile",
-                  rsp -> {
-                    assertEquals(_19kb, rsp.body().string());
-                  });
-            });
+          app.get(
+              "/3778/side-effect",
+              ctx -> {
+                var vertx = ctx.require(Vertx.class);
+                vertx.setTimer(
+                    100,
+                    t -> {
+                      ctx.render(Map.of("timer", t));
+                    });
+                return ctx;
+              });
+          app.get(
+              "/3778/promise",
+              ctx -> {
+                var vertx = ctx.require(Vertx.class);
+                var promise = Promise.<List<String>>promise();
+                var result = new ArrayList<String>();
+                vertx.setTimer(
+                    50,
+                    t1 -> {
+                      result.add("1");
+                      vertx.setTimer(
+                          50,
+                          t2 -> {
+                            result.add("2");
+                            vertx.setTimer(
+                                50,
+                                t3 -> {
+                                  result.add("3");
+                                  promise.complete(result);
+                                });
+                          });
+                    });
+                return promise;
+              });
+          app.get(
+              "/3778/future",
+              ctx -> {
+                var fs = ctx.require(FileSystem.class);
+                return fs.props(File_19kb.toString());
+              });
+          app.get(
+              "/3778/asyncFile",
+              ctx -> {
+                var fs = ctx.require(FileSystem.class);
+                return fs.open(File_19kb.toString(), new OpenOptions());
+              });
+        })
+        .ready(http -> {
+          var json = new ObjectMapper();
+          http.get(
+              "/3778/side-effect",
+              rsp -> {
+                assertEquals("{\"timer\":0}", rsp.body().string());
+              });
+          http.get(
+              "/3778/promise",
+              rsp -> {
+                assertEquals("[\"1\",\"2\",\"3\"]", rsp.body().string());
+              });
+          http.get(
+              "/3778/future",
+              rsp -> {
+                var expected =
+                    Map.of(
+                        "directory",
+                        false,
+                        "symbolicLink",
+                        false,
+                        "regularFile",
+                        true,
+                        "other",
+                        false);
+                assertEquals(expected, json.readValue(rsp.body().string(), Map.class));
+              });
+          http.get(
+              "/3778/asyncFile",
+              rsp -> {
+                assertEquals(_19kb, rsp.body().string());
+              });
+        });
   }
 }

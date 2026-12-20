@@ -18,18 +18,17 @@ public class Issue3539 {
   @Test
   public void shouldGenerateAnnotationWithDefaultValue() throws Exception {
     new ProcessorRunner(new C3539())
-        .withRouter(
-            app -> {
-              var routes = app.getRoutes();
-              assertNotNull(routes);
-              assertFalse(routes.isEmpty());
-              var route = app.getRoutes().get(0);
-              assertNotNull(route);
-              Map<String, Object> attributes = route.getAttributes();
-              assertNotNull(attributes);
-              assertFalse(attributes.isEmpty());
-              var secured = attributes.get(Secured3525.class.getSimpleName());
-              assertSame(Boolean.TRUE, secured);
-            });
+        .withRouter(app -> {
+          var routes = app.getRoutes();
+          assertNotNull(routes);
+          assertFalse(routes.isEmpty());
+          var route = app.getRoutes().get(0);
+          assertNotNull(route);
+          Map<String, Object> attributes = route.getAttributes();
+          assertNotNull(attributes);
+          assertFalse(attributes.isEmpty());
+          var secured = attributes.get(Secured3525.class.getSimpleName());
+          assertSame(Boolean.TRUE, secured);
+        });
   }
 }

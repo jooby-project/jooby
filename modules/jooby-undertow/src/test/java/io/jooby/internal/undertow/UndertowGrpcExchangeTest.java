@@ -89,11 +89,10 @@ class UndertowGrpcExchangeTest {
     ByteBuffer payload = ByteBuffer.allocate(10);
     // Write fully
     when(responseChannel.write(payload))
-        .thenAnswer(
-            inv -> {
-              payload.position(10);
-              return 10;
-            });
+        .thenAnswer(inv -> {
+          payload.position(10);
+          return 10;
+        });
     when(responseChannel.flush()).thenReturn(true);
 
     grpcExchange.send(payload, callback);
@@ -120,11 +119,10 @@ class UndertowGrpcExchangeTest {
 
     // Initial partial write
     when(responseChannel.write(payload))
-        .thenAnswer(
-            inv -> {
-              payload.position(5);
-              return 5;
-            });
+        .thenAnswer(inv -> {
+          payload.position(5);
+          return 5;
+        });
 
     grpcExchange.send(payload, callback);
 
@@ -135,11 +133,10 @@ class UndertowGrpcExchangeTest {
 
     // Trigger the listener, write fully this time
     when(responseChannel.write(payload))
-        .thenAnswer(
-            inv -> {
-              payload.position(10);
-              return 5;
-            });
+        .thenAnswer(inv -> {
+          payload.position(10);
+          return 5;
+        });
     when(responseChannel.flush()).thenReturn(true);
 
     captor.getValue().handleEvent(responseChannel);
@@ -155,11 +152,10 @@ class UndertowGrpcExchangeTest {
 
     // Initial partial write
     when(responseChannel.write(payload))
-        .thenAnswer(
-            inv -> {
-              payload.position(5);
-              return 5;
-            });
+        .thenAnswer(inv -> {
+          payload.position(5);
+          return 5;
+        });
 
     grpcExchange.send(payload, callback);
 

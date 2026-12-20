@@ -317,62 +317,57 @@ public class ParserContext {
   private void document(Class typeName, Schema schema, ResolvedSchemaExt resolvedSchema) {
     javadocParser
         .parse(typeName.getName())
-        .ifPresent(
-            javadoc -> {
-              Optional.ofNullable(javadoc.getText()).ifPresent(schema::setDescription);
-              // make a copy
-              Map<String, Schema> properties = schema.getProperties();
-              if (properties != null) {
-                new LinkedHashMap<>(properties)
-                    .forEach(
-                        (key, value) -> {
-                          var text = javadoc.getPropertyDoc(key);
-                          var propertyType = getPropertyType(typeName, key);
-                          var isEnum =
-                              propertyType != null
-                                  && propertyType.isEnum()
-                                  && resolvedSchema.referencedSchemasByType.keySet().stream()
-                                      .map(this::toClass)
-                                      .anyMatch(it -> !it.equals(propertyType));
-                          if (isEnum) {
-                            javadocParser
-                                .parse(propertyType.getName())
-                                .ifPresent(
-                                    enumDoc -> {
-                                      var enumDesc = enumDoc.getEnumDescription(text);
-                                      if (enumDesc != null) {
-                                        EnumSchema enumSchema;
-                                        if (!(value instanceof EnumSchema)) {
-                                          enumSchema = new EnumSchema();
-                                          value.getEnum().stream()
-                                              .forEach(
-                                                  enumValue ->
-                                                      enumSchema.addEnumItemObject(
-                                                          enumValue.toString()));
-                                          properties.put(key, enumSchema);
-                                        } else {
-                                          enumSchema = (EnumSchema) value;
-                                        }
-                                        for (var field : enumSchema.getEnum()) {
-                                          var enumItemDesc = enumDoc.getEnumItemDescription(field);
-                                          if (enumItemDesc != null) {
-                                            enumSchema.setDescription(field, enumItemDesc);
-                                          }
-                                        }
-                                        enumSchema.setSummary(enumDoc.getSummary());
-                                        enumSchema.setDescription(enumDesc);
-                                      }
-                                    });
-                          } else {
-                            value.setDescription(text);
-                            var example = javadoc.getPropertyExample(key);
-                            if (example != null) {
-                              value.setExample(example);
+        .ifPresent(javadoc -> {
+          Optional.ofNullable(javadoc.getText()).ifPresent(schema::setDescription);
+          // make a copy
+          Map<String, Schema> properties = schema.getProperties();
+          if (properties != null) {
+            new LinkedHashMap<>(properties)
+                .forEach((key, value) -> {
+                  var text = javadoc.getPropertyDoc(key);
+                  var propertyType = getPropertyType(typeName, key);
+                  var isEnum =
+                      propertyType != null
+                          && propertyType.isEnum()
+                          && resolvedSchema.referencedSchemasByType.keySet().stream()
+                              .map(this::toClass)
+                              .anyMatch(it -> !it.equals(propertyType));
+                  if (isEnum) {
+                    javadocParser
+                        .parse(propertyType.getName())
+                        .ifPresent(enumDoc -> {
+                          var enumDesc = enumDoc.getEnumDescription(text);
+                          if (enumDesc != null) {
+                            EnumSchema enumSchema;
+                            if (!(value instanceof EnumSchema)) {
+                              enumSchema = new EnumSchema();
+                              value.getEnum().stream()
+                                  .forEach(enumValue ->
+                                      enumSchema.addEnumItemObject(enumValue.toString()));
+                              properties.put(key, enumSchema);
+                            } else {
+                              enumSchema = (EnumSchema) value;
                             }
+                            for (var field : enumSchema.getEnum()) {
+                              var enumItemDesc = enumDoc.getEnumItemDescription(field);
+                              if (enumItemDesc != null) {
+                                enumSchema.setDescription(field, enumItemDesc);
+                              }
+                            }
+                            enumSchema.setSummary(enumDoc.getSummary());
+                            enumSchema.setDescription(enumDesc);
                           }
                         });
-              }
-            });
+                  } else {
+                    value.setDescription(text);
+                    var example = javadoc.getPropertyExample(key);
+                    if (example != null) {
+                      value.setExample(example);
+                    }
+                  }
+                });
+          }
+        });
   }
 
   public Class getPropertyType(Class clazz, String name) {

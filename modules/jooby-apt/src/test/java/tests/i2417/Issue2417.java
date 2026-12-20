@@ -17,12 +17,10 @@ public class Issue2417 {
   @Test
   public void shouldNotIgnoreAnnotationOnParam() throws Exception {
     new ProcessorRunner(new C2417())
-        .withRouter(
-            (app, source) -> {
-              MockRouter router = new MockRouter(app);
-              assertEquals(
-                  "2417",
-                  router.get("/2417", new MockContext().setQueryString("?name=2417")).value());
-            });
+        .withRouter((app, source) -> {
+          MockRouter router = new MockRouter(app);
+          assertEquals(
+              "2417", router.get("/2417", new MockContext().setQueryString("?name=2417")).value());
+        });
   }
 }

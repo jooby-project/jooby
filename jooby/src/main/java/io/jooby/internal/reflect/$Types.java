@@ -5,7 +5,6 @@
  */
 package io.jooby.internal.reflect;
 
-
 import java.io.Serializable;
 import java.lang.reflect.Array;
 import java.lang.reflect.GenericArrayType;
@@ -26,8 +25,7 @@ import java.util.*;
 public final class $Types {
   static final Type[] EMPTY_TYPE_ARRAY = new Type[] {};
 
-  private $Types() {
-  }
+  private $Types() {}
 
   /**
    * Returns a new parameterized type, applying {@code typeArguments} to {@code rawType} and
@@ -87,8 +85,8 @@ public final class $Types {
     return switch (type) {
       case Class<?> c ->
           c.isArray() ? new GenericArrayTypeImpl(canonicalize(c.getComponentType())) : c;
-      case ParameterizedType p -> new ParameterizedTypeImpl(
-          p.getOwnerType(), p.getRawType(), p.getActualTypeArguments());
+      case ParameterizedType p ->
+          new ParameterizedTypeImpl(p.getOwnerType(), p.getRawType(), p.getActualTypeArguments());
       case GenericArrayType g -> new GenericArrayTypeImpl(g.getGenericComponentType());
       case WildcardType w -> new WildcardTypeImpl(w.getUpperBounds(), w.getLowerBounds());
       // type is either serializable as-is or unsupported

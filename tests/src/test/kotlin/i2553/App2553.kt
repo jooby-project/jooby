@@ -10,13 +10,15 @@ import io.jooby.kt.Kooby
 import java.util.concurrent.CompletableFuture
 
 class App2553 :
-  Kooby({
-    use(ReactiveSupport.concurrent())
+  Kooby(
+    {
+      use(ReactiveSupport.concurrent())
 
-    get("/2553/line") { CompletableFuture.supplyAsync { "line" } }
+      get("/2553/line") { CompletableFuture.supplyAsync { "line" } }
 
-    get("/2553/var") {
-      val future: CompletableFuture<String> = CompletableFuture.supplyAsync { "var" }
-      future
-    }
-  })
+      get("/2553/var") {
+        val future: CompletableFuture<String> = CompletableFuture.supplyAsync { "var" }
+        future
+      }
+    },
+  )

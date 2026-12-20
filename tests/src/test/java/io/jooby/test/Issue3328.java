@@ -25,33 +25,30 @@ public class Issue3328 {
   @ServerTest
   public void pac4jShouldWorkWithSignedSession(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(
-                  new Pac4jModule(new Pac4jOptions())
-                      .client(
-                          conf ->
-                              new HeaderClient(
-                                  "user-id",
-                                  (ProfileCreator)
-                                      (ctx, credentials) -> {
-                                        var profile = new BasicUserProfile();
-                                        profile.setId(((TokenCredentials) credentials).getToken());
-                                        credentials.setUserProfile(profile);
-                                        return Optional.of(profile);
-                                      })));
+        .define(app -> {
+          app.install(
+              new Pac4jModule(new Pac4jOptions())
+                  .client(conf ->
+                      new HeaderClient(
+                          "user-id",
+                          (ProfileCreator)
+                              (ctx, credentials) -> {
+                                var profile = new BasicUserProfile();
+                                profile.setId(((TokenCredentials) credentials).getToken());
+                                credentials.setUserProfile(profile);
+                                return Optional.of(profile);
+                              })));
 
-              app.get("/i3328", ctx -> ((BasicUserProfile) ctx.getUser()).getId());
-            })
-        .ready(
-            http -> {
-              var userid = UUID.randomUUID().toString();
-              http.header("user-id", userid)
-                  .get(
-                      "/i3328",
-                      rsp -> {
-                        assertEquals(userid, rsp.body().string());
-                      });
-            });
+          app.get("/i3328", ctx -> ((BasicUserProfile) ctx.getUser()).getId());
+        })
+        .ready(http -> {
+          var userid = UUID.randomUUID().toString();
+          http.header("user-id", userid)
+              .get(
+                  "/i3328",
+                  rsp -> {
+                    assertEquals(userid, rsp.body().string());
+                  });
+        });
   }
 }

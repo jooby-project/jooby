@@ -10,12 +10,14 @@ import io.jooby.kt.Kooby
 import io.jooby.openapi.MvcExtensionGenerator.toMvcExtension
 
 class App3217 :
-  Kooby({
-    // mount the script router
-    mount(ScriptRouter3217())
-    // mount the mvc router
-    mvc(toMvcExtension(MvcRouter3217::class.java))
-  })
+  Kooby(
+    {
+      // mount the script router
+      mount(ScriptRouter3217())
+      // mount the mvc router
+      mvc(toMvcExtension(MvcRouter3217::class.java))
+    },
+  )
 
 // a router using script api
 class ScriptRouter3217 : Kooby({ get("/api-script/beans") { listOf(SomeBean3217("foo")) } })

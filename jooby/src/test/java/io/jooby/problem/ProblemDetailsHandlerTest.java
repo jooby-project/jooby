@@ -216,13 +216,12 @@ class ProblemDetailsHandlerTest {
 
     verify(ctx)
         .send(
-            argThat(
-                (String s) ->
-                    s.contains("instance: /path")
-                        && s.contains("detail: Some details")
-                        && s.contains("parameters: {p1=v1}")
-                        // Match the class name since toString() prints the object reference
-                        && s.contains("errors: [io.jooby.problem.HttpProblem$Error@")));
+            argThat((String s) ->
+                s.contains("instance: /path")
+                    && s.contains("detail: Some details")
+                    && s.contains("parameters: {p1=v1}")
+                    // Match the class name since toString() prints the object reference
+                    && s.contains("errors: [io.jooby.problem.HttpProblem$Error@")));
   }
 
   @Test

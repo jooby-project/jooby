@@ -51,16 +51,15 @@ public class ServerTestRunner {
   }
 
   public ServerTestRunner define(Consumer<Jooby> consumer) {
-    use(
-        () -> {
-          var app = new Jooby();
-          if (app.getSessionStore() == SessionStore.UNSUPPORTED) {
-            // set default session
-            app.setSessionStore(SessionStore.memory(Cookie.session("jooby.sid")));
-          }
-          consumer.accept(app);
-          return app;
-        });
+    use(() -> {
+      var app = new Jooby();
+      if (app.getSessionStore() == SessionStore.UNSUPPORTED) {
+        // set default session
+        app.setSessionStore(SessionStore.memory(Cookie.session("jooby.sid")));
+      }
+      consumer.accept(app);
+      return app;
+    });
     return this;
   }
 
@@ -182,11 +181,10 @@ public class ServerTestRunner {
             testMethod.getAnnotation(DisabledOnOs.class),
             testMethod.getDeclaringClass().getAnnotation(DisabledOnOs.class))
         .filter(Objects::nonNull)
-        .anyMatch(
-            it ->
-                Stream.of(it.value()).anyMatch(os -> osname.contains(os.name().toLowerCase()))
-                    && (it.architectures().length == 0
-                        || Stream.of(it.architectures()).anyMatch(osarch::equalsIgnoreCase)));
+        .anyMatch(it ->
+            Stream.of(it.value()).anyMatch(os -> osname.contains(os.name().toLowerCase()))
+                && (it.architectures().length == 0
+                    || Stream.of(it.architectures()).anyMatch(osarch::equalsIgnoreCase)));
   }
 
   public String getServer() {

@@ -44,13 +44,12 @@ class JavaDocTag {
               .filter(javadocToken(JavadocCommentsTokenTypes.PARAMETER_NAME))
               .findFirst()
               .map(DetailNode::getText)
-              .ifPresent(
-                  name ->
-                      tree(tag)
-                          .filter(javadocToken(JavadocCommentsTokenTypes.DESCRIPTION))
-                          .findFirst()
-                          .map(description -> getText(tree(description).toList(), true))
-                          .ifPresent(text -> parameters.put(name, text)));
+              .ifPresent(name ->
+                  tree(tag)
+                      .filter(javadocToken(JavadocCommentsTokenTypes.DESCRIPTION))
+                      .findFirst()
+                      .map(description -> getText(tree(description).toList(), true))
+                      .ifPresent(text -> parameters.put(name, text)));
         });
     return parameters;
   }
@@ -73,49 +72,44 @@ class JavaDocTag {
 
   public static List<Map<String, List<String>>> securityRequirement(DetailNode node) {
     return parse(node, SECURITY, null).stream()
-        .map(
-            hash ->
-                hash.containsKey("security")
-                    ? hash.get("security")
-                    : hash.get("securityRequirement"))
+        .map(hash ->
+            hash.containsKey("security") ? hash.get("security") : hash.get("securityRequirement"))
         .map(Object::toString)
         .map(String::trim)
-        .map(
-            value -> {
-              // look first space
-              var indexOf = value.indexOf(' ');
-              String key;
-              String scopes;
-              if (indexOf > 0) {
-                key = value.substring(0, indexOf).trim();
-                scopes = value.substring(indexOf + 1).trim();
-              } else {
-                key = value;
-                scopes = "";
-              }
-              if (scopes.startsWith("[") && scopes.endsWith("]")) {
-                scopes = scopes.substring(1, scopes.length() - 1);
-              }
+        .map(value -> {
+          // look first space
+          var indexOf = value.indexOf(' ');
+          String key;
+          String scopes;
+          if (indexOf > 0) {
+            key = value.substring(0, indexOf).trim();
+            scopes = value.substring(indexOf + 1).trim();
+          } else {
+            key = value;
+            scopes = "";
+          }
+          if (scopes.startsWith("[") && scopes.endsWith("]")) {
+            scopes = scopes.substring(1, scopes.length() - 1);
+          }
 
-              var scopeList =
-                  Stream.of(scopes.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+          var scopeList =
+              Stream.of(scopes.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
 
-              return Map.of(key, scopeList);
-            })
+          return Map.of(key, scopeList);
+        })
         .toList();
   }
 
   public static Map<String, Map<String, Object>> securitySchemes(DetailNode node) {
     var result = new LinkedHashMap<String, Map<String, Object>>();
     parse(node, SECURITY_SCHEME, "securityScheme")
-        .forEach(
-            hash -> {
-              // Extract the identifier (e.g., "myOauth2Security")
-              var name = (String) hash.get("name");
-              if (name != null) {
-                result.put(name, (Map<String, Object>) hash);
-              }
-            });
+        .forEach(hash -> {
+          // Extract the identifier (e.g., "myOauth2Security")
+          var name = (String) hash.get("name");
+          if (name != null) {
+            result.put(name, (Map<String, Object>) hash);
+          }
+        });
     return result;
   }
 
@@ -187,20 +181,19 @@ class JavaDocTag {
     var tags =
         parse(node, TAG_SHORT, null).stream()
             .map(hash -> hash.get("tag").toString().trim())
-            .map(
-                value -> {
-                  var indexOf = value.indexOf('.');
-                  String name;
-                  String description;
-                  if (indexOf > 0) {
-                    name = value.substring(0, indexOf).trim();
-                    description = value.substring(indexOf + 1).trim();
-                  } else {
-                    name = value;
-                    description = null;
-                  }
-                  return new DocTag(name, description);
-                })
+            .map(value -> {
+              var indexOf = value.indexOf('.');
+              String name;
+              String description;
+              if (indexOf > 0) {
+                name = value.substring(0, indexOf).trim();
+                description = value.substring(indexOf + 1).trim();
+              } else {
+                name = value;
+                description = null;
+              }
+              return new DocTag(name, description);
+            })
             .collect(Collectors.toList());
 
     parse(node, TAG, "tag").stream()

@@ -69,21 +69,19 @@ public class Issue1990 {
   @ServerTest
   public void withContext(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              UrlResolverImpl resolver = new UrlResolverImpl();
-              app.get("/", ctx -> resolver.compute("/callback?q=foo", Pac4jContext.create(ctx)));
-            })
-        .ready(
-            http -> {
-              var port = runner.getAllocatedPort();
-              String portFragment = port == Context.PORT ? "" : ":" + port;
-              http.get(
-                  "/",
-                  rsp ->
-                      assertEquals(
-                          "http://localhost" + portFragment + "/callback", rsp.body().string()));
-            });
+        .define(app -> {
+          UrlResolverImpl resolver = new UrlResolverImpl();
+          app.get("/", ctx -> resolver.compute("/callback?q=foo", Pac4jContext.create(ctx)));
+        })
+        .ready(http -> {
+          var port = runner.getAllocatedPort();
+          String portFragment = port == Context.PORT ? "" : ":" + port;
+          http.get(
+              "/",
+              rsp ->
+                  assertEquals(
+                      "http://localhost" + portFragment + "/callback", rsp.body().string()));
+        });
   }
 
   private Optional<ILoggingEvent> withLogback(

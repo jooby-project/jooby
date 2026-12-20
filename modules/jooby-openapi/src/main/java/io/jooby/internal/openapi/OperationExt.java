@@ -235,12 +235,11 @@ public class OperationExt extends io.swagger.v3.oas.models.Operation {
   @JsonIgnore
   public String getProjection() {
     return getAllAnnotations().stream()
-        .filter(
-            it ->
-                Router.METHODS.stream()
-                        .map(method -> "Lio/jooby/annotation/" + method + ";")
-                        .anyMatch(it.desc::equals)
-                    && it.values != null)
+        .filter(it ->
+            Router.METHODS.stream()
+                    .map(method -> "Lio/jooby/annotation/" + method + ";")
+                    .anyMatch(it.desc::equals)
+                && it.values != null)
         .map(it -> AnnotationUtils.findAnnotationValue(it, "projection"))
         .filter(Optional::isPresent)
         .map(Optional::get)

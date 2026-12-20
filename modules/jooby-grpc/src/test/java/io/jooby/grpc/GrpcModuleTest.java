@@ -121,14 +121,12 @@ class GrpcModuleTest {
     GrpcModule module =
         new GrpcModule(BindableService.class)
             .bind(DummyService.class)
-            .withServer(
-                builder -> {
-                  serverCustomizerRan.set(true);
-                })
-            .withChannel(
-                builder -> {
-                  channelCustomizerRan.set(true);
-                });
+            .withServer(builder -> {
+              serverCustomizerRan.set(true);
+            })
+            .withChannel(builder -> {
+              channelCustomizerRan.set(true);
+            });
 
     module.install(app);
 

@@ -25,34 +25,28 @@ public class Issue1656 {
   public void gzip(ServerTestRunner runner) {
     runner
         .options(new ServerOptions().setCompressionLevel(ServerOptions.DEFAULT_COMPRESSION_LEVEL))
-        .define(
-            app -> {
-              app.assets("/static/*", "/files");
-            })
-        .ready(
-            client -> {
-              client
-                  .get("/static/fileupload.js")
-                  .prepare(
-                      req -> {
-                        req.addHeader("Accept-Encoding", "gzip");
-                      })
-                  .execute(
-                      rsp -> {
-                        ResponseBody body = rsp.body();
-                        long len = body.contentLength();
-                        if (len == -1) {
-                          assertEquals("chunked", rsp.header("Transfer-Encoding"));
-                        } else {
-                          assertTrue(
-                              range(63, 66).anyMatch(value -> value == rsp.body().contentLength()));
-                        }
-                        assertEquals("gzip", rsp.header("content-encoding"));
-                        assertEquals(
-                            "(function () {  console.log('ready');})();",
-                            ungzip(body.bytes()).trim());
-                      });
-            });
+        .define(app -> {
+          app.assets("/static/*", "/files");
+        })
+        .ready(client -> {
+          client
+              .get("/static/fileupload.js")
+              .prepare(req -> {
+                req.addHeader("Accept-Encoding", "gzip");
+              })
+              .execute(rsp -> {
+                ResponseBody body = rsp.body();
+                long len = body.contentLength();
+                if (len == -1) {
+                  assertEquals("chunked", rsp.header("Transfer-Encoding"));
+                } else {
+                  assertTrue(range(63, 66).anyMatch(value -> value == rsp.body().contentLength()));
+                }
+                assertEquals("gzip", rsp.header("content-encoding"));
+                assertEquals(
+                    "(function () {  console.log('ready');})();", ungzip(body.bytes()).trim());
+              });
+        });
   }
 
   private String ungzip(byte[] buff) throws IOException {

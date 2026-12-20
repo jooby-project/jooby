@@ -15,13 +15,11 @@ public record MapToAsciiDoc(List<Map<String, Object>> rows) implements ToAsciiDo
 
   public String list(Map<String, Object> options) {
     var sb = new StringBuilder();
-    rows.forEach(
-        (row) -> {
-          row.forEach(
-              (name, value) -> {
-                sb.append("* ").append(name).append(": ").append(value).append('\n');
-              });
-        });
+    rows.forEach(row -> {
+      row.forEach((name, value) -> {
+        sb.append("* ").append(name).append(": ").append(value).append('\n');
+      });
+    });
     if (!sb.isEmpty()) {
       sb.setLength(sb.length() - 1);
     }
@@ -41,11 +39,10 @@ public record MapToAsciiDoc(List<Map<String, Object>> rows) implements ToAsciiDo
     if (!rows.isEmpty()) {
       sb.append(rows.getFirst().keySet().stream().collect(Collectors.joining("|", "|", "")))
           .append("\n\n");
-      rows.forEach(
-          row -> {
-            row.values().forEach(value -> sb.append("|").append(value).append("\n"));
-            sb.append("\n");
-          });
+      rows.forEach(row -> {
+        row.values().forEach(value -> sb.append("|").append(value).append("\n"));
+        sb.append("\n");
+      });
       sb.append("\n");
     }
     sb.setLength(sb.length() - 1);

@@ -9,7 +9,7 @@ import io.jooby.Context;
 import io.jooby.Jooby;
 import io.jooby.MediaType;
 
-public class MediaTypeSchemaApp  extends Jooby {
+public class MediaTypeSchemaApp extends Jooby {
   {
     get("/media-type", this::mediaType);
   }

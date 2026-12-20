@@ -8,14 +8,16 @@ package kt
 import io.jooby.kt.Kooby
 
 class KtRouteIdioms :
-  Kooby({
-    get("/implicitContext") { "implicit" }
+  Kooby(
+    {
+      get("/implicitContext") { "implicit" }
 
-    get("/explicitContext") { ctx -> ctx.requestPath }
+      get("/explicitContext") { ctx -> ctx.requestPath }
 
-    path("/api") {
-      path("/people") { get("/") { ctx.requestPath } }
+      path("/api") {
+        path("/people") { get("/") { ctx.requestPath } }
 
-      get("/version") { ctx -> ctx.requestPath }
-    }
-  })
+        get("/version") { ctx -> ctx.requestPath }
+      }
+    },
+  )

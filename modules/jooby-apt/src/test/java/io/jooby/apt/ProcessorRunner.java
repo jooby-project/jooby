@@ -238,13 +238,12 @@ public class ProcessorRunner {
     List<String> result = new ArrayList<>();
     Set<Class> visited = new HashSet<>();
     inputs.stream()
-        .forEach(
-            input -> {
-              while (input != Object.class && visited.add(input)) {
-                result.add(input.getName());
-                input = input.getSuperclass();
-              }
-            });
+        .forEach(input -> {
+          while (input != Object.class && visited.add(input)) {
+            result.add(input.getName());
+            input = input.getSuperclass();
+          }
+        });
     return result.toArray(new String[0]);
   }
 

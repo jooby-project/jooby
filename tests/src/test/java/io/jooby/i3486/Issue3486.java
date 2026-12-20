@@ -23,76 +23,70 @@ public class Issue3486 {
   @ServerTest
   public void reactiveShouldWorkWithSideEffectsHandler(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.use(ReactiveSupport.concurrent());
-              app.use(Mutiny.mutiny());
-              app.use(Reactor.reactor());
-              app.use(Reactivex.rx());
+        .define(app -> {
+          app.use(ReactiveSupport.concurrent());
+          app.use(Mutiny.mutiny());
+          app.use(Reactor.reactor());
+          app.use(Reactivex.rx());
 
-              app.get(
-                  "/3486/completablefuture",
-                  ctx ->
-                      CompletableFuture.supplyAsync(
-                          () -> {
-                            ctx.send("top page");
-                            return ctx;
-                          }));
+          app.get(
+              "/3486/completablefuture",
+              ctx ->
+                  CompletableFuture.supplyAsync(() -> {
+                    ctx.send("top page");
+                    return ctx;
+                  }));
 
-              app.get(
-                  "/3486/mutiny",
-                  ctx ->
-                      Uni.createFrom()
-                          .item(
-                              () -> {
-                                ctx.send("top page");
-                                return ctx;
-                              }));
+          app.get(
+              "/3486/mutiny",
+              ctx ->
+                  Uni.createFrom()
+                      .item(() -> {
+                        ctx.send("top page");
+                        return ctx;
+                      }));
 
-              app.get(
-                  "/3486/reactor",
-                  ctx ->
-                      Mono.fromSupplier(
-                          () -> {
-                            ctx.send("top page");
-                            return ctx;
-                          }));
+          app.get(
+              "/3486/reactor",
+              ctx ->
+                  Mono.fromSupplier(() -> {
+                    ctx.send("top page");
+                    return ctx;
+                  }));
 
-              app.get(
-                  "/3486/reactivex",
-                  ctx ->
-                      Single.fromSupplier(
-                          () -> {
-                            ctx.send("top page");
-                            return ctx;
-                          }));
-            })
-        .ready(
-            client -> {
-              client.get(
-                  "/3486/completablefuture",
-                  rsp -> {
-                    assertEquals(200, rsp.code());
-                    assertEquals("top page", rsp.body().string());
-                  });
-              client.get(
-                  "/3486/mutiny",
-                  rsp -> {
-                    assertEquals(200, rsp.code());
-                    assertEquals("top page", rsp.body().string());
-                  });
-              client.get(
-                  "/3486/reactor",
-                  rsp -> {
-                    assertEquals(200, rsp.code());
-                    assertEquals("top page", rsp.body().string());
-                  });
-              client.get(
-                  "/3486/reactivex",
-                  rsp -> {
-                    assertEquals(200, rsp.code());
-                    assertEquals("top page", rsp.body().string());
-                  });
-            });
+          app.get(
+              "/3486/reactivex",
+              ctx ->
+                  Single.fromSupplier(() -> {
+                    ctx.send("top page");
+                    return ctx;
+                  }));
+        })
+        .ready(client -> {
+          client.get(
+              "/3486/completablefuture",
+              rsp -> {
+                assertEquals(200, rsp.code());
+                assertEquals("top page", rsp.body().string());
+              });
+          client.get(
+              "/3486/mutiny",
+              rsp -> {
+                assertEquals(200, rsp.code());
+                assertEquals("top page", rsp.body().string());
+              });
+          client.get(
+              "/3486/reactor",
+              rsp -> {
+                assertEquals(200, rsp.code());
+                assertEquals("top page", rsp.body().string());
+              });
+          client.get(
+              "/3486/reactivex",
+              rsp -> {
+                assertEquals(200, rsp.code());
+                assertEquals("top page", rsp.body().string());
+              });
+        });
   }
 }

@@ -102,10 +102,8 @@ public class ServerSentEmitterTest {
     verify(emitter)
         .send(
             (ServerSentMessage)
-                argThat(
-                    msg ->
-                        msg instanceof ServerSentMessage sseMsg
-                            && "hello".equals(sseMsg.getData())));
+                argThat(msg ->
+                    msg instanceof ServerSentMessage sseMsg && "hello".equals(sseMsg.getData())));
 
     // 2. Byte array send
     byte[] bytes = new byte[] {1, 2};
@@ -121,10 +119,9 @@ public class ServerSentEmitterTest {
     verify(emitter)
         .send(
             (ServerSentMessage)
-                argThat(
-                    msg ->
-                        msg instanceof ServerSentMessage sseMsg
-                            && Integer.valueOf(123).equals(sseMsg.getData())));
+                argThat(msg ->
+                    msg instanceof ServerSentMessage sseMsg
+                        && Integer.valueOf(123).equals(sseMsg.getData())));
 
     // 4. Object send (is-SSE message)
     ServerSentMessage sseMsg = new ServerSentMessage("data");
@@ -136,11 +133,10 @@ public class ServerSentEmitterTest {
     verify(emitter)
         .send(
             (ServerSentMessage)
-                argThat(
-                    msg ->
-                        msg instanceof ServerSentMessage sseMsg1
-                            && "payload".equals(sseMsg1.getData())
-                            && "update".equals(sseMsg1.getEvent())));
+                argThat(msg ->
+                    msg instanceof ServerSentMessage sseMsg1
+                        && "payload".equals(sseMsg1.getData())
+                        && "update".equals(sseMsg1.getEvent())));
   }
 
   @Test

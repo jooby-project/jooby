@@ -92,8 +92,7 @@ public final class SchemaPropertyOrder {
   }
 
   private static boolean isInstanceField(FieldNode field) {
-    return (field.access & Opcodes.ACC_STATIC) == 0
-        && (field.access & Opcodes.ACC_SYNTHETIC) == 0;
+    return (field.access & Opcodes.ACC_STATIC) == 0 && (field.access & Opcodes.ACC_SYNTHETIC) == 0;
   }
 
   private static boolean isGetter(MethodNode method) {

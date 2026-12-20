@@ -275,20 +275,19 @@ public class OpenAPIGenerator {
       openapi.setInfo(info);
       javadoc
           .parse(classname)
-          .ifPresent(
-              doc -> {
-                Optional.ofNullable(doc.getSummary()).ifPresent(info::setTitle);
-                Optional.ofNullable(doc.getDescription()).ifPresent(info::setDescription);
-                Optional.ofNullable(doc.getVersion()).ifPresent(info::setVersion);
-                if (!doc.getExtensions().isEmpty()) {
-                  info.setExtensions(doc.getExtensions());
-                }
-                toSecuritySchemes(doc.getSecuritySchemes()).forEach(openapi::addSecuritySchemes);
-                toServers(doc.getServers()).forEach(openapi::addServersItem);
-                toContact(doc.getContact()).ifPresent(info::setContact);
-                toLicense(doc.getLicense()).ifPresent(info::setLicense);
-                toTags(doc.getTags()).forEach(openapi::addTagsItem);
-              });
+          .ifPresent(doc -> {
+            Optional.ofNullable(doc.getSummary()).ifPresent(info::setTitle);
+            Optional.ofNullable(doc.getDescription()).ifPresent(info::setDescription);
+            Optional.ofNullable(doc.getVersion()).ifPresent(info::setVersion);
+            if (!doc.getExtensions().isEmpty()) {
+              info.setExtensions(doc.getExtensions());
+            }
+            toSecuritySchemes(doc.getSecuritySchemes()).forEach(openapi::addSecuritySchemes);
+            toServers(doc.getServers()).forEach(openapi::addServersItem);
+            toContact(doc.getContact()).ifPresent(info::setContact);
+            toLicense(doc.getLicense()).ifPresent(info::setLicense);
+            toTags(doc.getTags()).forEach(openapi::addTagsItem);
+          });
     }
 
     var routes = new RouteParser();
@@ -344,12 +343,11 @@ public class OpenAPIGenerator {
       // global tags
       operation
           .getGlobalTags()
-          .forEach(
-              tag -> {
-                if (tag.getDescription() != null || tag.getExtensions() != null) {
-                  globalTags.put(tag.getName(), tag);
-                }
-              });
+          .forEach(tag -> {
+            if (tag.getDescription() != null || tag.getExtensions() != null) {
+              globalTags.put(tag.getName(), tag);
+            }
+          });
     }
     globalTags.values().forEach(openapi::addTagsItem);
     openapi.setOperations(operations);

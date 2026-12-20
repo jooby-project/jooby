@@ -392,10 +392,9 @@ class NettyWebSocketTest {
     ws1.fireConnect();
 
     // Simulate exception in consumer
-    ws1.forEach(
-        ws -> {
-          throw new RuntimeException("Consumer fail");
-        });
+    ws1.forEach(ws -> {
+      throw new RuntimeException("Consumer fail");
+    });
 
     verify(logger).debug(anyString(), any(), any(RuntimeException.class));
   }
@@ -408,12 +407,11 @@ class NettyWebSocketTest {
     AtomicBoolean wasInterrupted = new AtomicBoolean(false);
 
     Thread t =
-        new Thread(
-            () -> {
-              Thread.currentThread().interrupt(); // Interrupt early
-              ws.handleFrame(mock(TextWebSocketFrame.class)); // Triggers waitForConnect()
-              wasInterrupted.set(Thread.currentThread().isInterrupted());
-            });
+        new Thread(() -> {
+          Thread.currentThread().interrupt(); // Interrupt early
+          ws.handleFrame(mock(TextWebSocketFrame.class)); // Triggers waitForConnect()
+          wasInterrupted.set(Thread.currentThread().isInterrupted());
+        });
 
     t.start();
     t.join();

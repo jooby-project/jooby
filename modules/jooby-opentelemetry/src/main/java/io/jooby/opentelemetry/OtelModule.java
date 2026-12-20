@@ -229,20 +229,18 @@ public class OtelModule implements Extension {
         var otelConfig = appConfig.getConfig("otel");
         otelConfig
             .entrySet()
-            .forEach(
-                entry -> {
-                  String key = "otel." + entry.getKey();
-                  String value = entry.getValue().unwrapped().toString();
-                  otelProperties.put(key, value);
-                });
-        return safeCreateOnJoobyRun(
-            () ->
-                AutoConfiguredOpenTelemetrySdk.builder()
-                    .addPropertiesSupplier(() -> otelProperties)
-                    .disableShutdownHook()
-                    .setResultAsGlobal()
-                    .build()
-                    .getOpenTelemetrySdk());
+            .forEach(entry -> {
+              String key = "otel." + entry.getKey();
+              String value = entry.getValue().unwrapped().toString();
+              otelProperties.put(key, value);
+            });
+        return safeCreateOnJoobyRun(() ->
+            AutoConfiguredOpenTelemetrySdk.builder()
+                .addPropertiesSupplier(() -> otelProperties)
+                .disableShutdownHook()
+                .setResultAsGlobal()
+                .build()
+                .getOpenTelemetrySdk());
       } else {
         return safeCreateOnJoobyRun(() -> OpenTelemetrySdk.builder().buildAndRegisterGlobal());
       }

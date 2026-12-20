@@ -59,12 +59,11 @@ final class ConfigProperties extends LogProperties.AbstractNested<ConfigValue> {
       return null;
     }
     Map<String, String> result = new LinkedHashMap<>();
-    object.forEach(
-        (key, value) -> {
-          if (value.valueType() != ConfigValueType.NULL) {
-            result.put(key, scalar(value));
-          }
-        });
+    object.forEach((key, value) -> {
+      if (value.valueType() != ConfigValueType.NULL) {
+        result.put(key, scalar(value));
+      }
+    });
     return result;
   }
 

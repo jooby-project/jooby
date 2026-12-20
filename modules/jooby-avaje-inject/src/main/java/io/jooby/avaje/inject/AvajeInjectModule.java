@@ -62,16 +62,15 @@ public class AvajeInjectModule implements Extension {
     application
         .getServices()
         .entrySet()
-        .forEach(
-            e -> {
-              var key = e.getKey();
-              var provider = e.getValue();
-              if (key.getName() == null) {
-                scopeBuilder.provideDefault(key.getType(), provider::get);
-              } else {
-                scopeBuilder.bean(key.getName(), key.getType(), provider);
-              }
-            });
+        .forEach(e -> {
+          var key = e.getKey();
+          var provider = e.getValue();
+          if (key.getName() == null) {
+            scopeBuilder.provideDefault(key.getType(), provider::get);
+          } else {
+            scopeBuilder.bean(key.getName(), key.getType(), provider);
+          }
+        });
 
     final var environment = application.getEnvironment();
 

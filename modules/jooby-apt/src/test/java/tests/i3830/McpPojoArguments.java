@@ -15,7 +15,8 @@ import io.jooby.annotation.mcp.McpTool;
 public class McpPojoArguments {
   @McpTool
   public String pets(
-      @McpParam(required = false) Pet pet, @McpParam(name = "pets", required = true) List<Pet> pets) {
+      @McpParam(required = false) Pet pet,
+      @McpParam(name = "pets", required = true) List<Pet> pets) {
     return pet + ":" + pets;
   }
 }

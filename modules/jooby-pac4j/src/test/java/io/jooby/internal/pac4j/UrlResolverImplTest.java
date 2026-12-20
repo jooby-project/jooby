@@ -42,7 +42,6 @@ class UrlResolverImplTest {
         .thenReturn("https://example.org/callback?ignored=true");
 
     assertEquals(
-        "https://example.org/callback",
-        new UrlResolverImpl().compute("/callback", pac4jContext));
+        "https://example.org/callback", new UrlResolverImpl().compute("/callback", pac4jContext));
   }
 }

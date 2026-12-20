@@ -16,10 +16,9 @@ public class CompletableFutureGeneratorTest {
   @Test
   public void generateCompletableFuture() throws Exception {
     new ProcessorRunner(new CCompletableFuture())
-        .withRouter(
-            (app, source) -> {
-              assertTrue(
-                  source.getCharContent(false).toString().contains(", concurrent(this::future)"));
-            });
+        .withRouter((app, source) -> {
+          assertTrue(
+              source.getCharContent(false).toString().contains(", concurrent(this::future)"));
+        });
   }
 }

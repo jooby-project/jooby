@@ -23,56 +23,53 @@ public class Issue3814 {
     int messageCount = 10;
     var latch = new CountDownLatch(messageCount);
     runner
-        .define(
-            app -> {
-              app.ws(
-                  "/3814",
-                  (ctx, initializer) -> {
-                    initializer.onMessage(
-                        (ws, message) -> {
-                          latch.countDown();
-                        });
-                  });
-            })
-        .ready(
-            client -> {
-              client.webSocket(
-                  "/3814",
-                  new WebSocketListener() {
-                    @Override
-                    public void onOpen(WebSocket ws, Response response) {
-                      for (int i = 0; i < messageCount; i++) {
-                        ws.send(">" + i);
-                      }
-                    }
+        .define(app -> {
+          app.ws(
+              "/3814",
+              (ctx, initializer) -> {
+                initializer.onMessage((ws, message) -> {
+                  latch.countDown();
+                });
+              });
+        })
+        .ready(client -> {
+          client.webSocket(
+              "/3814",
+              new WebSocketListener() {
+                @Override
+                public void onOpen(WebSocket ws, Response response) {
+                  for (int i = 0; i < messageCount; i++) {
+                    ws.send(">" + i);
+                  }
+                }
 
-                    @Override
-                    public void onMessage(WebSocket webSocket, String text) {
-                      super.onMessage(webSocket, text);
-                    }
+                @Override
+                public void onMessage(WebSocket webSocket, String text) {
+                  super.onMessage(webSocket, text);
+                }
 
-                    @Override
-                    public void onMessage(WebSocket webSocket, ByteString bytes) {
-                      super.onMessage(webSocket, bytes);
-                    }
+                @Override
+                public void onMessage(WebSocket webSocket, ByteString bytes) {
+                  super.onMessage(webSocket, bytes);
+                }
 
-                    @Override
-                    public void onClosing(WebSocket webSocket, int code, String reason) {
-                      super.onClosing(webSocket, code, reason);
-                    }
+                @Override
+                public void onClosing(WebSocket webSocket, int code, String reason) {
+                  super.onClosing(webSocket, code, reason);
+                }
 
-                    @Override
-                    public void onClosed(WebSocket webSocket, int code, String reason) {
-                      super.onClosed(webSocket, code, reason);
-                    }
+                @Override
+                public void onClosed(WebSocket webSocket, int code, String reason) {
+                  super.onClosed(webSocket, code, reason);
+                }
 
-                    @Override
-                    public void onFailure(
-                        WebSocket webSocket, Throwable t, @Nullable Response response) {
-                      super.onFailure(webSocket, t, response);
-                    }
-                  });
-              latch.await();
-            });
+                @Override
+                public void onFailure(
+                    WebSocket webSocket, Throwable t, @Nullable Response response) {
+                  super.onFailure(webSocket, t, response);
+                }
+              });
+          latch.await();
+        });
   }
 }

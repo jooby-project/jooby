@@ -185,12 +185,11 @@ class StreamableTransportProviderTest {
     injectSession("sess-1", session);
 
     when(ctx.upgrade(any(ServerSentEmitter.Handler.class)))
-        .thenAnswer(
-            inv -> {
-              ServerSentEmitter.Handler h = inv.getArgument(0);
-              h.handle(sse);
-              return ctx;
-            });
+        .thenAnswer(inv -> {
+          ServerSentEmitter.Handler h = inv.getArgument(0);
+          h.handle(sse);
+          return ctx;
+        });
 
     McpStreamableServerSession.McpStreamableServerSessionStream listeningStream =
         mock(McpStreamableServerSession.McpStreamableServerSessionStream.class);
@@ -262,12 +261,11 @@ class StreamableTransportProviderTest {
     injectSession("sess-1", session);
 
     when(ctx.upgrade(any(ServerSentEmitter.Handler.class)))
-        .thenAnswer(
-            inv -> {
-              ServerSentEmitter.Handler h = inv.getArgument(0);
-              h.handle(sse);
-              return ctx;
-            });
+        .thenAnswer(inv -> {
+          ServerSentEmitter.Handler h = inv.getArgument(0);
+          h.handle(sse);
+          return ctx;
+        });
 
     when(session.replay("last-1")).thenReturn(Flux.error(new RuntimeException("Replay Error")));
     getHandler.apply(ctx);
@@ -289,12 +287,11 @@ class StreamableTransportProviderTest {
     injectSession("sess-1", session);
 
     when(ctx.upgrade(any(ServerSentEmitter.Handler.class)))
-        .thenAnswer(
-            inv -> {
-              ServerSentEmitter.Handler h = inv.getArgument(0);
-              h.handle(sse);
-              return ctx;
-            });
+        .thenAnswer(inv -> {
+          ServerSentEmitter.Handler h = inv.getArgument(0);
+          h.handle(sse);
+          return ctx;
+        });
 
     McpSchema.JSONRPCNotification msg = mock(McpSchema.JSONRPCNotification.class);
     when(session.replay("last-1")).thenReturn(Flux.just(msg));
@@ -495,12 +492,11 @@ class StreamableTransportProviderTest {
       schema.when(() -> McpSchema.deserializeJsonRpcMessage(jsonMapper, "body")).thenReturn(req);
 
       when(ctx.upgrade(any(ServerSentEmitter.Handler.class)))
-          .thenAnswer(
-              inv -> {
-                ServerSentEmitter.Handler h = inv.getArgument(0);
-                h.handle(sse);
-                return ctx;
-              });
+          .thenAnswer(inv -> {
+            ServerSentEmitter.Handler h = inv.getArgument(0);
+            h.handle(sse);
+            return ctx;
+          });
 
       when(session.responseStream(eq(req), any()))
           .thenReturn(Mono.error(new RuntimeException("Stream Error")));

@@ -154,26 +154,25 @@ public class RedisSessionStore implements SessionStore {
     if (sessionId == null) {
       return null;
     }
-    return withConnection(
-        connection -> {
-          RedisCommands<String, String> commands = connection.sync();
-          String redisId = key(sessionId);
-          Map<String, String> data = commands.hgetall(redisId);
-          if (data == null || data.isEmpty()) {
-            return null;
-          }
-          Optional.ofNullable(timeout)
-              .map(Duration::getSeconds)
-              .ifPresent(seconds -> commands.expire(redisId, seconds));
-          Instant lastAccessedTime = Instant.parse(data.remove(LAST_ACCESSED_AT));
-          Instant createdAt = Instant.parse(data.remove(CREATED_AT));
+    return withConnection(connection -> {
+      RedisCommands<String, String> commands = connection.sync();
+      String redisId = key(sessionId);
+      Map<String, String> data = commands.hgetall(redisId);
+      if (data == null || data.isEmpty()) {
+        return null;
+      }
+      Optional.ofNullable(timeout)
+          .map(Duration::getSeconds)
+          .ifPresent(seconds -> commands.expire(redisId, seconds));
+      Instant lastAccessedTime = Instant.parse(data.remove(LAST_ACCESSED_AT));
+      Instant createdAt = Instant.parse(data.remove(CREATED_AT));
 
-          token.saveToken(ctx, sessionId);
+      token.saveToken(ctx, sessionId);
 
-          return Session.create(ctx, sessionId, new ConcurrentHashMap<>(data))
-              .setCreationTime(createdAt)
-              .setLastAccessedTime(lastAccessedTime);
-        });
+      return Session.create(ctx, sessionId, new ConcurrentHashMap<>(data))
+          .setCreationTime(createdAt)
+          .setLastAccessedTime(lastAccessedTime);
+    });
   }
 
   @Override
@@ -201,38 +200,36 @@ public class RedisSessionStore implements SessionStore {
   public void renewSessionId(Context ctx, Session session) {}
 
   private void saveSession(String sessionId, Map<String, String> data) {
-    withConnection(
-        connection -> {
-          Instant now = Instant.now();
-          String isoNow = DateTimeFormatter.ISO_INSTANT.format(now);
+    withConnection(connection -> {
+      Instant now = Instant.now();
+      String isoNow = DateTimeFormatter.ISO_INSTANT.format(now);
 
-          data.put(LAST_ACCESSED_AT, isoNow);
-          data.put(CREATED_AT, isoNow);
+      data.put(LAST_ACCESSED_AT, isoNow);
+      data.put(CREATED_AT, isoNow);
 
-          RedisAsyncCommands<String, String> commands = connection.async();
-          String redisId = key(sessionId);
-          // start transaction
-          commands.multi();
-          // delete existing
-          commands.del(redisId);
-          // save again
-          commands.hset(redisId, data);
-          // commit
-          return commands
-              .exec()
-              .handle(
-                  (value, cause) -> {
-                    if (cause != null) {
-                      log.error("unable to create session: {}", sessionId, cause);
-                      return sessionId;
-                    } else {
-                      Optional.ofNullable(timeout)
-                          .map(Duration::getSeconds)
-                          .ifPresent(seconds -> commands.expire(redisId, seconds));
-                      return value;
-                    }
-                  });
-        });
+      RedisAsyncCommands<String, String> commands = connection.async();
+      String redisId = key(sessionId);
+      // start transaction
+      commands.multi();
+      // delete existing
+      commands.del(redisId);
+      // save again
+      commands.hset(redisId, data);
+      // commit
+      return commands
+          .exec()
+          .handle((value, cause) -> {
+            if (cause != null) {
+              log.error("unable to create session: {}", sessionId, cause);
+              return sessionId;
+            } else {
+              Optional.ofNullable(timeout)
+                  .map(Duration::getSeconds)
+                  .ifPresent(seconds -> commands.expire(redisId, seconds));
+              return value;
+            }
+          });
+    });
   }
 
   private <T> T withConnection(SneakyThrows.Function<StatefulRedisConnection, T> callback) {

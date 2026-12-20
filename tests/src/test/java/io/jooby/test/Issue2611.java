@@ -19,17 +19,16 @@ public class Issue2611 {
   public void shouldReturnBadRequestIfFileFormFieldIsMissing(ServerTestRunner runner) {
     runner
         .define(app -> app.post("/2611/files", ctx -> ctx.file("nonExistentField")))
-        .ready(
-            client ->
-                given()
-                    .port(client.getPort())
-                    .multiPart("testKey", "testValue")
-                    .accept(ContentType.JSON)
-                    .when()
-                    .post("/2611/files")
-                    .then()
-                    .assertThat()
-                    .statusCode(StatusCode.BAD_REQUEST_CODE)
-                    .body("message", equalTo("Field 'nonExistentField' is missing")));
+        .ready(client ->
+            given()
+                .port(client.getPort())
+                .multiPart("testKey", "testValue")
+                .accept(ContentType.JSON)
+                .when()
+                .post("/2611/files")
+                .then()
+                .assertThat()
+                .statusCode(StatusCode.BAD_REQUEST_CODE)
+                .body("message", equalTo("Field 'nonExistentField' is missing")));
   }
 }

@@ -14,17 +14,15 @@ public class Issue3756 {
   @ServerTest
   public void shouldCompileConflictConstructor(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mvc(new C3756_(s -> {}));
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/3756",
-                  rsp -> {
-                    assertEquals("hello", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.mvc(new C3756_(s -> {}));
+        })
+        .ready(http -> {
+          http.get(
+              "/3756",
+              rsp -> {
+                assertEquals("hello", rsp.body().string());
+              });
+        });
   }
 }

@@ -71,12 +71,11 @@ public enum SameSite {
     return stream(values())
         .filter(v -> v.getValue().equals(value))
         .findFirst()
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    "Invalid SameSite value '"
-                        + value
-                        + "'. Use one of: "
-                        + stream(values()).map(SameSite::getValue).collect(joining(", "))));
+        .orElseThrow(() ->
+            new IllegalArgumentException(
+                "Invalid SameSite value '"
+                    + value
+                    + "'. Use one of: "
+                    + stream(values()).map(SameSite::getValue).collect(joining(", "))));
   }
 }

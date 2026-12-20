@@ -100,8 +100,8 @@ class FeaturedKotlinTest {
           val body = rsp.body.string()
           assertTrue(
             body.contains(
-              "Cannot convert value: &apos;null&apos;, to: &apos;io.jooby.internal.mvc.QueryPoint&apos;"
-            )
+              "Cannot convert value: &apos;null&apos;, to: &apos;io.jooby.internal.mvc.QueryPoint&apos;",
+            ),
           )
         }
 

@@ -16,20 +16,18 @@ public class Issue3853 {
   @Test
   public void shouldSupportNameAttribute() throws Exception {
     new ProcessorRunner(new C3853())
-        .withSourceCode(
-            source -> {
-              assertThat(source)
-                  .contains(
-                      "return io.jooby.Projected.wrap(c.projectUser()).include(\"(id, name)\");");
-              Assertions.assertTrue(
-                  source.contains(
-                      "return io.jooby.Projected.wrap(c.findUser()).include(\"(id, name)\");"));
-              Assertions.assertTrue(
-                  source.contains(
-                      "return io.jooby.Projected.wrap(c.findUsers()).include(\"(id, name)\");"));
-              Assertions.assertTrue(source.contains("return c.projected();"));
-              Assertions.assertTrue(source.contains("return c.projectedProjection();"));
-            })
+        .withSourceCode(source -> {
+          assertThat(source)
+              .contains("return io.jooby.Projected.wrap(c.projectUser()).include(\"(id, name)\");");
+          Assertions.assertTrue(
+              source.contains(
+                  "return io.jooby.Projected.wrap(c.findUser()).include(\"(id, name)\");"));
+          Assertions.assertTrue(
+              source.contains(
+                  "return io.jooby.Projected.wrap(c.findUsers()).include(\"(id, name)\");"));
+          Assertions.assertTrue(source.contains("return c.projected();"));
+          Assertions.assertTrue(source.contains("return c.projectedProjection();"));
+        })
         .withSourceCode(
             true,
             source -> {

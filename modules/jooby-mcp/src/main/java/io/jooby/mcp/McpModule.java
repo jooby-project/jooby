@@ -328,32 +328,31 @@ public class McpModule implements Extension {
         app.onStop(syncServer::close);
       }
       // Startup message:
-      app.onStarting(
-          () -> {
-            var features = new ArrayList<String>();
-            if (capabilities.tools() != null) features.add("Tools");
-            if (capabilities.prompts() != null) features.add("Prompts");
-            if (capabilities.resources() != null) features.add("Resources");
-            var featuresStr = features.isEmpty() ? "None" : String.join(" | ", features);
+      app.onStarting(() -> {
+        var features = new ArrayList<String>();
+        if (capabilities.tools() != null) features.add("Tools");
+        if (capabilities.prompts() != null) features.add("Prompts");
+        if (capabilities.resources() != null) features.add("Resources");
+        var featuresStr = features.isEmpty() ? "None" : String.join(" | ", features);
 
-            log.info(
-                "MCP Server [{}({})] v{} online:",
-                mcpConfig.getName(),
-                serverEntry.getKey(),
-                mcpConfig.getVersion());
-            log.info("  ├─ Transport    : {}", mcpConfig.getTransport().getValue());
-            if (!stateless) {
-              log.info(
-                  "  ├─ Keep-Alive   : {}",
-                  mcpConfig.getKeepAliveInterval() == null
-                      ? "N/A"
-                      : mcpConfig.getKeepAliveInterval() + " s");
-              log.info(
-                  "  ├─ Session Rule : {}",
-                  mcpConfig.isDisallowDelete() ? "Disallow Deletion (Strict)" : "Allow Deletion");
-            }
-            log.info("  ╰─ Capabilities : {}", featuresStr);
-          });
+        log.info(
+            "MCP Server [{}({})] v{} online:",
+            mcpConfig.getName(),
+            serverEntry.getKey(),
+            mcpConfig.getVersion());
+        log.info("  ├─ Transport    : {}", mcpConfig.getTransport().getValue());
+        if (!stateless) {
+          log.info(
+              "  ├─ Keep-Alive   : {}",
+              mcpConfig.getKeepAliveInterval() == null
+                  ? "N/A"
+                  : mcpConfig.getKeepAliveInterval() + " s");
+          log.info(
+              "  ├─ Session Rule : {}",
+              mcpConfig.isDisallowDelete() ? "Disallow Deletion (Strict)" : "Allow Deletion");
+        }
+        log.info("  ╰─ Capabilities : {}", featuresStr);
+      });
     }
   }
 

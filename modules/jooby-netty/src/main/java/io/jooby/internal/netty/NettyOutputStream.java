@@ -66,25 +66,23 @@ public class NettyOutputStream extends OutputStream {
         // make a copy on flush
         chunk = buffer.copy();
       }
-      ctx.connection.write(
-          context -> {
-            writeHeaders(context);
-            context.write(new DefaultHttpContent(chunk), context.voidPromise());
-            if (close) {
-              context.writeAndFlush(LastHttpContent.EMPTY_LAST_CONTENT, ctx.promise());
-            }
-          });
+      ctx.connection.write(context -> {
+        writeHeaders(context);
+        context.write(new DefaultHttpContent(chunk), context.voidPromise());
+        if (close) {
+          context.writeAndFlush(LastHttpContent.EMPTY_LAST_CONTENT, ctx.promise());
+        }
+      });
       if (!close) {
         // reset
         buffer.clear();
       }
     } else {
-      ctx.connection.write(
-          context -> {
-            writeHeaders(context);
-            var promise = close ? ctx.promise() : context.voidPromise();
-            context.writeAndFlush(LastHttpContent.EMPTY_LAST_CONTENT, promise);
-          });
+      ctx.connection.write(context -> {
+        writeHeaders(context);
+        var promise = close ? ctx.promise() : context.voidPromise();
+        context.writeAndFlush(LastHttpContent.EMPTY_LAST_CONTENT, promise);
+      });
     }
   }
 

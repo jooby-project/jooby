@@ -18,11 +18,10 @@ public class Issue2026 {
   @Test
   public void shouldGenerateWriteMethodSignature() throws Exception {
     new ProcessorRunner(new C2026())
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
-              MockContext ctx = new MockContext();
-              assertEquals("TODO...", router.get("/api/todo", ctx).value().toString());
-            });
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
+          MockContext ctx = new MockContext();
+          assertEquals("TODO...", router.get("/api/todo", ctx).value().toString());
+        });
   }
 }

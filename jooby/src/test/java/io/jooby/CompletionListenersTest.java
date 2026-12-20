@@ -66,14 +66,12 @@ public class CompletionListenersTest {
     RuntimeException ex1 = new RuntimeException("Error 1");
     RuntimeException ex2 = new RuntimeException("Error 2");
 
-    listeners.addListener(
-        c -> {
-          throw ex1;
-        });
-    listeners.addListener(
-        c -> {
-          throw ex2;
-        });
+    listeners.addListener(c -> {
+      throw ex1;
+    });
+    listeners.addListener(c -> {
+      throw ex2;
+    });
 
     listeners.run(ctx);
 
@@ -90,10 +88,9 @@ public class CompletionListenersTest {
 
     // OutOfMemoryError is considered fatal
     OutOfMemoryError fatal = new OutOfMemoryError("Fatal");
-    listeners.addListener(
-        c -> {
-          throw fatal;
-        });
+    listeners.addListener(c -> {
+      throw fatal;
+    });
 
     assertThrows(OutOfMemoryError.class, () -> listeners.run(ctx));
 
@@ -109,14 +106,12 @@ public class CompletionListenersTest {
     RuntimeException normal = new RuntimeException("Normal");
 
     // LIFO: normal runs first, then fatal
-    listeners.addListener(
-        c -> {
-          throw fatal;
-        });
-    listeners.addListener(
-        c -> {
-          throw normal;
-        });
+    listeners.addListener(c -> {
+      throw fatal;
+    });
+    listeners.addListener(c -> {
+      throw normal;
+    });
 
     assertThrows(OutOfMemoryError.class, () -> listeners.run(ctx));
   }

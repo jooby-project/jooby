@@ -98,11 +98,10 @@ public class OutputWriterTest {
   @Test
   @DisplayName("Verify close() is idempotent and safely ignores subsequent calls")
   void testCloseMultipleTimes() {
-    assertDoesNotThrow(
-        () -> {
-          writer.close();
-          writer.close(); // Triggers the `if (this.closed) return;` branch
-        });
+    assertDoesNotThrow(() -> {
+      writer.close();
+      writer.close(); // Triggers the `if (this.closed) return;` branch
+    });
   }
 
   @Test

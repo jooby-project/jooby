@@ -23,30 +23,27 @@ public class Issue1815 {
   @ServerTest
   public void shouldNotThrowClassCastExceptionOnFileUploadWithCsrfHandler(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.before(new CsrfHandler());
+        .define(app -> {
+          app.before(new CsrfHandler());
 
-              app.post("/1815", ctx -> ctx.form("file"));
-            })
-        .ready(
-            http -> {
-              http.post(
-                  "/1815",
-                  new MultipartBody.Builder()
-                      .setType(MultipartBody.FORM)
-                      .addFormDataPart(
-                          "file",
-                          "fileupload.js",
-                          create(
-                              userdir("src", "test", "resources", "files", "fileupload.js")
-                                  .toFile(),
-                              MediaType.parse("application/javascript")))
-                      .build(),
-                  rsp -> {
-                    assertEquals(StatusCode.FORBIDDEN_CODE, rsp.code());
-                  });
-            });
+          app.post("/1815", ctx -> ctx.form("file"));
+        })
+        .ready(http -> {
+          http.post(
+              "/1815",
+              new MultipartBody.Builder()
+                  .setType(MultipartBody.FORM)
+                  .addFormDataPart(
+                      "file",
+                      "fileupload.js",
+                      create(
+                          userdir("src", "test", "resources", "files", "fileupload.js").toFile(),
+                          MediaType.parse("application/javascript")))
+                  .build(),
+              rsp -> {
+                assertEquals(StatusCode.FORBIDDEN_CODE, rsp.code());
+              });
+        });
   }
 
   private static Path userdir(String... segments) {

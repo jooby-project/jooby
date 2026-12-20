@@ -23,29 +23,25 @@ public class Issue3607 {
     var latch = new CountDownLatch(1);
     var mustBeNull = new AtomicBoolean(false);
     runner
-        .define(
-            app -> {
-              app.install(new PebbleModule());
-              app.use(
-                  next ->
-                      ctx -> {
-                        ctx.onComplete(
-                            done -> {
-                              mustBeNull.set(!done.getAttributes().containsKey(FlashMap.NAME));
-                              latch.countDown();
-                            });
-                        return next.apply(ctx);
-                      });
-              app.get("/3607", ctx -> ModelAndView.map("index.pebble", Map.of("name", "Pebble")));
-            })
-        .ready(
-            client -> {
-              client.get(
-                  "/3607",
-                  rsp -> {
-                    assertEquals("Hello Pebble!", rsp.body().string().trim());
-                  });
-            });
+        .define(app -> {
+          app.install(new PebbleModule());
+          app.use(next ->
+              ctx -> {
+                ctx.onComplete(done -> {
+                  mustBeNull.set(!done.getAttributes().containsKey(FlashMap.NAME));
+                  latch.countDown();
+                });
+                return next.apply(ctx);
+              });
+          app.get("/3607", ctx -> ModelAndView.map("index.pebble", Map.of("name", "Pebble")));
+        })
+        .ready(client -> {
+          client.get(
+              "/3607",
+              rsp -> {
+                assertEquals("Hello Pebble!", rsp.body().string().trim());
+              });
+        });
     latch.await();
     assertTrue(mustBeNull.get(), "Flash map must be null");
   }

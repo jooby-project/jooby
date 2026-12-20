@@ -20,12 +20,11 @@ public class Issue1814 {
   @Test
   public void shouldIgnoreWildcardResponseType() throws Exception {
     new ProcessorRunner(new C1814(), Map.of("jooby.returnType", true))
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
-              MockContext ctx = new MockContext();
-              ctx.setQueryString("?type=foo");
-              assertEquals("[foo]", router.get("/1814", ctx).value().toString());
-            });
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
+          MockContext ctx = new MockContext();
+          ctx.setQueryString("?type=foo");
+          assertEquals("[foo]", router.get("/1814", ctx).value().toString());
+        });
   }
 }

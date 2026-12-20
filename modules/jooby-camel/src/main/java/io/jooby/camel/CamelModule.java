@@ -157,37 +157,35 @@ public class CamelModule implements Extension {
 
     SimpleMain main = new SimpleMain(camel);
 
-    application.onStarting(
-        () -> {
-          // dump configuration as initial properties, enabled camel auto-configuration
-          var config = application.getConfig();
-          if (config.hasPath("camel")) {
-            for (var prop : config.getConfig("camel").entrySet()) {
-              main.addInitialProperty(
-                  "camel." + prop.getKey(), prop.getValue().unwrapped().toString());
-            }
-          }
-          // build camel
-          main.init();
+    application.onStarting(() -> {
+      // dump configuration as initial properties, enabled camel auto-configuration
+      var config = application.getConfig();
+      if (config.hasPath("camel")) {
+        for (var prop : config.getConfig("camel").entrySet()) {
+          main.addInitialProperty("camel." + prop.getKey(), prop.getValue().unwrapped().toString());
+        }
+      }
+      // build camel
+      main.init();
 
-          // Do routes
-          if (routes != null) {
-            List<RouteBuilder> routeList = routes.apply(camel);
-            for (RouteBuilder route : routeList) {
-              camel.addRoutes(route);
-            }
-          }
-          // Do events
-          Reified<List<EventNotifier>> eventType = Reified.list(EventNotifier.class);
-          var events = application.getServices().getOrNull(eventType);
-          if (events != null) {
-            for (var event : events) {
-              camel.getManagementStrategy().addEventNotifier(event);
-            }
-          }
-          // Start camel:
-          main.start();
-        });
+      // Do routes
+      if (routes != null) {
+        List<RouteBuilder> routeList = routes.apply(camel);
+        for (RouteBuilder route : routeList) {
+          camel.addRoutes(route);
+        }
+      }
+      // Do events
+      Reified<List<EventNotifier>> eventType = Reified.list(EventNotifier.class);
+      var events = application.getServices().getOrNull(eventType);
+      if (events != null) {
+        for (var event : events) {
+          camel.getManagementStrategy().addEventNotifier(event);
+        }
+      }
+      // Start camel:
+      main.start();
+    });
 
     // Shutdown
     application.onStop(producerTemplate::close);

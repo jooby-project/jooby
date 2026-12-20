@@ -16,13 +16,12 @@ public class Issue3737 {
   public void shouldNotFail() throws Exception {
     // must compile
     new ProcessorRunner(new C3737())
-        .withRouter(
-            (app, source) -> {
-              var routes = app.getRoutes();
-              assertNotNull(routes);
-              assertFalse(routes.isEmpty());
-              var route = app.getRoutes().get(0);
-              assertNotNull(route);
-            });
+        .withRouter((app, source) -> {
+          var routes = app.getRoutes();
+          assertNotNull(routes);
+          assertFalse(routes.isEmpty());
+          var route = app.getRoutes().get(0);
+          assertNotNull(route);
+        });
   }
 }

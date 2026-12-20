@@ -15,17 +15,15 @@ public class Issue1786 {
   @ServerTest
   public void shouldFollowNonNullAnnotation(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mvc(new Controller1786_());
-            })
-        .ready(
-            client -> {
-              client.get(
-                  "/1786/nonnull",
-                  rsp -> {
-                    assertEquals(StatusCode.BAD_REQUEST_CODE, rsp.code());
-                  });
-            });
+        .define(app -> {
+          app.mvc(new Controller1786_());
+        })
+        .ready(client -> {
+          client.get(
+              "/1786/nonnull",
+              rsp -> {
+                assertEquals(StatusCode.BAD_REQUEST_CODE, rsp.code());
+              });
+        });
   }
 }

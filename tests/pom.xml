@@ -409,13 +409,6 @@
   </dependencies>
 
   <build>
-    <extensions>
-      <extension>
-        <groupId>kr.motd.maven</groupId>
-        <artifactId>os-maven-plugin</artifactId>
-        <version>1.7.1</version>
-      </extension>
-    </extensions>
     <plugins>
       <plugin>
         <groupId>org.xolstice.maven.plugins</groupId>
@@ -457,9 +450,9 @@
                   <version>${jooby.version}</version>
                 </annotationProcessorPath>
                 <annotationProcessorPath>
-                    <groupId>io.avaje</groupId>
-                    <artifactId>avaje-validator-generator</artifactId>
-                    <version>${avaje.validator.version}</version>
+                  <groupId>io.avaje</groupId>
+                  <artifactId>avaje-validator-generator</artifactId>
+                  <version>${avaje.validator.version}</version>
                 </annotationProcessorPath>
                 <annotationProcessorPath>
                   <groupId>io.avaje</groupId>
@@ -557,6 +550,13 @@
         </executions>
       </plugin>
     </plugins>
+    <extensions>
+      <extension>
+        <groupId>kr.motd.maven</groupId>
+        <artifactId>os-maven-plugin</artifactId>
+        <version>1.7.1</version>
+      </extension>
+    </extensions>
   </build>
 
   <profiles>

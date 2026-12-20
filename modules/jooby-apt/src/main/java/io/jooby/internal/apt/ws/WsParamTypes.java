@@ -21,12 +21,9 @@ final class WsParamTypes {
 
   static {
     ALLOWED_TYPES.put(WsLifecycle.CONNECT, Set.of(RAW_WEBSOCKET, RAW_CONTEXT));
-    ALLOWED_TYPES.put(
-        WsLifecycle.MESSAGE, Set.of(RAW_WEBSOCKET, RAW_CONTEXT, RAW_MESSAGE));
-    ALLOWED_TYPES.put(
-        WsLifecycle.CLOSE, Set.of(RAW_WEBSOCKET, RAW_CONTEXT, RAW_CLOSE_STATUS));
-    ALLOWED_TYPES.put(
-        WsLifecycle.ERROR, Set.of(RAW_WEBSOCKET, RAW_CONTEXT, RAW_THROWABLE));
+    ALLOWED_TYPES.put(WsLifecycle.MESSAGE, Set.of(RAW_WEBSOCKET, RAW_CONTEXT, RAW_MESSAGE));
+    ALLOWED_TYPES.put(WsLifecycle.CLOSE, Set.of(RAW_WEBSOCKET, RAW_CONTEXT, RAW_CLOSE_STATUS));
+    ALLOWED_TYPES.put(WsLifecycle.ERROR, Set.of(RAW_WEBSOCKET, RAW_CONTEXT, RAW_THROWABLE));
   }
 
   static Set<String> getAllowedTypes(WsLifecycle lifecycle) {

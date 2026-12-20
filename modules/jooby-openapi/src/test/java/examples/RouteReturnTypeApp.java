@@ -98,10 +98,9 @@ public class RouteReturnTypeApp extends Jooby {
               ctx ->
                   supplyAsync(() -> ctx.query("n").intValue(1))
                       .thenApply(x -> x * 2)
-                      .whenComplete(
-                          (v, x) -> {
-                            ctx.render(v);
-                          }));
+                      .whenComplete((v, x) -> {
+                        ctx.render(v);
+                      }));
 
           get(
               "/2",

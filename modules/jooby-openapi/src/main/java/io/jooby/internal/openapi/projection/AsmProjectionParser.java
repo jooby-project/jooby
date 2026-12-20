@@ -58,11 +58,10 @@ public class AsmProjectionParser {
             InsnSupport.next(methodStart)
                 .filter(n -> n.getOpcode() == Opcodes.INVOKEVIRTUAL)
                 .filter(n -> n instanceof MethodInsnNode)
-                .filter(
-                    n -> {
-                      MethodInsnNode mn = (MethodInsnNode) n;
-                      return "io/jooby/Projected".equals(mn.owner) && "include".equals(mn.name);
-                    })
+                .filter(n -> {
+                  MethodInsnNode mn = (MethodInsnNode) n;
+                  return "io/jooby/Projected".equals(mn.owner) && "include".equals(mn.name);
+                })
                 .findFirst()
                 .orElse(null);
 

@@ -28,27 +28,26 @@ public class ConcurrentHandler implements Route.Reactive {
         // Return context to mark as handled
         return ctx;
       } else if (result instanceof CompletionStage<?> future) {
-        future.whenComplete(
-            (value, x) -> {
-              try {
-                Route.After after = ctx.getRoute().getAfter();
-                if (after != null) {
-                  // run after:
-                  after.apply(ctx, value, unwrap((Throwable) x));
-                }
-                if (x != null) {
-                  Throwable exception = unwrap(x);
-                  ctx.sendError(exception);
-                } else {
-                  // See https://github.com/jooby-project/jooby/issues/3486
-                  if (!ctx.isResponseStarted() && value != ctx && value != null) {
-                    ctx.render(value);
-                  }
-                }
-              } catch (Throwable cause) {
-                ctx.sendError(cause);
+        future.whenComplete((value, x) -> {
+          try {
+            Route.After after = ctx.getRoute().getAfter();
+            if (after != null) {
+              // run after:
+              after.apply(ctx, value, unwrap((Throwable) x));
+            }
+            if (x != null) {
+              Throwable exception = unwrap(x);
+              ctx.sendError(exception);
+            } else {
+              // See https://github.com/jooby-project/jooby/issues/3486
+              if (!ctx.isResponseStarted() && value != ctx && value != null) {
+                ctx.render(value);
               }
-            });
+            }
+          } catch (Throwable cause) {
+            ctx.sendError(cause);
+          }
+        });
         // Return context to mark as handled
         return ctx;
       }

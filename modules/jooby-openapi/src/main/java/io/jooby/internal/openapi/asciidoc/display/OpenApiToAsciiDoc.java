@@ -40,11 +40,10 @@ public record OpenApiToAsciiDoc(
     var properties = new LinkedHashMap<String, Schema<?>>();
     parameters.forEach(p -> properties.put(p.getName(), p.getSchema()));
     Map<String, Object> additionalProperties = new LinkedHashMap<>();
-    parameters.forEach(
-        p -> {
-          additionalProperties.put(p.getName() + ".in", p.getIn());
-          additionalProperties.put(p.getName() + ".description", p.getDescription());
-        });
+    parameters.forEach(p -> {
+      additionalProperties.put(p.getName() + ".in", p.getIn());
+      additionalProperties.put(p.getName() + ".description", p.getDescription());
+    });
     return new OpenApiToAsciiDoc(context, properties, parameters.includes(), additionalProperties);
   }
 
@@ -63,46 +62,41 @@ public record OpenApiToAsciiDoc(
       }
     } else {
       properties.remove(ROOT);
-      properties.forEach(
-          (name, value) -> {
-            sb.append(name).append("::").append('\n');
-            sb.append("* ")
-                .append("type")
-                .append(": ")
-                .append(monospaceCell(context.schemaType(value)))
-                .append('\n');
-            var in = additionalProperties.get(name + ".in");
-            if (in != null) {
-              sb.append("* ")
-                  .append("in")
-                  .append(": ")
-                  .append(monospaceCell((String) in))
-                  .append('\n');
+      properties.forEach((name, value) -> {
+        sb.append(name).append("::").append('\n');
+        sb.append("* ")
+            .append("type")
+            .append(": ")
+            .append(monospaceCell(context.schemaType(value)))
+            .append('\n');
+        var in = additionalProperties.get(name + ".in");
+        if (in != null) {
+          sb.append("* ").append("in").append(": ").append(monospaceCell((String) in)).append('\n');
+        }
+        var isEnumProperty = value instanceof EnumSchema;
+        var description =
+            isEnumProperty ? ((EnumSchema) value).getSummary() : value.getDescription();
+        if (isEnumProperty) {
+          sb.append("* ").append("description").append(":");
+          if (description != null) {
+            sb.append(" ").append(description);
+          }
+          sb.append('\n');
+          var enumSchema = (EnumSchema) value;
+          for (var enumName : enumSchema.getEnum()) {
+            sb.append("** ").append(boldCell(enumName));
+            var enumDesc = enumSchema.getDescription(enumName);
+            if (enumDesc != null) {
+              sb.append(": ").append(enumDesc);
             }
-            var isEnumProperty = value instanceof EnumSchema;
-            var description =
-                isEnumProperty ? ((EnumSchema) value).getSummary() : value.getDescription();
-            if (isEnumProperty) {
-              sb.append("* ").append("description").append(":");
-              if (description != null) {
-                sb.append(" ").append(description);
-              }
-              sb.append('\n');
-              var enumSchema = (EnumSchema) value;
-              for (var enumName : enumSchema.getEnum()) {
-                sb.append("** ").append(boldCell(enumName));
-                var enumDesc = enumSchema.getDescription(enumName);
-                if (enumDesc != null) {
-                  sb.append(": ").append(enumDesc);
-                }
-                sb.append('\n');
-              }
-            } else {
-              if (description != null) {
-                sb.append("* ").append("description").append(": ").append(description).append('\n');
-              }
-            }
-          });
+            sb.append('\n');
+          }
+        } else {
+          if (description != null) {
+            sb.append("* ").append("description").append(": ").append(description).append('\n');
+          }
+        }
+      });
     }
     if (!sb.isEmpty()) {
       sb.setLength(sb.length() - 1);
@@ -131,27 +125,26 @@ public record OpenApiToAsciiDoc(
       }
     } else {
       properties.remove(ROOT);
-      properties.forEach(
-          (name, value) -> {
-            var isPropertyEnum = value instanceof EnumSchema;
-            for (int i = 0; i < columns.size(); i++) {
-              var column = columns.get(i);
-              sb.append("|").append(row(column, name, value)).append("\n");
-              if (isPropertyEnum && column.equals("description")) {
-                colList.set(i, colList.get(i) + "a");
-                var enumSchema = (EnumSchema) value;
-                for (var enumValue : enumSchema.getEnum()) {
-                  sb.append("\n* ").append(boldCell(enumValue));
-                  var enumDesc = enumSchema.getDescription(enumValue);
-                  if (enumDesc != null) {
-                    sb.append(": ").append(enumDesc);
-                  }
-                }
-                sb.append('\n');
+      properties.forEach((name, value) -> {
+        var isPropertyEnum = value instanceof EnumSchema;
+        for (int i = 0; i < columns.size(); i++) {
+          var column = columns.get(i);
+          sb.append("|").append(row(column, name, value)).append("\n");
+          if (isPropertyEnum && column.equals("description")) {
+            colList.set(i, colList.get(i) + "a");
+            var enumSchema = (EnumSchema) value;
+            for (var enumValue : enumSchema.getEnum()) {
+              sb.append("\n* ").append(boldCell(enumValue));
+              var enumDesc = enumSchema.getDescription(enumValue);
+              if (enumDesc != null) {
+                sb.append(": ").append(enumDesc);
               }
             }
             sb.append('\n');
-          });
+          }
+        }
+        sb.append('\n');
+      });
     }
     sb.append("|===");
     options.putIfAbsent("cols", colsToString(colList));

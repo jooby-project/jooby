@@ -18,28 +18,25 @@ public class Issue2570 {
   @ServerTest
   public void shouldSetFileOnBean(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mvc(new Controller2570_());
-            })
-        .ready(
-            http -> {
-              http.post(
-                  "/2570",
-                  new MultipartBody.Builder()
-                      .setType(MultipartBody.FORM)
-                      .addFormDataPart("name", "file name")
-                      .addFormDataPart(
-                          "file",
-                          "fileupload.js",
-                          create(
-                              userdir("src", "test", "resources", "files", "fileupload.js")
-                                  .toFile(),
-                              MediaType.parse("application/javascript")))
-                      .build(),
-                  rsp -> {
-                    assertEquals("file name: fileupload.js", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.mvc(new Controller2570_());
+        })
+        .ready(http -> {
+          http.post(
+              "/2570",
+              new MultipartBody.Builder()
+                  .setType(MultipartBody.FORM)
+                  .addFormDataPart("name", "file name")
+                  .addFormDataPart(
+                      "file",
+                      "fileupload.js",
+                      create(
+                          userdir("src", "test", "resources", "files", "fileupload.js").toFile(),
+                          MediaType.parse("application/javascript")))
+                  .build(),
+              rsp -> {
+                assertEquals("file name: fileupload.js", rsp.body().string());
+              });
+        });
   }
 }

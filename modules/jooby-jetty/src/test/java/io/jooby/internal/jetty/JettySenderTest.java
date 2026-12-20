@@ -79,10 +79,9 @@ class JettySenderTest {
 
     try (MockedStatic<JettyCallbacks> callbacksStatic = mockStatic(JettyCallbacks.class)) {
       callbacksStatic
-          .when(
-              () ->
-                  JettyCallbacks.fromOutput(
-                      eq(response), any(org.eclipse.jetty.util.Callback.class), eq(output)))
+          .when(() ->
+              JettyCallbacks.fromOutput(
+                  eq(response), any(org.eclipse.jetty.util.Callback.class), eq(output)))
           .thenReturn(outputCallback);
 
       Sender result = sender.write(output, joobyCallback);

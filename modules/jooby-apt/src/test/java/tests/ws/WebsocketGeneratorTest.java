@@ -5,43 +5,39 @@
  */
 package tests.ws;
 
-import io.jooby.apt.ProcessorRunner;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import io.jooby.apt.ProcessorRunner;
 
 public class WebsocketGeneratorTest {
 
   @Test
   public void chatWebsocketMatchesGeneratedSource() throws Exception {
-    var expected = new String(
-        getClass()
-            .getResourceAsStream("/tests/ws/ChatWebsocketWs_expected.java")
-            .readAllBytes()
-    );
+    var expected =
+        new String(
+            getClass()
+                .getResourceAsStream("/tests/ws/ChatWebsocketWs_expected.java")
+                .readAllBytes());
 
     new ProcessorRunner(new ChatWebsocket())
-        .withWsCode(source -> assertThat(normalize(source))
-            .isEqualTo(normalize(expected))
-        );
+        .withWsCode(source -> assertThat(normalize(source)).isEqualTo(normalize(expected)));
   }
 
   @Test
   public void beanMessageWebsocketMatchesGeneratedSource() throws Exception {
-    var expected = new String(
-        getClass()
-            .getResourceAsStream("/tests/ws/WebsocketBeanMessageWs_expected.java")
-            .readAllBytes()
-    );
+    var expected =
+        new String(
+            getClass()
+                .getResourceAsStream("/tests/ws/WebsocketBeanMessageWs_expected.java")
+                .readAllBytes());
 
     new ProcessorRunner(new WebsocketBeanMessage())
-        .withWsCode(source -> assertThat(normalize(source))
-            .isEqualTo(normalize(expected))
-        );
+        .withWsCode(source -> assertThat(normalize(source)).isEqualTo(normalize(expected)));
   }
 
   private static String normalize(String source) {
-    return source.replace("\r\n", "\n").replace('\r', '\n')
-        .stripTrailing();
+    return source.replace("\r\n", "\n").replace('\r', '\n').stripTrailing();
   }
 }

@@ -138,9 +138,8 @@ public class HibernateValidatorModule implements Extension {
       config
           .getConfig(CONFIG_ROOT_PATH)
           .root()
-          .forEach(
-              (k, v) ->
-                  configuration.addProperty(CONFIG_ROOT_PATH + "." + k, v.unwrapped().toString()));
+          .forEach((k, v) ->
+              configuration.addProperty(CONFIG_ROOT_PATH + "." + k, v.unwrapped().toString()));
     }
 
     // Set default constraint validator factory.

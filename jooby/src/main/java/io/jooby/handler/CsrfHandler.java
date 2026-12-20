@@ -106,12 +106,11 @@ public class CsrfHandler implements Route.Before {
         session
             .get(name)
             .toOptional()
-            .orElseGet(
-                () -> {
-                  String newToken = generator.apply(ctx);
-                  session.put(name, newToken);
-                  return newToken;
-                });
+            .orElseGet(() -> {
+              String newToken = generator.apply(ctx);
+              session.put(name, newToken);
+              return newToken;
+            });
 
     ctx.setAttribute(name, token);
 

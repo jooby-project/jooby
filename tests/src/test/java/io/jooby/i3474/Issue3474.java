@@ -15,17 +15,15 @@ public class Issue3474 {
   @ServerTest
   public void shouldPropagatePathVarsOnMount(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mount("/{id:(foo|bar)}", new App3474());
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/foo",
-                  rsp -> {
-                    assertEquals("foo", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.mount("/{id:(foo|bar)}", new App3474());
+        })
+        .ready(http -> {
+          http.get(
+              "/foo",
+              rsp -> {
+                assertEquals("foo", rsp.body().string());
+              });
+        });
   }
 }

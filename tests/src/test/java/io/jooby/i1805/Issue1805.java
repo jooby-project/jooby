@@ -14,22 +14,20 @@ public class Issue1805 {
   @ServerTest
   public void shouldParseURLLikeParam(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mvc(new C1805_());
-            })
-        .ready(
-            client -> {
-              client.get(
-                  "/1805/uri?param=https://jooby.io",
-                  rsp -> {
-                    assertEquals("https://jooby.io", rsp.body().string());
-                  });
-              client.get(
-                  "/1805/url?param=https://jooby.io",
-                  rsp -> {
-                    assertEquals("https://jooby.io", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.mvc(new C1805_());
+        })
+        .ready(client -> {
+          client.get(
+              "/1805/uri?param=https://jooby.io",
+              rsp -> {
+                assertEquals("https://jooby.io", rsp.body().string());
+              });
+          client.get(
+              "/1805/url?param=https://jooby.io",
+              rsp -> {
+                assertEquals("https://jooby.io", rsp.body().string());
+              });
+        });
   }
 }

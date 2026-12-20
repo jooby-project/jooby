@@ -250,10 +250,8 @@ class GrpcRequestBridgeTest {
       serverStreamBridge.onComplete();
 
       ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
-      clientCallsMock.verify(
-          () ->
-              ClientCalls.asyncServerStreamingCall(
-                  eq(call), captor.capture(), eq(responseObserver)));
+      clientCallsMock.verify(() ->
+          ClientCalls.asyncServerStreamingCall(eq(call), captor.capture(), eq(responseObserver)));
       assertArrayEquals(payload, captor.getValue());
     }
   }

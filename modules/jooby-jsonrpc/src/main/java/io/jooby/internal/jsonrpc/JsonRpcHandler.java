@@ -32,11 +32,10 @@ public class JsonRpcHandler implements Route.Handler {
     loggers.put(JsonRpcService.class, LoggerFactory.getLogger(JsonRpcService.class));
     services
         .values()
-        .forEach(
-            service -> {
-              var generated = service.getClass().getAnnotation(Generated.class);
-              loggers.put(service.getClass(), LoggerFactory.getLogger(generated.value()));
-            });
+        .forEach(service -> {
+          var generated = service.getClass().getAnnotation(Generated.class);
+          loggers.put(service.getClass(), LoggerFactory.getLogger(generated.value()));
+        });
     this.invoker = invoker;
   }
 

@@ -161,20 +161,18 @@ public class Jackson2Module implements Extension, MessageDecoder, MessageEncoder
     projectionModule.addSerializer(Projected.class, new JacksonProjectedSerializer(mapper));
     mapper.registerModule(projectionModule);
 
-    application.onStarting(
-        () -> {
-          for (Class<? extends Module> type : modules) {
-            Module module = application.require(type);
-            mapper.registerModule(module);
-          }
-          List<Module> moreModules =
-              application.getServices().getOrNull(Reified.list(Module.class));
-          if (moreModules != null) {
-            for (Module module : moreModules) {
-              mapper.registerModule(module);
-            }
-          }
-        });
+    application.onStarting(() -> {
+      for (Class<? extends Module> type : modules) {
+        Module module = application.require(type);
+        mapper.registerModule(module);
+      }
+      List<Module> moreModules = application.getServices().getOrNull(Reified.list(Module.class));
+      if (moreModules != null) {
+        for (Module module : moreModules) {
+          mapper.registerModule(module);
+        }
+      }
+    });
   }
 
   @Override

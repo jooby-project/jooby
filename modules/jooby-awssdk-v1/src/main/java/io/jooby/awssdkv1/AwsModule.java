@@ -108,10 +108,9 @@ public class AwsModule implements Extension {
               service.getClass(),
               Stream.of(service.getClass().getInterfaces()).findFirst().orElse(null))
           .filter(Objects::nonNull)
-          .forEach(
-              serviceType -> {
-                services.putIfAbsent((Class) serviceType, service);
-              });
+          .forEach(serviceType -> {
+            services.putIfAbsent((Class) serviceType, service);
+          });
     }
     serviceList.stream()
         .distinct()

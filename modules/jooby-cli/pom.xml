@@ -113,10 +113,10 @@
         <version>${maven-antrun-plugin.version}</version>
         <executions>
           <execution>
-            <phase>generate-resources</phase>
             <goals>
               <goal>run</goal>
             </goals>
+            <phase>generate-resources</phase>
             <configuration>
               <target>
                 <loadfile property="filtered.dependencies" srcFile="${cli.dependencies}">
@@ -127,8 +127,8 @@
                     <sortfilter/>
                   </filterchain>
                 </loadfile>
-                <echo message="# dependencies:&#xA;${filtered.dependencies}" file="${cli.dependencies}" />
-                <fixcrlf srcdir="${project.build.outputDirectory}" includes="dependencies.properties" eol="lf" />
+                <echo file="${cli.dependencies}" message="# dependencies: ${filtered.dependencies}"/>
+                <fixcrlf eol="lf" includes="dependencies.properties" srcdir="${project.build.outputDirectory}"/>
               </target>
             </configuration>
           </execution>
@@ -169,15 +169,6 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <version>${maven-jar-plugin.version}</version>
-        <executions>
-          <execution>
-            <id>default-jar</id>
-            <phase>package</phase>
-            <goals>
-              <goal>jar</goal>
-            </goals>
-          </execution>
-        </executions>
         <configuration>
           <archive>
             <manifestEntries>
@@ -186,6 +177,15 @@
             <addMavenDescriptor>false</addMavenDescriptor>
           </archive>
         </configuration>
+        <executions>
+          <execution>
+            <id>default-jar</id>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+            <phase>package</phase>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

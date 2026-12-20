@@ -66,11 +66,10 @@ public class ReturnTypeParser {
 
   public static List<String> parseIgnoreSignature(ParserContext ctx, MethodNode node) {
     return InsnSupport.next(node.instructions.getFirst())
-        .filter(
-            it ->
-                it.getOpcode() == Opcodes.ARETURN
-                    || it.getOpcode() == Opcodes.IRETURN
-                    || it.getOpcode() == Opcodes.RETURN)
+        .filter(it ->
+            it.getOpcode() == Opcodes.ARETURN
+                || it.getOpcode() == Opcodes.IRETURN
+                || it.getOpcode() == Opcodes.RETURN)
         .map(it -> handleReturnType(ctx, node, it))
         .map(Object::toString)
         .distinct()
@@ -151,11 +150,10 @@ public class ReturnTypeParser {
                 .filter(Handle.class::isInstance)
                 .map(Handle.class::cast)
                 .findFirst()
-                .map(
-                    h -> {
-                      String desc = Type.getReturnType(h.getDesc()).getDescriptor();
-                      return "V".equals(desc) ? "java/lang/Object" : desc;
-                    })
+                .map(h -> {
+                  String desc = Type.getReturnType(h.getDesc()).getDescriptor();
+                  return "V".equals(desc) ? "java/lang/Object" : desc;
+                })
                 .orElse(null);
         String descriptor = Type.getReturnType(invokeDynamic.desc).getDescriptor();
         if (handleDescriptor != null && !handleDescriptor.equals("java/lang/Object")) {
@@ -230,11 +228,10 @@ public class ReturnTypeParser {
               .filter(e -> e.getOpcode() == Opcodes.ANEWARRAY)
               .findFirst()
               .filter(e -> e instanceof TypeInsnNode)
-              .map(
-                  e -> {
-                    TypeInsnNode typeInsn = (TypeInsnNode) e;
-                    return ASMType.parse("[L" + typeInsn.desc + ";");
-                  })
+              .map(e -> {
+                TypeInsnNode typeInsn = (TypeInsnNode) e;
+                return ASMType.parse("[L" + typeInsn.desc + ";");
+              })
               .orElse(Object.class.getName());
         }
       }
@@ -266,10 +263,9 @@ public class ReturnTypeParser {
           .filter(TypeInsnNode.class::isInstance)
           .map(TypeInsnNode.class::cast)
           .findFirst()
-          .map(
-              it -> {
-                return returnType.getClassName() + "<" + it.desc.replace('/', '.') + ">";
-              })
+          .map(it -> {
+            return returnType.getClassName() + "<" + it.desc.replace('/', '.') + ">";
+          })
           .orElse(returnType.getClassName());
     }
     // Since Kotlin 1.6+
@@ -281,16 +277,14 @@ public class ReturnTypeParser {
     return methodNodes.stream()
         .filter(m -> m.name.equals(methodName) && m.desc.equals(node.desc))
         .findFirst()
-        .map(
-            m ->
-                ofNullable(m.signature)
-                    .map(
-                        s -> {
-                          int pos = s.indexOf(')');
-                          return pos > 0 ? s.substring(pos + 1) : s;
-                        })
-                    .map(ASMType::parse)
-                    .orElseGet(() -> Type.getReturnType(m.desc).getClassName()))
+        .map(m ->
+            ofNullable(m.signature)
+                .map(s -> {
+                  int pos = s.indexOf(')');
+                  return pos > 0 ? s.substring(pos + 1) : s;
+                })
+                .map(ASMType::parse)
+                .orElseGet(() -> Type.getReturnType(m.desc).getClassName()))
         .orElse(returnType.getClassName());
   }
 
@@ -373,9 +367,8 @@ public class ReturnTypeParser {
             // No var, look for last STORE matching index var
             VarInsnNode store =
                 InsnSupport.prev(varInsn.getPrevious())
-                    .filter(
-                        it ->
-                            (it.getOpcode() >= Opcodes.ISTORE && it.getOpcode() <= Opcodes.SASTORE))
+                    .filter(it ->
+                        (it.getOpcode() >= Opcodes.ISTORE && it.getOpcode() <= Opcodes.SASTORE))
                     .filter(VarInsnNode.class::isInstance)
                     .map(VarInsnNode.class::cast)
                     .filter(it -> it.var == varInsn.var)

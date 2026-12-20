@@ -18,28 +18,25 @@ public class Issue2828 {
   public void shouldAckWriteCallback(ServerTestRunner runner) throws InterruptedException {
     CountDownLatch latch = new CountDownLatch(1);
     runner
-        .define(
-            app -> {
-              app.ws(
-                  "/ws/write-callback",
-                  (ctx, initializer) -> {
-                    initializer.onMessage(
-                        (ws, message) ->
-                            ws.send(
-                                message.value() + "-write-back",
-                                (session, cause) -> {
-                                  latch.countDown();
-                                }));
-                  });
-            })
-        .ready(
-            client -> {
-              client.syncWebSocket(
-                  "/ws/write-callback",
-                  ws -> {
-                    assertEquals("message-write-back", ws.send("message"));
-                  });
-            });
+        .define(app -> {
+          app.ws(
+              "/ws/write-callback",
+              (ctx, initializer) -> {
+                initializer.onMessage((ws, message) ->
+                    ws.send(
+                        message.value() + "-write-back",
+                        (session, cause) -> {
+                          latch.countDown();
+                        }));
+              });
+        })
+        .ready(client -> {
+          client.syncWebSocket(
+              "/ws/write-callback",
+              ws -> {
+                assertEquals("message-write-back", ws.send("message"));
+              });
+        });
     latch.await(10, TimeUnit.SECONDS);
   }
 }

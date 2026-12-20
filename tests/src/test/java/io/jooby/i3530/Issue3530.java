@@ -22,43 +22,40 @@ public class Issue3530 {
   @ServerTest
   public void shouldRunValidationOnce(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
-              app.install(new HibernateValidatorModule());
+        .define(app -> {
+          app.install(new Jackson2Module());
+          app.install(new HibernateValidatorModule());
 
-              app.use(BeanValidator.validate());
+          app.use(BeanValidator.validate());
 
-              app.post(
-                  "/3530/lambda",
-                  ctx -> {
-                    assertInstanceOf(ValidationContext.class, ctx);
-                    return ctx.body(Bean3530.class);
-                  });
+          app.post(
+              "/3530/lambda",
+              ctx -> {
+                assertInstanceOf(ValidationContext.class, ctx);
+                return ctx.body(Bean3530.class);
+              });
 
-              // Must NOT be validation context:
-              app.use(
-                  next ->
-                      ctx -> {
-                        assertFalse(ctx instanceof ValidationContext);
-                        return next.apply(ctx);
-                      });
-              app.mvc(new Controller3530_());
-            })
-        .ready(
-            http -> {
-              http.post(
-                  "/3530/lambda",
-                  RequestBody.create("{}", MediaType.parse("application/json")),
-                  rsp -> {
-                    assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
-                  });
-              http.post(
-                  "/3530/controller",
-                  RequestBody.create("{}", MediaType.parse("application/json")),
-                  rsp -> {
-                    assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
-                  });
-            });
+          // Must NOT be validation context:
+          app.use(next ->
+              ctx -> {
+                assertFalse(ctx instanceof ValidationContext);
+                return next.apply(ctx);
+              });
+          app.mvc(new Controller3530_());
+        })
+        .ready(http -> {
+          http.post(
+              "/3530/lambda",
+              RequestBody.create("{}", MediaType.parse("application/json")),
+              rsp -> {
+                assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
+              });
+          http.post(
+              "/3530/controller",
+              RequestBody.create("{}", MediaType.parse("application/json")),
+              rsp -> {
+                assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
+              });
+        });
   }
 }

@@ -23,12 +23,11 @@ public class HealthCheckHandler implements Route.Handler {
     SortedMap<String, Result> checks =
         ctx.query("name")
             .toOptional()
-            .map(
-                name -> {
-                  SortedMap<String, Result> map = new TreeMap<>();
-                  map.put(name, registry.runHealthCheck(name));
-                  return map;
-                })
+            .map(name -> {
+              SortedMap<String, Result> map = new TreeMap<>();
+              map.put(name, registry.runHealthCheck(name));
+              return map;
+            })
             .orElseGet(registry::runHealthChecks);
 
     ctx.setResponseCode(

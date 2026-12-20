@@ -160,13 +160,12 @@ public class AsciiDocContext {
                 // Tags
                 var tags =
                     Optional.ofNullable(context.openapi.getTags()).orElse(List.of()).stream()
-                        .map(
-                            tag ->
-                                new TagExt(
-                                    tag,
-                                    context.openapi.findOperationByTag(tag.getName()).stream()
-                                        .map(op -> new HttpRequest(context, op, Map.of()))
-                                        .toList()))
+                        .map(tag ->
+                            new TagExt(
+                                tag,
+                                context.openapi.findOperationByTag(tag.getName()).stream()
+                                    .map(op -> new HttpRequest(context, op, Map.of()))
+                                    .toList()))
                         .toList();
                 openapiRoot.put("tags", tags);
                 // Schemas
@@ -264,12 +263,11 @@ public class AsciiDocContext {
     var error = context.getVariable("error");
     if (error instanceof Map<?, ?> errorMap) {
       var mutableMap = new TreeMap<String, Object>((Map<? extends String, ?>) errorMap);
-      args.forEach(
-          (key, value) -> {
-            if (mutableMap.containsKey(key)) {
-              mutableMap.put(key, value);
-            }
-          });
+      args.forEach((key, value) -> {
+        if (mutableMap.containsKey(key)) {
+          mutableMap.put(key, value);
+        }
+      });
       var statusCode =
           StatusCode.valueOf(
               ((Number)
@@ -422,24 +420,23 @@ public class AsciiDocContext {
       var properties = resolved.getProperties();
       if (properties != null) {
         Map<String, Object> result = new LinkedHashMap<>();
-        properties.forEach(
-            (name, value) -> {
-              var resolvedValue = resolveSchema(value);
-              var valueType = resolvedValue.getType();
-              consumer.accept(name, resolvedValue);
-              if ("object".equals(valueType)) {
-                result.put(name, traverse(visited, resolvedValue, valueMapper, NOOP));
-              } else if ("array".equals(valueType)) {
-                var array =
-                    ofNullable(resolvedValue.getItems())
-                        .map(items -> traverse(visited, resolveSchema(items), valueMapper, NOOP))
-                        .map(List::of)
-                        .orElse(List.of());
-                result.put(name, array);
-              } else {
-                result.put(name, valueMapper.apply(resolved, resolvedValue));
-              }
-            });
+        properties.forEach((name, value) -> {
+          var resolvedValue = resolveSchema(value);
+          var valueType = resolvedValue.getType();
+          consumer.accept(name, resolvedValue);
+          if ("object".equals(valueType)) {
+            result.put(name, traverse(visited, resolvedValue, valueMapper, NOOP));
+          } else if ("array".equals(valueType)) {
+            var array =
+                ofNullable(resolvedValue.getItems())
+                    .map(items -> traverse(visited, resolveSchema(items), valueMapper, NOOP))
+                    .map(List::of)
+                    .orElse(List.of());
+            result.put(name, array);
+          } else {
+            result.put(name, valueMapper.apply(resolved, resolvedValue));
+          }
+        });
         return result;
       }
     }

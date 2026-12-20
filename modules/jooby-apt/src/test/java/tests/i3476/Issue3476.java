@@ -16,17 +16,16 @@ public class Issue3476 {
   @Test
   public void shouldGenerateGenerics() throws Exception {
     new ProcessorRunner(new C3476())
-        .withJavaObject(
-            source -> {
-              assertTrue(source.toString().contains("public <T> java.util.List<T> get("));
-              assertTrue(source.toString().contains("return (java.util.List<T>) c.get("));
-              assertTrue(
-                  source
-                      .toString()
-                      .contains(
-                          "c.box(ctx.query(\"box\").isMissing() ?"
-                              + " ctx.query(tests.i3476.Box.class) :"
-                              + " ctx.query(\"box\").toNullable(tests.i3476.Box.class))"));
-            });
+        .withJavaObject(source -> {
+          assertTrue(source.toString().contains("public <T> java.util.List<T> get("));
+          assertTrue(source.toString().contains("return (java.util.List<T>) c.get("));
+          assertTrue(
+              source
+                  .toString()
+                  .contains(
+                      "c.box(ctx.query(\"box\").isMissing() ?"
+                          + " ctx.query(tests.i3476.Box.class) :"
+                          + " ctx.query(\"box\").toNullable(tests.i3476.Box.class))"));
+        });
   }
 }

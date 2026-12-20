@@ -42,23 +42,21 @@ public class GrpcTest {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
         .define(this::setupApp)
-        .ready(
-            http -> {
-              var channel =
-                  ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
-                      .usePlaintext()
-                      .build();
+        .ready(http -> {
+          var channel =
+              ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
+                  .usePlaintext()
+                  .build();
 
-              try {
-                var stub = GreeterGrpc.newBlockingStub(channel);
-                var response =
-                    stub.sayHello(HelloRequest.newBuilder().setName("Pablo Marmol").build());
+          try {
+            var stub = GreeterGrpc.newBlockingStub(channel);
+            var response = stub.sayHello(HelloRequest.newBuilder().setName("Pablo Marmol").build());
 
-                assertThat(response.getMessage()).isEqualTo("Hello Pablo Marmol");
-              } finally {
-                channel.shutdown();
-              }
-            });
+            assertThat(response.getMessage()).isEqualTo("Hello Pablo Marmol");
+          } finally {
+            channel.shutdown();
+          }
+        });
   }
 
   @ServerTest
@@ -66,33 +64,28 @@ public class GrpcTest {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
         .define(this::setupApp)
-        .ready(
-            http -> {
-              var channel =
-                  ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
-                      .usePlaintext()
-                      .build();
+        .ready(http -> {
+          var channel =
+              ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
+                  .usePlaintext()
+                  .build();
 
-              try {
-                // Attach an impossibly short deadline (1 millisecond) to the stub
-                var stub =
-                    GreeterGrpc.newBlockingStub(channel)
-                        .withDeadlineAfter(1, TimeUnit.MILLISECONDS);
+          try {
+            // Attach an impossibly short deadline (1 millisecond) to the stub
+            var stub =
+                GreeterGrpc.newBlockingStub(channel).withDeadlineAfter(1, TimeUnit.MILLISECONDS);
 
-                var exception =
-                    org.junit.jupiter.api.Assertions.assertThrows(
-                        StatusRuntimeException.class,
-                        () ->
-                            stub.sayHello(
-                                HelloRequest.newBuilder().setName("Pablo Marmol").build()));
+            var exception =
+                org.junit.jupiter.api.Assertions.assertThrows(
+                    StatusRuntimeException.class,
+                    () -> stub.sayHello(HelloRequest.newBuilder().setName("Pablo Marmol").build()));
 
-                // Assert that the bridge correctly caught the timeout and returned Status 4
-                assertThat(exception.getStatus().getCode())
-                    .isEqualTo(Status.Code.DEADLINE_EXCEEDED);
-              } finally {
-                channel.shutdown();
-              }
-            });
+            // Assert that the bridge correctly caught the timeout and returned Status 4
+            assertThat(exception.getStatus().getCode()).isEqualTo(Status.Code.DEADLINE_EXCEEDED);
+          } finally {
+            channel.shutdown();
+          }
+        });
   }
 
   @ServerTest
@@ -100,65 +93,64 @@ public class GrpcTest {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
         .define(this::setupApp)
-        .ready(
-            http -> {
-              var channel =
-                  ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
-                      .usePlaintext()
-                      .build();
+        .ready(http -> {
+          var channel =
+              ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
+                  .usePlaintext()
+                  .build();
 
-              try {
-                var asyncStub = ChatServiceGrpc.newStub(channel);
-                var responses = new CopyOnWriteArrayList<String>();
-                var latch = new CountDownLatch(1);
+          try {
+            var asyncStub = ChatServiceGrpc.newStub(channel);
+            var responses = new CopyOnWriteArrayList<String>();
+            var latch = new CountDownLatch(1);
 
-                StreamObserver<ChatMessage> responseObserver =
-                    new StreamObserver<>() {
-                      @Override
-                      public void onNext(ChatMessage value) {
-                        responses.add(value.getText());
-                      }
+            StreamObserver<ChatMessage> responseObserver =
+                new StreamObserver<>() {
+                  @Override
+                  public void onNext(ChatMessage value) {
+                    responses.add(value.getText());
+                  }
 
-                      @Override
-                      public void onError(Throwable t) {
-                        latch.countDown();
-                      }
+                  @Override
+                  public void onError(Throwable t) {
+                    latch.countDown();
+                  }
 
-                      @Override
-                      public void onCompleted() {
-                        latch.countDown();
-                      }
-                    };
+                  @Override
+                  public void onCompleted() {
+                    latch.countDown();
+                  }
+                };
 
-                var requestObserver = asyncStub.chatStream(responseObserver);
+            var requestObserver = asyncStub.chatStream(responseObserver);
 
-                requestObserver.onNext(
-                    ChatMessage.newBuilder().setUser("JavaClient").setText("Ping 1").build());
+            requestObserver.onNext(
+                ChatMessage.newBuilder().setUser("JavaClient").setText("Ping 1").build());
 
-                // Add a tiny delay to prevent CI thread-scheduler race conditions
-                // where the server closes the stream before Undertow finishes flushing Ping 2.
-                Thread.sleep(50);
+            // Add a tiny delay to prevent CI thread-scheduler race conditions
+            // where the server closes the stream before Undertow finishes flushing Ping 2.
+            Thread.sleep(50);
 
-                requestObserver.onNext(
-                    ChatMessage.newBuilder().setUser("JavaClient").setText("Ping 2").build());
+            requestObserver.onNext(
+                ChatMessage.newBuilder().setUser("JavaClient").setText("Ping 2").build());
 
-                // Allow Ping 2 to reach the server before sending the close signal
-                Thread.sleep(50);
+            // Allow Ping 2 to reach the server before sending the close signal
+            Thread.sleep(50);
 
-                requestObserver.onCompleted();
+            requestObserver.onCompleted();
 
-                // Wait for the server stream to gracefully complete
-                boolean completed = latch.await(5, TimeUnit.SECONDS);
+            // Wait for the server stream to gracefully complete
+            boolean completed = latch.await(5, TimeUnit.SECONDS);
 
-                assertThat(completed).isTrue();
-                assertThat(responses).containsExactly("Echo: Ping 1", "Echo: Ping 2");
+            assertThat(completed).isTrue();
+            assertThat(responses).containsExactly("Echo: Ping 1", "Echo: Ping 2");
 
-              } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-              } finally {
-                channel.shutdown();
-              }
-            });
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          } finally {
+            channel.shutdown();
+          }
+        });
   }
 
   @ServerTest
@@ -166,49 +158,48 @@ public class GrpcTest {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
         .define(this::setupApp)
-        .ready(
-            http -> {
-              var channel =
-                  ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
-                      .usePlaintext()
-                      .build();
+        .ready(http -> {
+          var channel =
+              ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
+                  .usePlaintext()
+                  .build();
 
-              try {
-                var asyncStub = ChatServiceGrpc.newStub(channel);
-                var responses = new CopyOnWriteArrayList<String>();
-                var latch = new CountDownLatch(1);
+          try {
+            var asyncStub = ChatServiceGrpc.newStub(channel);
+            var responses = new CopyOnWriteArrayList<String>();
+            var latch = new CountDownLatch(1);
 
-                StreamObserver<ChatMessage> responseObserver =
-                    new StreamObserver<>() {
-                      @Override
-                      public void onNext(ChatMessage value) {
-                        responses.add(value.getText());
-                      }
+            StreamObserver<ChatMessage> responseObserver =
+                new StreamObserver<>() {
+                  @Override
+                  public void onNext(ChatMessage value) {
+                    responses.add(value.getText());
+                  }
 
-                      @Override
-                      public void onError(Throwable t) {
-                        latch.countDown();
-                      }
+                  @Override
+                  public void onError(Throwable t) {
+                    latch.countDown();
+                  }
 
-                      @Override
-                      public void onCompleted() {
-                        latch.countDown();
-                      }
-                    };
+                  @Override
+                  public void onCompleted() {
+                    latch.countDown();
+                  }
+                };
 
-                // Assuming a server-streaming method exists: rpc ServerStream(ChatMessage) returns
-                // (stream ChatMessage)
-                // asyncStub.serverStream(ChatMessage.newBuilder().setText("Trigger").build(),
-                // responseObserver);
-                //
-                // boolean completed = latch.await(5, TimeUnit.SECONDS);
-                // assertThat(completed).isTrue();
-                // assertThat(responses.size()).isGreaterThan(1);
+            // Assuming a server-streaming method exists: rpc ServerStream(ChatMessage) returns
+            // (stream ChatMessage)
+            // asyncStub.serverStream(ChatMessage.newBuilder().setText("Trigger").build(),
+            // responseObserver);
+            //
+            // boolean completed = latch.await(5, TimeUnit.SECONDS);
+            // assertThat(completed).isTrue();
+            // assertThat(responses.size()).isGreaterThan(1);
 
-              } finally {
-                channel.shutdown();
-              }
-            });
+          } finally {
+            channel.shutdown();
+          }
+        });
   }
 
   @ServerTest
@@ -216,63 +207,62 @@ public class GrpcTest {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
         .define(this::setupApp)
-        .ready(
-            http -> {
-              var channel =
-                  ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
-                      .usePlaintext()
-                      .build();
+        .ready(http -> {
+          var channel =
+              ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
+                  .usePlaintext()
+                  .build();
 
-              try {
-                var stub = ServerReflectionGrpc.newStub(channel);
-                var registeredServices = new CopyOnWriteArrayList<String>();
-                var latch = new CountDownLatch(1);
+          try {
+            var stub = ServerReflectionGrpc.newStub(channel);
+            var registeredServices = new CopyOnWriteArrayList<String>();
+            var latch = new CountDownLatch(1);
 
-                StreamObserver<ServerReflectionResponse> responseObserver =
-                    new StreamObserver<>() {
-                      @Override
-                      public void onNext(ServerReflectionResponse response) {
-                        response
-                            .getListServicesResponse()
-                            .getServiceList()
-                            .forEach(s -> registeredServices.add(s.getName()));
-                      }
+            StreamObserver<ServerReflectionResponse> responseObserver =
+                new StreamObserver<>() {
+                  @Override
+                  public void onNext(ServerReflectionResponse response) {
+                    response
+                        .getListServicesResponse()
+                        .getServiceList()
+                        .forEach(s -> registeredServices.add(s.getName()));
+                  }
 
-                      @Override
-                      public void onError(Throwable t) {
-                        latch.countDown();
-                      }
+                  @Override
+                  public void onError(Throwable t) {
+                    latch.countDown();
+                  }
 
-                      @Override
-                      public void onCompleted() {
-                        latch.countDown();
-                      }
-                    };
+                  @Override
+                  public void onCompleted() {
+                    latch.countDown();
+                  }
+                };
 
-                var requestObserver = stub.serverReflectionInfo(responseObserver);
+            var requestObserver = stub.serverReflectionInfo(responseObserver);
 
-                requestObserver.onNext(
-                    ServerReflectionRequest.newBuilder()
-                        .setListServices("")
-                        .setHost("localhost")
-                        .build());
-                requestObserver.onCompleted();
+            requestObserver.onNext(
+                ServerReflectionRequest.newBuilder()
+                    .setListServices("")
+                    .setHost("localhost")
+                    .build());
+            requestObserver.onCompleted();
 
-                boolean completed = latch.await(5, TimeUnit.SECONDS);
+            boolean completed = latch.await(5, TimeUnit.SECONDS);
 
-                assertThat(completed).isTrue();
-                assertThat(registeredServices)
-                    .contains(
-                        "io.jooby.i3875.Greeter",
-                        "io.jooby.i3875.ChatService",
-                        "grpc.reflection.v1.ServerReflection");
+            assertThat(completed).isTrue();
+            assertThat(registeredServices)
+                .contains(
+                    "io.jooby.i3875.Greeter",
+                    "io.jooby.i3875.ChatService",
+                    "grpc.reflection.v1.ServerReflection");
 
-              } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-              } finally {
-                channel.shutdown();
-              }
-            });
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          } finally {
+            channel.shutdown();
+          }
+        });
   }
 
   @ServerTest
@@ -283,35 +273,33 @@ public class GrpcTest {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
         .define(this::setupApp)
-        .ready(
-            http -> {
-              try {
-                var pb =
-                    new ProcessBuilder(
-                        "grpcurl", "-plaintext", "localhost:" + runner.getAllocatedPort(), "list");
+        .ready(http -> {
+          try {
+            var pb =
+                new ProcessBuilder(
+                    "grpcurl", "-plaintext", "localhost:" + runner.getAllocatedPort(), "list");
 
-                var process = pb.start();
-                var output =
-                    new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-                var error =
-                    new String(process.getErrorStream().readAllBytes(), StandardCharsets.UTF_8);
+            var process = pb.start();
+            var output =
+                new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            var error = new String(process.getErrorStream().readAllBytes(), StandardCharsets.UTF_8);
 
-                int exitCode = process.waitFor();
+            int exitCode = process.waitFor();
 
-                assertThat(exitCode)
-                    .withFailMessage("grpcurl failed with error: " + error)
-                    .isEqualTo(0);
+            assertThat(exitCode)
+                .withFailMessage("grpcurl failed with error: " + error)
+                .isEqualTo(0);
 
-                assertThat(output)
-                    .contains(
-                        "io.jooby.i3875.Greeter",
-                        "io.jooby.i3875.ChatService",
-                        "grpc.reflection.v1.ServerReflection");
+            assertThat(output)
+                .contains(
+                    "io.jooby.i3875.Greeter",
+                    "io.jooby.i3875.ChatService",
+                    "grpc.reflection.v1.ServerReflection");
 
-              } catch (Exception e) {
-                throw new RuntimeException("Failed to execute grpcurl test", e);
-              }
-            });
+          } catch (Exception e) {
+            throw new RuntimeException("Failed to execute grpcurl test", e);
+          }
+        });
   }
 
   /**
@@ -327,46 +315,44 @@ public class GrpcTest {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
         .define(this::setupApp)
-        .ready(
-            http -> {
-              var channel =
-                  ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
-                      .usePlaintext()
-                      .build();
+        .ready(http -> {
+          var channel =
+              ManagedChannelBuilder.forAddress("localhost", runner.getAllocatedPort())
+                  .usePlaintext()
+                  .build();
 
-              try {
-                // 1. Create a fake method descriptor for a non-existent method
-                var unknownMethod =
-                    io.grpc.MethodDescriptor.<HelloRequest, HelloReply>newBuilder()
-                        .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
-                        .setFullMethodName("io.jooby.i3875.Greeter/UnknownMethod")
-                        .setRequestMarshaller(
-                            io.grpc.protobuf.ProtoUtils.marshaller(
-                                HelloRequest.getDefaultInstance()))
-                        .setResponseMarshaller(
-                            io.grpc.protobuf.ProtoUtils.marshaller(HelloReply.getDefaultInstance()))
-                        .build();
+          try {
+            // 1. Create a fake method descriptor for a non-existent method
+            var unknownMethod =
+                io.grpc.MethodDescriptor.<HelloRequest, HelloReply>newBuilder()
+                    .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+                    .setFullMethodName("io.jooby.i3875.Greeter/UnknownMethod")
+                    .setRequestMarshaller(
+                        io.grpc.protobuf.ProtoUtils.marshaller(HelloRequest.getDefaultInstance()))
+                    .setResponseMarshaller(
+                        io.grpc.protobuf.ProtoUtils.marshaller(HelloReply.getDefaultInstance()))
+                    .build();
 
-                // 2. Execute the call manually and expect an exception
-                var exception =
-                    org.junit.jupiter.api.Assertions.assertThrows(
-                        io.grpc.StatusRuntimeException.class,
-                        () ->
-                            io.grpc.stub.ClientCalls.blockingUnaryCall(
-                                channel,
-                                unknownMethod,
-                                io.grpc.CallOptions.DEFAULT,
-                                HelloRequest.newBuilder().setName("Pablo Marmol").build()));
+            // 2. Execute the call manually and expect an exception
+            var exception =
+                org.junit.jupiter.api.Assertions.assertThrows(
+                    io.grpc.StatusRuntimeException.class,
+                    () ->
+                        io.grpc.stub.ClientCalls.blockingUnaryCall(
+                            channel,
+                            unknownMethod,
+                            io.grpc.CallOptions.DEFAULT,
+                            HelloRequest.newBuilder().setName("Pablo Marmol").build()));
 
-                // 3. Assert that Jooby's HTTP 404 is correctly translated by the gRPC client into
-                // UNIMPLEMENTED
-                assertThat(exception.getStatus().getCode())
-                    .isEqualTo(io.grpc.Status.Code.UNIMPLEMENTED);
+            // 3. Assert that Jooby's HTTP 404 is correctly translated by the gRPC client into
+            // UNIMPLEMENTED
+            assertThat(exception.getStatus().getCode())
+                .isEqualTo(io.grpc.Status.Code.UNIMPLEMENTED);
 
-              } finally {
-                channel.shutdown();
-              }
-            });
+          } finally {
+            channel.shutdown();
+          }
+        });
   }
 
   private boolean isGrpcurlInstalled() {

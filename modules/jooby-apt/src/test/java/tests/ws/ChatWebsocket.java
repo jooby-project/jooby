@@ -11,11 +11,11 @@ import io.jooby.Context;
 import io.jooby.WebSocket;
 import io.jooby.WebSocketCloseStatus;
 import io.jooby.WebSocketMessage;
+import io.jooby.annotation.Path;
 import io.jooby.annotation.ws.OnClose;
 import io.jooby.annotation.ws.OnConnect;
 import io.jooby.annotation.ws.OnError;
 import io.jooby.annotation.ws.OnMessage;
-import io.jooby.annotation.Path;
 
 @Path("/chat/{username}")
 public class ChatWebsocket {

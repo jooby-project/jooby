@@ -23,20 +23,18 @@ public class ContextPathParser {
           InsnSupport.next(method.instructions.getFirst())
               .filter(MethodInsnNode.class::isInstance)
               .map(MethodInsnNode.class::cast)
-              .filter(
-                  i -> {
-                    Signature signature = Signature.create(i);
-                    return signature.matches("setContextPath", String.class);
-                  })
+              .filter(i -> {
+                Signature signature = Signature.create(i);
+                return signature.matches("setContextPath", String.class);
+              })
               .findFirst()
-              .map(
-                  i ->
-                      InsnSupport.prev(i)
-                          .filter(LdcInsnNode.class::isInstance)
-                          .findFirst()
-                          .map(LdcInsnNode.class::cast)
-                          .map(c -> c.cst.toString())
-                          .orElse(null))
+              .map(i ->
+                  InsnSupport.prev(i)
+                      .filter(LdcInsnNode.class::isInstance)
+                      .findFirst()
+                      .map(LdcInsnNode.class::cast)
+                      .map(c -> c.cst.toString())
+                      .orElse(null))
               .filter(Objects::nonNull)
               .orElse(null);
       if (contextPath != null) {

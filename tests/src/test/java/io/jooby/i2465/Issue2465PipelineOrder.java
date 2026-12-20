@@ -19,38 +19,32 @@ public class Issue2465PipelineOrder {
   @ServerTest
   public void shouldMakeSureAfterIsNotCallItTwice(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.before(
-                  ctx -> {
-                    ctx.setResponseHeader("pipeline", "before,");
-                  });
+        .define(app -> {
+          app.before(ctx -> {
+            ctx.setResponseHeader("pipeline", "before,");
+          });
 
-              app.after(
-                  (ctx, result, failure) -> {
-                    ctx.setResponseHeader("pipeline", ctx.getResponseHeader("pipeline") + "after");
-                  });
+          app.after((ctx, result, failure) -> {
+            ctx.setResponseHeader("pipeline", ctx.getResponseHeader("pipeline") + "after");
+          });
 
-              app.use(concurrent());
+          app.use(concurrent());
 
-              app.get(
-                  "/2465",
-                  ctx -> {
-                    return CompletableFuture.supplyAsync(
-                        () -> {
-                          ctx.setResponseHeader(
-                              "pipeline", ctx.getResponseHeader("pipeline") + "route,");
-                          return ctx.getRequestPath();
-                        });
-                  });
-            })
-        .ready(
-            (WebClient http) -> {
-              http.get(
-                  "/2465",
-                  rsp -> {
-                    assertEquals("before,route,after", rsp.header("pipeline"));
-                  });
-            });
+          app.get(
+              "/2465",
+              ctx -> {
+                return CompletableFuture.supplyAsync(() -> {
+                  ctx.setResponseHeader("pipeline", ctx.getResponseHeader("pipeline") + "route,");
+                  return ctx.getRequestPath();
+                });
+              });
+        })
+        .ready((WebClient http) -> {
+          http.get(
+              "/2465",
+              rsp -> {
+                assertEquals("before,route,after", rsp.header("pipeline"));
+              });
+        });
   }
 }

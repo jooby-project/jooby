@@ -163,11 +163,9 @@ public enum Display implements Filter {
       var pathParams = new HashMap<String, Object>();
       request
           .getParameters(List.of("path"), List.of())
-          .forEach(
-              p -> {
-                pathParams.put(
-                    p.getName(), args.getOrDefault(p.getName(), "{" + p.getName() + "}"));
-              });
+          .forEach(p -> {
+            pathParams.put(p.getName(), args.getOrDefault(p.getName(), "{" + p.getName() + "}"));
+          });
       // QueryString
       pathParams.keySet().forEach(args::remove);
       var queryString = request.getQueryString(args);

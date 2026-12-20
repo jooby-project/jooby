@@ -15,23 +15,21 @@ public class Issue1859 {
   @ServerTest
   public void shouldNotGetEmptyStringOnMissingEmptyBody(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mvc(new C1859_());
-              app.post("/i1859", ctx -> ctx.body().value("empty"));
-            })
-        .ready(
-            http -> {
-              http.post(
-                  "/c/i1859",
-                  rsp -> {
-                    assertEquals("empty", rsp.body().string());
-                  });
-              http.post(
-                  "/i1859",
-                  rsp -> {
-                    assertEquals("empty", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.mvc(new C1859_());
+          app.post("/i1859", ctx -> ctx.body().value("empty"));
+        })
+        .ready(http -> {
+          http.post(
+              "/c/i1859",
+              rsp -> {
+                assertEquals("empty", rsp.body().string());
+              });
+          http.post(
+              "/i1859",
+              rsp -> {
+                assertEquals("empty", rsp.body().string());
+              });
+        });
   }
 }

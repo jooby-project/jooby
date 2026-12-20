@@ -66,11 +66,9 @@ public class MethodDoc extends JavaDocNode {
             children(parameter)
                 .filter(tokens(TokenTypes.TYPE))
                 .findFirst()
-                .orElseThrow(
-                    () ->
-                        new IllegalArgumentException(
-                            "Parameter type not found: "
-                                + JavaDocSupport.getSimpleName(parameter)));
+                .orElseThrow(() ->
+                    new IllegalArgumentException(
+                        "Parameter type not found: " + JavaDocSupport.getSimpleName(parameter)));
         parameterTypes.add(
             JavaDocSupport.toQualifiedName(classDef, JavaDocSupport.getQualifiedName(type)));
       }
@@ -87,11 +85,10 @@ public class MethodDoc extends JavaDocNode {
     return tree(javadoc)
         // must be a tag
         .filter(javadocToken(JavadocCommentsTokenTypes.JAVADOC_BLOCK_TAG))
-        .flatMap(
-            it ->
-                tree(it)
-                    .filter(javadocToken(JavadocCommentsTokenTypes.PARAMETER_NAME))
-                    .map(DetailNode::getText))
+        .flatMap(it ->
+            tree(it)
+                .filter(javadocToken(JavadocCommentsTokenTypes.PARAMETER_NAME))
+                .map(DetailNode::getText))
         .toList();
   }
 

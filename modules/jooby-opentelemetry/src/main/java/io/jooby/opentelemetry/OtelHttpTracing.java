@@ -74,16 +74,15 @@ public class OtelHttpTracing implements Route.Filter {
               .startSpan();
 
       // Ensure the span is ended ONLY when the HTTP response is fully complete
-      ctx.onComplete(
-          context -> {
-            int statusCode = context.getResponseCode().value();
-            span.setAttribute("http.response.status_code", statusCode);
-            if (statusCode >= 500) {
-              // Mark as error based on standard semantic conventions
-              span.setStatus(io.opentelemetry.api.trace.StatusCode.ERROR);
-            }
-            span.end();
-          });
+      ctx.onComplete(context -> {
+        int statusCode = context.getResponseCode().value();
+        span.setAttribute("http.response.status_code", statusCode);
+        if (statusCode >= 500) {
+          // Mark as error based on standard semantic conventions
+          span.setStatus(io.opentelemetry.api.trace.StatusCode.ERROR);
+        }
+        span.end();
+      });
 
       // Activate the span in the current thread scope
       try (var scope = span.makeCurrent()) {

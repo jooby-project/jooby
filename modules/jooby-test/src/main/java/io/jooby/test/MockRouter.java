@@ -524,11 +524,10 @@ public class MockRouter {
   }
 
   private static Executor singleThreadWorker() {
-    return Executors.newSingleThreadExecutor(
-        task -> {
-          Thread thread = new Thread(task, "single-thread");
-          thread.setDaemon(true);
-          return thread;
-        });
+    return Executors.newSingleThreadExecutor(task -> {
+      Thread thread = new Thread(task, "single-thread");
+      thread.setDaemon(true);
+      return thread;
+    });
   }
 }

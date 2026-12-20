@@ -45,43 +45,37 @@ public class VertxSqlConnectionVerticle<
   public Future<?> start() {
     return factory
         .apply(vertx, options)
-        .transform(
-            ar -> {
-              if (ar.succeeded()) {
-                this.connection = ar.result();
-                VertxThreadLocalSqlConnection.set(options.getDatabase(), connection);
-                var futures = new ArrayList<Future<PreparedStatement>>();
-                // init prepared statements.
-                preparedStatements.forEach(
-                    (key, sqlList) -> {
-                      var compiled = new TreeMap<Integer, PreparedStatement>();
-                      var size = sqlList.size();
-                      for (var i = 0; i < size; i++) {
-                        var order = i;
-                        futures.add(
-                            connection
-                                .prepare(sqlList.get(i))
-                                .onSuccess(
-                                    result -> {
-                                      compiled.put(order, result);
-                                      if (compiled.size() == size) {
-                                        var statementList = compiled.values().stream().toList();
-                                        var queryList =
-                                            statementList.stream()
-                                                .map(PreparedStatement::query)
-                                                .toList();
-                                        // bind to thread
-                                        VertxThreadLocalPreparedObject.set(key, statementList);
-                                        VertxThreadLocalPreparedObject.set(
-                                            key + ".query", queryList);
-                                      }
-                                    }));
-                      }
-                    });
-                return Future.all(futures);
-              } else {
-                return Future.failedFuture(ar.cause());
+        .transform(ar -> {
+          if (ar.succeeded()) {
+            this.connection = ar.result();
+            VertxThreadLocalSqlConnection.set(options.getDatabase(), connection);
+            var futures = new ArrayList<Future<PreparedStatement>>();
+            // init prepared statements.
+            preparedStatements.forEach((key, sqlList) -> {
+              var compiled = new TreeMap<Integer, PreparedStatement>();
+              var size = sqlList.size();
+              for (var i = 0; i < size; i++) {
+                var order = i;
+                futures.add(
+                    connection
+                        .prepare(sqlList.get(i))
+                        .onSuccess(result -> {
+                          compiled.put(order, result);
+                          if (compiled.size() == size) {
+                            var statementList = compiled.values().stream().toList();
+                            var queryList =
+                                statementList.stream().map(PreparedStatement::query).toList();
+                            // bind to thread
+                            VertxThreadLocalPreparedObject.set(key, statementList);
+                            VertxThreadLocalPreparedObject.set(key + ".query", queryList);
+                          }
+                        }));
               }
             });
+            return Future.all(futures);
+          } else {
+            return Future.failedFuture(ar.cause());
+          }
+        });
   }
 }

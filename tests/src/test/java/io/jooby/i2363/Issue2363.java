@@ -32,36 +32,34 @@ public class Issue2363 {
   @ServerTest
   public void shouldAllowExpectAndContinue(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.post("/2363", ctx -> new String(ctx.file("f").bytes(), StandardCharsets.UTF_8));
-            })
+        .define(app -> {
+          app.post("/2363", ctx -> new String(ctx.file("f").bytes(), StandardCharsets.UTF_8));
+        })
         .options(new ServerOptions().setExpectContinue(true))
-        .ready(
-            http -> {
-              http.header("Expect", "100-continue")
-                  .post(
-                      "/2363",
-                      new MultipartBody.Builder()
-                          .setType(MultipartBody.FORM)
-                          .addFormDataPart(
-                              "f",
-                              "fileupload.js",
-                              create(
-                                  userdir("src", "test", "resources", "files", "fileupload.js")
-                                      .toFile(),
-                                  MediaType.parse("application/javascript")))
-                          .build(),
-                      rsp -> {
-                        assertEquals(200, rsp.code());
-                        assertEquals(
-                            new String(
-                                Files.readAllBytes(
-                                    userdir("src", "test", "resources", "files", "fileupload.js")),
-                                StandardCharsets.UTF_8),
-                            rsp.body().string());
-                      });
-            });
+        .ready(http -> {
+          http.header("Expect", "100-continue")
+              .post(
+                  "/2363",
+                  new MultipartBody.Builder()
+                      .setType(MultipartBody.FORM)
+                      .addFormDataPart(
+                          "f",
+                          "fileupload.js",
+                          create(
+                              userdir("src", "test", "resources", "files", "fileupload.js")
+                                  .toFile(),
+                              MediaType.parse("application/javascript")))
+                      .build(),
+                  rsp -> {
+                    assertEquals(200, rsp.code());
+                    assertEquals(
+                        new String(
+                            Files.readAllBytes(
+                                userdir("src", "test", "resources", "files", "fileupload.js")),
+                            StandardCharsets.UTF_8),
+                        rsp.body().string());
+                  });
+        });
   }
 
   private static Path userdir(String... segments) {

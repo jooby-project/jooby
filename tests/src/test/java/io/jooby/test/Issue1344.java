@@ -28,19 +28,17 @@ public class Issue1344 {
   @DisplayName("Decorator from composition")
   public void issue1338(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.use(next -> ctx -> "[" + next.apply(ctx) + "]");
+        .define(app -> {
+          app.use(next -> ctx -> "[" + next.apply(ctx) + "]");
 
-              app.mount(new App1344());
-            })
-        .ready(
-            client -> {
-              client.get(
-                  "/1344",
-                  rsp -> {
-                    assertEquals("[</1344>]", rsp.body().string());
-                  });
-            });
+          app.mount(new App1344());
+        })
+        .ready(client -> {
+          client.get(
+              "/1344",
+              rsp -> {
+                assertEquals("[</1344>]", rsp.body().string());
+              });
+        });
   }
 }

@@ -128,13 +128,12 @@ public enum Lookup implements Function {
       return asciidoc.getOpenApi().getTags().stream()
           .filter(tag -> tag.getName().equalsIgnoreCase(name))
           .findFirst()
-          .map(
-              it ->
-                  new TagExt(
-                      it,
-                      asciidoc.getOpenApi().findOperationByTag(it.getName()).stream()
-                          .map(op -> new HttpRequest(asciidoc, op, Map.of()))
-                          .toList()))
+          .map(it ->
+              new TagExt(
+                  it,
+                  asciidoc.getOpenApi().findOperationByTag(it.getName()).stream()
+                      .map(op -> new HttpRequest(asciidoc, op, Map.of()))
+                      .toList()))
           .orElseThrow(() -> new NoSuchElementException("Tag not found: " + name));
     }
 
@@ -164,11 +163,10 @@ public enum Lookup implements Function {
       var operations = asciidoc.getOpenApi().getOperations();
       var list =
           operations.stream()
-              .filter(
-                  it -> {
-                    var includes = (String) args.get("includes");
-                    return includes == null || it.getPath().matches(includes);
-                  })
+              .filter(it -> {
+                var includes = (String) args.get("includes");
+                return includes == null || it.getPath().matches(includes);
+              })
               .map(it -> new HttpRequest(asciidoc, it, args))
               .toList();
       return new HttpRequestList(asciidoc, list);

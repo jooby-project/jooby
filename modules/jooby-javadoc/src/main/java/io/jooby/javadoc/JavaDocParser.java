@@ -53,14 +53,12 @@ public class JavaDocParser {
 
   public DetailAST resolve(Path path) {
     return lookup(path)
-        .map(
-            it ->
-                cache.computeIfAbsent(
-                    it,
-                    throwingFunction(
-                        filePath -> {
-                          return parseFile(filePath.toFile(), JavaParser.Options.WITH_COMMENTS);
-                        })))
+        .map(it ->
+            cache.computeIfAbsent(
+                it,
+                throwingFunction(filePath -> {
+                  return parseFile(filePath.toFile(), JavaParser.Options.WITH_COMMENTS);
+                })))
         .orElse(JavaDocNode.EMPTY_AST);
   }
 
@@ -118,10 +116,9 @@ public class JavaDocParser {
             tree(node)
                 .filter(tokens(TokenTypes.MODIFIERS))
                 .findFirst()
-                .orElseThrow(
-                    () ->
-                        new IllegalArgumentException(
-                            "Modifiers not found on " + TokenUtil.getTokenName(node.getType())));
+                .orElseThrow(() ->
+                    new IllegalArgumentException(
+                        "Modifiers not found on " + TokenUtil.getTokenName(node.getType())));
         if (modifiers.test(mods)) {
           var docRoot = node.getType() == TokenTypes.VARIABLE_DEF ? mods.getParent() : mods;
           var comment =
@@ -142,12 +139,11 @@ public class JavaDocParser {
         .filter(tokens(TokenTypes.EXTENDS_CLAUSE))
         .findFirst()
         .map(it -> JavaDocSupport.toQualifiedName(scope, getQualifiedName(it)))
-        .flatMap(
-            superClass ->
-                tree(resolveType(superClass))
-                    .filter(TYPES)
-                    .filter(it -> superClass.endsWith("." + getSimpleName(it)))
-                    .findFirst())
+        .flatMap(superClass ->
+            tree(resolveType(superClass))
+                .filter(TYPES)
+                .filter(it -> superClass.endsWith("." + getSimpleName(it)))
+                .findFirst())
         .ifPresent(parent -> result.addAll(typeHierarchy(parent)));
     result.add(scope);
     return result;
@@ -177,36 +173,34 @@ public class JavaDocParser {
         }
         if (METHODS.contains(callName.toUpperCase())) {
           pathLiteral(script)
-              .ifPresent(
-                  pattern -> {
-                    var resolvedComment = resolveScriptComment(classDoc, script, scriptComment);
-                    if (scriptComment != resolvedComment.comment) {
-                      counter.incrementAndGet();
-                    }
-                    var scriptDoc =
-                        new ScriptDoc(
-                            this,
-                            callName.toUpperCase(),
-                            computePath(prefix, pattern),
-                            script,
-                            resolvedComment.comment);
-                    if (resolvedComment.operationId() != null) {
-                      scriptDoc.setOperationId(resolvedComment.operationId());
-                    }
-                    scriptDoc.setPath(pathDoc);
-                    classDoc.addScript(scriptDoc);
-                  });
+              .ifPresent(pattern -> {
+                var resolvedComment = resolveScriptComment(classDoc, script, scriptComment);
+                if (scriptComment != resolvedComment.comment) {
+                  counter.incrementAndGet();
+                }
+                var scriptDoc =
+                    new ScriptDoc(
+                        this,
+                        callName.toUpperCase(),
+                        computePath(prefix, pattern),
+                        script,
+                        resolvedComment.comment);
+                if (resolvedComment.operationId() != null) {
+                  scriptDoc.setOperationId(resolvedComment.operationId());
+                }
+                scriptDoc.setPath(pathDoc);
+                classDoc.addScript(scriptDoc);
+              });
         } else if ("path".equals(callName)) {
           pathLiteral(script)
-              .ifPresent(
-                  path -> {
-                    scripts(
-                        script,
-                        classDoc,
-                        new PathDoc(this, script, scriptComment),
-                        computePath(prefix, path),
-                        visited);
-                  });
+              .ifPresent(path -> {
+                scripts(
+                    script,
+                    classDoc,
+                    new PathDoc(this, script, scriptComment),
+                    computePath(prefix, path),
+                    visited);
+              });
         }
       }
     }
@@ -231,19 +225,17 @@ public class JavaDocParser {
     return children(script)
         .filter(tokens(TokenTypes.ELIST))
         .findFirst()
-        .map(
-            statementList ->
-                children(statementList)
-                    .filter(tokens(TokenTypes.LAMBDA))
-                    .findFirst()
-                    .map(lambda -> new ScriptRef(null, defaultComment))
-                    .orElseGet(
-                        () ->
-                            tree(statementList)
-                                .filter(tokens(TokenTypes.METHOD_REF))
-                                .findFirst()
-                                .flatMap(ref -> ofNullable(resolveFromMethodRef(classDoc, ref)))
-                                .orElseGet(() -> new ScriptRef(null, defaultComment))))
+        .map(statementList ->
+            children(statementList)
+                .filter(tokens(TokenTypes.LAMBDA))
+                .findFirst()
+                .map(lambda -> new ScriptRef(null, defaultComment))
+                .orElseGet(() ->
+                    tree(statementList)
+                        .filter(tokens(TokenTypes.METHOD_REF))
+                        .findFirst()
+                        .flatMap(ref -> ofNullable(resolveFromMethodRef(classDoc, ref)))
+                        .orElseGet(() -> new ScriptRef(null, defaultComment))))
         .orElseGet(() -> new ScriptRef(null, defaultComment));
   }
 
@@ -268,32 +260,27 @@ public class JavaDocParser {
     var method =
         tree(scope)
             .filter(tokens(TokenTypes.METHOD_DEF))
-            .filter(
-                it ->
-                    children(it)
-                        .filter(tokens(TokenTypes.IDENT))
-                        .findFirst()
-                        .filter(e -> e.getText().equals(methodName))
-                        .isPresent())
+            .filter(it ->
+                children(it)
+                    .filter(tokens(TokenTypes.IDENT))
+                    .findFirst()
+                    .filter(e -> e.getText().equals(methodName))
+                    .isPresent())
             // One Argument
             .filter(it -> tree(it).filter(tokens(TokenTypes.PARAMETER_DEF)).count() == 1)
             // Context Type
-            .filter(
-                it ->
-                    tree(it)
-                        .filter(tokens(TokenTypes.PARAMETER_DEF))
-                        .findFirst()
-                        .flatMap(p -> children(p).filter(tokens(TokenTypes.TYPE)).findFirst())
-                        .filter(
-                            type ->
-                                toQualifiedName(classDoc.getNode(), getQualifiedName(type))
-                                    .equals("io.jooby.Context"))
-                        .isPresent())
+            .filter(it ->
+                tree(it)
+                    .filter(tokens(TokenTypes.PARAMETER_DEF))
+                    .findFirst()
+                    .flatMap(p -> children(p).filter(tokens(TokenTypes.TYPE)).findFirst())
+                    .filter(type ->
+                        toQualifiedName(classDoc.getNode(), getQualifiedName(type))
+                            .equals("io.jooby.Context"))
+                    .isPresent())
             .findFirst()
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "No method found: " + className + "." + methodName));
+            .orElseThrow(() ->
+                new IllegalArgumentException("No method found: " + className + "." + methodName));
     return children(method)
         .filter(tokens(TokenTypes.MODIFIERS))
         .findFirst()
@@ -340,20 +327,19 @@ public class JavaDocParser {
       return direct;
     }
     return baseDir.stream()
-        .map(
-            parentDir -> {
-              try (var stream = Files.walk(parentDir)) {
-                return stream
-                    .filter(Files::isRegularFile)
-                    // Check if the file ends with the path provided
-                    .filter(p -> p.endsWith(path.toString()))
-                    .findFirst()
-                    .orElse(null);
-              } catch (IOException e) {
-                // Log error or handle permission issues
-                return null;
-              }
-            })
+        .map(parentDir -> {
+          try (var stream = Files.walk(parentDir)) {
+            return stream
+                .filter(Files::isRegularFile)
+                // Check if the file ends with the path provided
+                .filter(p -> p.endsWith(path.toString()))
+                .findFirst()
+                .orElse(null);
+          } catch (IOException e) {
+            // Log error or handle permission issues
+            return null;
+          }
+        })
         .filter(Objects::nonNull)
         .findFirst();
   }

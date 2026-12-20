@@ -157,11 +157,10 @@ public class WebClient implements AutoCloseable {
         var futures = new ArrayList<CompletableFuture<String>>();
         for (var i = 0; i < concurrency; i++) {
           futures.add(
-              CompletableFuture.supplyAsync(
-                  () -> {
-                    executeCall(callback);
-                    return "success";
-                  }));
+              CompletableFuture.supplyAsync(() -> {
+                executeCall(callback);
+                return "success";
+              }));
           try {
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
           } catch (CompletionException x) {

@@ -29,12 +29,11 @@ public interface AnnotationSupport {
         ? List.of()
         : annotation.getElementValues().entrySet().stream()
             .filter(it -> predicate.test(it.getKey().getSimpleName().toString()))
-            .flatMap(
-                it ->
-                    Stream.of(it.getValue().getValue())
-                        .filter(Objects::nonNull)
-                        .flatMap(value -> annotationValue(value).stream())
-                        .map(Objects::toString))
+            .flatMap(it ->
+                Stream.of(it.getValue().getValue())
+                    .filter(Objects::nonNull)
+                    .flatMap(value -> annotationValue(value).stream())
+                    .map(Objects::toString))
             .toList();
   }
 
@@ -46,15 +45,13 @@ public interface AnnotationSupport {
         ? List.of()
         : annotation.getElementValues().entrySet().stream()
             .filter(it -> predicate.test(it.getKey().getSimpleName().toString()))
-            .flatMap(
-                it ->
-                    Stream.of(it.getValue().getValue())
-                        .filter(Objects::nonNull)
-                        .flatMap(
-                            e -> {
-                              var list = e instanceof List ? (List) e : List.of(e);
-                              return list.stream().map(mapper);
-                            }))
+            .flatMap(it ->
+                Stream.of(it.getValue().getValue())
+                    .filter(Objects::nonNull)
+                    .flatMap(e -> {
+                      var list = e instanceof List ? (List) e : List.of(e);
+                      return list.stream().map(mapper);
+                    }))
             .toList();
   }
 

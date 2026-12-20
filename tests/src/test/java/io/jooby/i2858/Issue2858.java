@@ -23,32 +23,28 @@ public class Issue2858 {
       ws(
           "/2858",
           (ctx, initializer) -> {
-            initializer.onConnect(
-                ws -> {
-                  try {
-                    ws.send(new JSONObject().put("connected", true).toString());
-                  } catch (Exception x) {
-                    x.printStackTrace();
-                    error = true;
-                  }
-                });
-            initializer.onMessage(
-                (ws, message) -> {
-                  ws.send(new JSONObject().put(message.value(), error).toString());
-                });
+            initializer.onConnect(ws -> {
+              try {
+                ws.send(new JSONObject().put("connected", true).toString());
+              } catch (Exception x) {
+                x.printStackTrace();
+                error = true;
+              }
+            });
+            initializer.onMessage((ws, message) -> {
+              ws.send(new JSONObject().put(message.value(), error).toString());
+            });
 
-            initializer.onError(
-                (ws, cause) -> {
-                  error = true;
-                  getLog().error("websocket error ", cause);
-                });
+            initializer.onError((ws, cause) -> {
+              error = true;
+              getLog().error("websocket error ", cause);
+            });
           });
 
-      error(
-          (ctx, cause, code) -> {
-            error = true;
-            getLog().error("application error ", cause);
-          });
+      error((ctx, cause, code) -> {
+        error = true;
+        getLog().error("application error ", cause);
+      });
     }
   }
 
@@ -56,20 +52,18 @@ public class Issue2858 {
   public void shouldBeAbleToSendMessageOnConnect(ServerTestRunner runner) {
     App2858 app = new App2858();
     runner
-        .use(
-            () -> {
-              app.error = false;
-              return app;
-            })
-        .ready(
-            client -> {
-              client.syncWebSocket(
-                  "/2858",
-                  ws -> {
-                    assertEquals("{\"connected\":true}", ws.lastMessage());
-                    assertEquals("{\"error\":false}", ws.send("error"));
-                  });
-            });
+        .use(() -> {
+          app.error = false;
+          return app;
+        })
+        .ready(client -> {
+          client.syncWebSocket(
+              "/2858",
+              ws -> {
+                assertEquals("{\"connected\":true}", ws.lastMessage());
+                assertEquals("{\"error\":false}", ws.send("error"));
+              });
+        });
 
     assertEquals(false, app.error);
   }

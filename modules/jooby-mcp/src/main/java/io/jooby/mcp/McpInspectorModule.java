@@ -128,10 +128,9 @@ public class McpInspectorModule implements Extension {
           return ctx.setResponseType(MediaType.json).render(configJson);
         });
 
-    app.onStarting(
-        () -> {
-          this.mcpSrvConfig = resolveMcpServerConfig(app);
-        });
+    app.onStarting(() -> {
+      this.mcpSrvConfig = resolveMcpServerConfig(app);
+    });
   }
 
   private String buildIndexHtml() {
@@ -169,9 +168,8 @@ public class McpInspectorModule implements Extension {
       return srvConfigs.stream()
           .filter(config -> config.getName().equals(defaultServer))
           .findFirst()
-          .orElseThrow(
-              () ->
-                  new StartupException("MCP server named '%s' not found".formatted(defaultServer)));
+          .orElseThrow(() ->
+              new StartupException("MCP server named '%s' not found".formatted(defaultServer)));
     }
 
     return srvConfigs.getFirst();

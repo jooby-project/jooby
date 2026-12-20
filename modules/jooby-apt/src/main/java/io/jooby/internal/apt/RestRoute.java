@@ -66,11 +66,8 @@ public class RestRoute extends WebRoute<RestRouter> {
 
   private Optional<String> dispatch(Element element) {
     return ofNullable(findAnnotationByName(element, "io.jooby.annotation.Dispatch"))
-        .map(
-            it ->
-                findAnnotationValue(it, AnnotationSupport.VALUE).stream()
-                    .findFirst()
-                    .orElse("worker"));
+        .map(it ->
+            findAnnotationValue(it, AnnotationSupport.VALUE).stream().findFirst().orElse("worker"));
   }
 
   private Optional<String> mediaType(Function<Element, List<String>> lookup) {
@@ -126,9 +123,8 @@ public class RestRoute extends WebRoute<RestRouter> {
       mediaType(httpMethod::produces)
           .ifPresent(produces -> block.add(statement(indent(2), ".setProduces(", produces, ")")));
       dispatch()
-          .ifPresent(
-              dispatch ->
-                  block.add(statement(indent(2), ".setExecutorKey(", string(dispatch), ")")));
+          .ifPresent(dispatch ->
+              block.add(statement(indent(2), ".setExecutorKey(", string(dispatch), ")")));
 
       attributeGenerator
           .toSourceCode(kt, this, 2)

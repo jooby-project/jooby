@@ -14,12 +14,11 @@ public class Issue3836 {
   @Test
   public void shouldSupportNameAttribute() throws Exception {
     new ProcessorRunner(new C3836())
-        .withSourceCode(
-            source -> {
-              Assertions.assertTrue(
-                  source.contains(
-                      "return"
-                          + " c.oddNameWithNameAttribute(ctx.query(\"some-http\").valueOrNull());"));
-            });
+        .withSourceCode(source -> {
+          Assertions.assertTrue(
+              source.contains(
+                  "return"
+                      + " c.oddNameWithNameAttribute(ctx.query(\"some-http\").valueOrNull());"));
+        });
   }
 }

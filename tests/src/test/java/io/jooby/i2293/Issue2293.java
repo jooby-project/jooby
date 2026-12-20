@@ -28,20 +28,17 @@ public class Issue2293 {
   public void shouldSendLargeResponseAsNonBlocking(ServerTestRunner runner) {
     String resource = "i2293.json";
     runner
-        .define(
-            app -> {
-              app.use(Reactor.reactor());
-              app.get(
-                  "/2293", ctx -> Mono.fromCallable(() -> resource).map(this::readJsonAsString));
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/2293",
-                  rsp -> {
-                    assertEquals(readJsonAsString(resource), rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.use(Reactor.reactor());
+          app.get("/2293", ctx -> Mono.fromCallable(() -> resource).map(this::readJsonAsString));
+        })
+        .ready(http -> {
+          http.get(
+              "/2293",
+              rsp -> {
+                assertEquals(readJsonAsString(resource), rsp.body().string());
+              });
+        });
   }
 
   public String readJsonAsString(String resourcePath) {

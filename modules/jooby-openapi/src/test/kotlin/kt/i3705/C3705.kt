@@ -41,7 +41,9 @@ class C3705_ : Extension {
 class App3705 : Kooby({ mvc(C3705_()) })
 
 class App3705b :
-  Kooby({
-    val beanScope = BeanScope()
-    mvc(C3705_(beanScope::get))
-  })
+  Kooby(
+    {
+      val beanScope = BeanScope()
+      mvc(C3705_(beanScope::get))
+    },
+  )

@@ -132,15 +132,14 @@ public class Environment {
       config
           .getConfig(key)
           .entrySet()
-          .forEach(
-              e -> {
-                Object value = e.getValue().unwrapped();
-                if (value instanceof List) {
-                  value = ((List) value).stream().collect(Collectors.joining(", "));
-                }
-                String k = p + e.getKey();
-                settings.put(k, value.toString());
-              });
+          .forEach(e -> {
+            Object value = e.getValue().unwrapped();
+            if (value instanceof List) {
+              value = ((List) value).stream().collect(Collectors.joining(", "));
+            }
+            String k = p + e.getKey();
+            settings.put(k, value.toString());
+          });
       return settings;
     }
     return Collections.emptyMap();

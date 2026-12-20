@@ -16,30 +16,27 @@ public class Issue3825 {
   @ServerTest
   public void shouldHaveAccessToBytes(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.ws(
-                  "/ws/3825",
-                  (ctx, initializer) -> {
-                    initializer.onMessage(
-                        (ws, message) -> {
-                          ws.send(
-                              ">bytes: "
-                                  + new String(message.bytes())
-                                  + "; "
-                                  + new String(message.byteBuffer().array()));
-                        });
-                  });
-            })
-        .ready(
-            client -> {
-              client.syncWebSocket(
-                  "/ws/3825",
-                  ws -> {
-                    assertEquals(
-                        ">bytes: bytes[]; bytes[]",
-                        ws.sendBytes("bytes[]".getBytes(StandardCharsets.UTF_8)));
-                  });
-            });
+        .define(app -> {
+          app.ws(
+              "/ws/3825",
+              (ctx, initializer) -> {
+                initializer.onMessage((ws, message) -> {
+                  ws.send(
+                      ">bytes: "
+                          + new String(message.bytes())
+                          + "; "
+                          + new String(message.byteBuffer().array()));
+                });
+              });
+        })
+        .ready(client -> {
+          client.syncWebSocket(
+              "/ws/3825",
+              ws -> {
+                assertEquals(
+                    ">bytes: bytes[]; bytes[]",
+                    ws.sendBytes("bytes[]".getBytes(StandardCharsets.UTF_8)));
+              });
+        });
   }
 }

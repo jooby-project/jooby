@@ -24,10 +24,9 @@ public class FooApp extends Jooby {
           return require(BarService.class).hello(ctx.query("name").value("Hello"));
         });
 
-    error(
-        (ctx, cause, code) -> {
-          ctx.send("Foo error handler: " + cause.getMessage());
-        });
+    error((ctx, cause, code) -> {
+      ctx.send("Foo error handler: " + cause.getMessage());
+    });
   }
 
   public static void main(String[] args) {

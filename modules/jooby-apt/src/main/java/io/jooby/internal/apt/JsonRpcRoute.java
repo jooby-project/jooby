@@ -39,12 +39,11 @@ public class JsonRpcRoute extends WebRoute<JsonRpcRouter> {
     // Check if we have any parameters that actually need to be parsed from the JSON payload
     boolean needsReader =
         parameters.stream()
-            .anyMatch(
-                p -> {
-                  String type = p.getType().toString();
-                  return !type.equals("io.jooby.Context")
-                      && !type.startsWith("kotlin.coroutines.Continuation");
-                });
+            .anyMatch(p -> {
+              String type = p.getType().toString();
+              return !type.equals("io.jooby.Context")
+                  && !type.startsWith("kotlin.coroutines.Continuation");
+            });
 
     if (needsReader) {
       if (kt) {

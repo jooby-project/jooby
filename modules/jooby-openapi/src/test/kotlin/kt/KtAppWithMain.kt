@@ -10,11 +10,13 @@ import io.jooby.kt.Kooby
 import io.jooby.kt.runApp
 
 class App :
-  Kooby({
-    install(OpenAPIModule())
+  Kooby(
+    {
+      install(OpenAPIModule())
 
-    get("/welcome") { "Welcome to Jooby!" }
-  })
+      get("/welcome") { "Welcome to Jooby!" }
+    },
+  )
 
 fun main(args: Array<String>) {
   runApp(args, ::App)

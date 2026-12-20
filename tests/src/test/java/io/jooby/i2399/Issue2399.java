@@ -16,29 +16,26 @@ public class Issue2399 {
   @ServerTest
   public void shouldHttp2NotLostStreamIdOnException(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.error(
-                  (ctx, cause, code) -> {
-                    ctx.send(cause.getMessage());
-                  });
+        .define(app -> {
+          app.error((ctx, cause, code) -> {
+            ctx.send(cause.getMessage());
+          });
 
-              app.get("/2399", ctx -> ctx.query("q").value());
-            })
+          app.get("/2399", ctx -> ctx.query("q").value());
+        })
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
-        .ready(
-            (http, https) -> {
-              https.get(
-                  "/2399",
-                  rsp -> {
-                    assertEquals("Missing value: 'q'", rsp.body().string());
-                  });
+        .ready((http, https) -> {
+          https.get(
+              "/2399",
+              rsp -> {
+                assertEquals("Missing value: 'q'", rsp.body().string());
+              });
 
-              https.get(
-                  "/2399/404",
-                  rsp -> {
-                    assertEquals("/2399/404", rsp.body().string());
-                  });
-            });
+          https.get(
+              "/2399/404",
+              rsp -> {
+                assertEquals("/2399/404", rsp.body().string());
+              });
+        });
   }
 }

@@ -33,59 +33,57 @@ public class Issue3853Mvc {
 
   public void shouldProjectData(ServerTestRunner runner, Extension extension) {
     runner
-        .define(
-            app -> {
-              app.install(extension);
+        .define(app -> {
+          app.install(extension);
 
-              app.mvc(new C3853_());
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/3853/stub",
-                  rsp -> {
-                    assertThat(rsp.body().string())
-                        .isEqualToIgnoringNewLines(
-                            """
-                            {"id":"cobb-001","name":"Dom Cobb"}
-                            """);
-                  });
-              http.get(
-                  "/3853/optional",
-                  rsp -> {
-                    assertThat(rsp.body().string())
-                        .isEqualToIgnoringNewLines(
-                            """
-                            {"id":"cobb-001","name":"Dom Cobb"}
-                            """);
-                  });
-              http.get(
-                  "/3853/list",
-                  rsp -> {
-                    assertThat(rsp.body().string())
-                        .isEqualToIgnoringNewLines(
-                            """
-                            [{"id":"cobb-001"}]
-                            """);
-                  });
-              http.get(
-                  "/3853/projected",
-                  rsp -> {
-                    assertThat(rsp.body().string())
-                        .isEqualToIgnoringNewLines(
-                            """
-                            {"id":"cobb-001","name":"Dom Cobb"}
-                            """);
-                  });
-              http.get(
-                  "/3853/projectedProjection",
-                  rsp -> {
-                    assertThat(rsp.body().string())
-                        .isEqualToIgnoringNewLines(
-                            """
-                            {"id":"cobb-001","name":"Dom Cobb"}
-                            """);
-                  });
-            });
+          app.mvc(new C3853_());
+        })
+        .ready(http -> {
+          http.get(
+              "/3853/stub",
+              rsp -> {
+                assertThat(rsp.body().string())
+                    .isEqualToIgnoringNewLines(
+                        """
+                        {"id":"cobb-001","name":"Dom Cobb"}
+                        """);
+              });
+          http.get(
+              "/3853/optional",
+              rsp -> {
+                assertThat(rsp.body().string())
+                    .isEqualToIgnoringNewLines(
+                        """
+                        {"id":"cobb-001","name":"Dom Cobb"}
+                        """);
+              });
+          http.get(
+              "/3853/list",
+              rsp -> {
+                assertThat(rsp.body().string())
+                    .isEqualToIgnoringNewLines(
+                        """
+                        [{"id":"cobb-001"}]
+                        """);
+              });
+          http.get(
+              "/3853/projected",
+              rsp -> {
+                assertThat(rsp.body().string())
+                    .isEqualToIgnoringNewLines(
+                        """
+                        {"id":"cobb-001","name":"Dom Cobb"}
+                        """);
+              });
+          http.get(
+              "/3853/projectedProjection",
+              rsp -> {
+                assertThat(rsp.body().string())
+                    .isEqualToIgnoringNewLines(
+                        """
+                        {"id":"cobb-001","name":"Dom Cobb"}
+                        """);
+              });
+        });
   }
 }

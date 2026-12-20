@@ -19,110 +19,25 @@ public class Issue2413 {
   @ServerTest
   public void shouldGenerateJsonAndXmlDefaultsJson(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module(new ObjectMapper()));
+        .define(app -> {
+          app.install(new Jackson2Module(new ObjectMapper()));
 
-              app.install(new Jackson2Module(new XmlMapper()));
+          app.install(new Jackson2Module(new XmlMapper()));
 
-              app.get("/2413", ctx -> new B2413("someId", "someName"));
-            })
-        .ready(
-            (WebClient http) -> {
-              http.header("Accept", "application/json")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/json", rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
-                      });
+          app.get("/2413", ctx -> new B2413("someId", "someName"));
+        })
+        .ready((WebClient http) -> {
+          http.header("Accept", "application/json")
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/json", rsp.body().contentType().toString().toLowerCase());
+                    assertEquals("{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
+                  });
 
-              http.header("Accept", "application/xml")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/xml;charset=utf-8",
-                            rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "<B2413><id>someId</id><name>someName</name></B2413>",
-                            rsp.body().string());
-                      });
-
-              http.header(
-                      "Accept",
-                      "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/xml;charset=utf-8",
-                            rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "<B2413><id>someId</id><name>someName</name></B2413>",
-                            rsp.body().string());
-                      });
-
-              http.header("Accept", "*/*")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/json", rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
-                      });
-
-              http.header("Accept", null)
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/json", rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
-                      });
-            });
-  }
-
-  @ServerTest
-  public void shouldGenerateJsonAndXmlDefaultsXml(ServerTestRunner runner) {
-    runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module(new XmlMapper(), MediaType.xml));
-
-              app.install(new Jackson2Module(new ObjectMapper()));
-
-              app.get("/2413", ctx -> new B2413("someId", "someName"));
-            })
-        .ready(
-            (WebClient http) -> {
-              http.header("Accept", "application/json")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/json", rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
-                      });
-
-              http.header("Accept", "application/xml")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/xml;charset=utf-8",
-                            rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "<B2413><id>someId</id><name>someName</name></B2413>",
-                            rsp.body().string());
-                      });
-
-              http.get(
+          http.header("Accept", "application/xml")
+              .get(
                   "/2413",
                   rsp -> {
                     assertEquals(
@@ -132,43 +47,114 @@ public class Issue2413 {
                         "<B2413><id>someId</id><name>someName</name></B2413>", rsp.body().string());
                   });
 
-              http.header(
-                      "Accept",
-                      "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/xml;charset=utf-8",
-                            rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "<B2413><id>someId</id><name>someName</name></B2413>",
-                            rsp.body().string());
-                      });
+          http.header(
+                  "Accept",
+                  "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/xml;charset=utf-8",
+                        rsp.body().contentType().toString().toLowerCase());
+                    assertEquals(
+                        "<B2413><id>someId</id><name>someName</name></B2413>", rsp.body().string());
+                  });
 
-              http.header("Accept", "*/*")
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/xml;charset=utf-8",
-                            rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "<B2413><id>someId</id><name>someName</name></B2413>",
-                            rsp.body().string());
-                      });
+          http.header("Accept", "*/*")
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/json", rsp.body().contentType().toString().toLowerCase());
+                    assertEquals("{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
+                  });
 
-              http.header("Accept", null)
-                  .get(
-                      "/2413",
-                      rsp -> {
-                        assertEquals(
-                            "application/xml;charset=utf-8",
-                            rsp.body().contentType().toString().toLowerCase());
-                        assertEquals(
-                            "<B2413><id>someId</id><name>someName</name></B2413>",
-                            rsp.body().string());
-                      });
-            });
+          http.header("Accept", null)
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/json", rsp.body().contentType().toString().toLowerCase());
+                    assertEquals("{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
+                  });
+        });
+  }
+
+  @ServerTest
+  public void shouldGenerateJsonAndXmlDefaultsXml(ServerTestRunner runner) {
+    runner
+        .define(app -> {
+          app.install(new Jackson2Module(new XmlMapper(), MediaType.xml));
+
+          app.install(new Jackson2Module(new ObjectMapper()));
+
+          app.get("/2413", ctx -> new B2413("someId", "someName"));
+        })
+        .ready((WebClient http) -> {
+          http.header("Accept", "application/json")
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/json", rsp.body().contentType().toString().toLowerCase());
+                    assertEquals("{\"id\":\"someId\",\"name\":\"someName\"}", rsp.body().string());
+                  });
+
+          http.header("Accept", "application/xml")
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/xml;charset=utf-8",
+                        rsp.body().contentType().toString().toLowerCase());
+                    assertEquals(
+                        "<B2413><id>someId</id><name>someName</name></B2413>", rsp.body().string());
+                  });
+
+          http.get(
+              "/2413",
+              rsp -> {
+                assertEquals(
+                    "application/xml;charset=utf-8",
+                    rsp.body().contentType().toString().toLowerCase());
+                assertEquals(
+                    "<B2413><id>someId</id><name>someName</name></B2413>", rsp.body().string());
+              });
+
+          http.header(
+                  "Accept",
+                  "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/xml;charset=utf-8",
+                        rsp.body().contentType().toString().toLowerCase());
+                    assertEquals(
+                        "<B2413><id>someId</id><name>someName</name></B2413>", rsp.body().string());
+                  });
+
+          http.header("Accept", "*/*")
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/xml;charset=utf-8",
+                        rsp.body().contentType().toString().toLowerCase());
+                    assertEquals(
+                        "<B2413><id>someId</id><name>someName</name></B2413>", rsp.body().string());
+                  });
+
+          http.header("Accept", null)
+              .get(
+                  "/2413",
+                  rsp -> {
+                    assertEquals(
+                        "application/xml;charset=utf-8",
+                        rsp.body().contentType().toString().toLowerCase());
+                    assertEquals(
+                        "<B2413><id>someId</id><name>someName</name></B2413>", rsp.body().string());
+                  });
+        });
   }
 }

@@ -47,16 +47,15 @@ public class RequestToCurl implements ToSnippet {
     }
     /* Body */
     var formUrlEncoded =
-        request.formUrlEncoded(
-            (schema, field) -> {
-              var option = "--data-urlencode";
-              var value = field.getValue();
-              if ("binary".equals(schema.getFormat())) {
-                option = "-F";
-                value = "@/file%1$s.extension";
-              }
-              return Map.entry(option, "\"" + field.getKey() + "=" + value + "\"");
-            });
+        request.formUrlEncoded((schema, field) -> {
+          var option = "--data-urlencode";
+          var value = field.getValue();
+          if ("binary".equals(schema.getFormat())) {
+            option = "-F";
+            value = "@/file%1$s.extension";
+          }
+          return Map.entry(option, "\"" + field.getKey() + "=" + value + "\"");
+        });
     if (formUrlEncoded.isEmpty()) {
       var body = request.getBody();
       if (body != null) {

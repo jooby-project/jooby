@@ -38,12 +38,11 @@ public class Issue3746 {
 
   private static void checkApp(RouteIterator iterator) {
     iterator
-        .next(
-            route -> {
-              assertEquals("GET /3746", route.toString());
-              assertEquals(Object.class.getName(), route.getDefaultResponse().getJavaType());
-              assertEquals("get3746", route.getOperationId());
-            })
+        .next(route -> {
+          assertEquals("GET /3746", route.toString());
+          assertEquals(Object.class.getName(), route.getDefaultResponse().getJavaType());
+          assertEquals("get3746", route.getOperationId());
+        })
         .verify();
   }
 }

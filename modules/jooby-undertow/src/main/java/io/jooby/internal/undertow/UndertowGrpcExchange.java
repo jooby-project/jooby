@@ -71,19 +71,18 @@ public class UndertowGrpcExchange implements GrpcExchange {
         // Wait for socket to become writable
         responseChannel
             .getWriteSetter()
-            .set(
-                ch -> {
-                  try {
-                    ch.write(payload);
-                    if (!payload.hasRemaining()) {
-                      ch.suspendWrites();
-                      doFlush(callback); // Proceed to flush
-                    }
-                  } catch (IOException e) {
-                    ch.suspendWrites();
-                    callback.accept(e);
-                  }
-                });
+            .set(ch -> {
+              try {
+                ch.write(payload);
+                if (!payload.hasRemaining()) {
+                  ch.suspendWrites();
+                  doFlush(callback); // Proceed to flush
+                }
+              } catch (IOException e) {
+                ch.suspendWrites();
+                callback.accept(e);
+              }
+            });
         responseChannel.resumeWrites();
       } else {
         // Written fully, proceed to flush immediately
@@ -102,18 +101,17 @@ public class UndertowGrpcExchange implements GrpcExchange {
         // Wait for socket to become flushable
         responseChannel
             .getWriteSetter()
-            .set(
-                ch -> {
-                  try {
-                    if (ch.flush()) {
-                      ch.suspendWrites();
-                      callback.accept(null);
-                    }
-                  } catch (IOException e) {
-                    ch.suspendWrites();
-                    callback.accept(e);
-                  }
-                });
+            .set(ch -> {
+              try {
+                if (ch.flush()) {
+                  ch.suspendWrites();
+                  callback.accept(null);
+                }
+              } catch (IOException e) {
+                ch.suspendWrites();
+                callback.accept(e);
+              }
+            });
         responseChannel.resumeWrites();
       }
     } catch (IOException e) {
@@ -140,18 +138,17 @@ public class UndertowGrpcExchange implements GrpcExchange {
         if (!responseChannel.flush()) {
           responseChannel
               .getWriteSetter()
-              .set(
-                  ch -> {
-                    try {
-                      if (ch.flush()) {
-                        ch.suspendWrites();
-                        endExchange();
-                      }
-                    } catch (IOException ignored) {
-                      ch.suspendWrites();
-                      endExchange();
-                    }
-                  });
+              .set(ch -> {
+                try {
+                  if (ch.flush()) {
+                    ch.suspendWrites();
+                    endExchange();
+                  }
+                } catch (IOException ignored) {
+                  ch.suspendWrites();
+                  endExchange();
+                }
+              });
           responseChannel.resumeWrites();
         } else {
           endExchange();

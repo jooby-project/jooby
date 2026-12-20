@@ -18,20 +18,18 @@ public class ConcurrentTest {
   public void makeSureBufferWork(ServerTestRunner runner) {
     var payload = "Hello World!";
     runner
-        .define(
-            app -> {
-              var outputFactory = app.getOutputFactory();
-              var message = outputFactory.wrap(payload);
+        .define(app -> {
+          var outputFactory = app.getOutputFactory();
+          var message = outputFactory.wrap(payload);
 
-              app.get(
-                  "/plaintext",
-                  ctx -> {
-                    return ctx.send(message);
-                  });
-            })
-        .ready(
-            http -> {
-              http.get("/plaintext").execute(50, rsp -> assertEquals(payload, rsp.body().string()));
-            });
+          app.get(
+              "/plaintext",
+              ctx -> {
+                return ctx.send(message);
+              });
+        })
+        .ready(http -> {
+          http.get("/plaintext").execute(50, rsp -> assertEquals(payload, rsp.body().string()));
+        });
   }
 }

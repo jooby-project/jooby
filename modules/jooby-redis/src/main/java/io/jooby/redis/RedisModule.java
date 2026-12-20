@@ -101,10 +101,9 @@ public class RedisModule implements Extension {
               .map(config::getString)
               .map(RedisURI::create)
               .findFirst()
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "Redis uri missing from application configuration: " + name));
+              .orElseThrow(() ->
+                  new IllegalStateException(
+                      "Redis uri missing from application configuration: " + name));
     }
     RedisClient client = RedisClient.create(uri);
     StatefulRedisConnection<String, String> connection = client.connect();

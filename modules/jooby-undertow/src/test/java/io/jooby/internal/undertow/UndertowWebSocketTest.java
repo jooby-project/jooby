@@ -164,15 +164,13 @@ class UndertowWebSocketTest {
     UndertowWebSocket ws = new UndertowWebSocket(ctx, channel);
     ws.fireConnect();
 
-    ws.forEach(
-        webSocket -> {
-          assertEquals(ws, webSocket);
-        });
+    ws.forEach(webSocket -> {
+      assertEquals(ws, webSocket);
+    });
 
-    ws.forEach(
-        webSocket -> {
-          throw new RuntimeException("Broadcast fail");
-        });
+    ws.forEach(webSocket -> {
+      throw new RuntimeException("Broadcast fail");
+    });
 
     verify(logger).debug(anyString(), any(), any(RuntimeException.class));
   }
@@ -415,16 +413,15 @@ class UndertowWebSocketTest {
 
     AtomicBoolean wasInterrupted = new AtomicBoolean(false);
     Thread t =
-        new Thread(
-            () -> {
-              Thread.currentThread().interrupt();
-              try {
-                ws.onFullTextMessage(channel, mock(BufferedTextMessage.class));
-              } catch (IOException e) {
-                // ignore
-              }
-              wasInterrupted.set(Thread.currentThread().isInterrupted());
-            });
+        new Thread(() -> {
+          Thread.currentThread().interrupt();
+          try {
+            ws.onFullTextMessage(channel, mock(BufferedTextMessage.class));
+          } catch (IOException e) {
+            // ignore
+          }
+          wasInterrupted.set(Thread.currentThread().isInterrupted());
+        });
 
     t.start();
     t.join();
@@ -482,10 +479,9 @@ class UndertowWebSocketTest {
 
       ArgumentCaptor<WebSocketCallback> callbackCaptor =
           ArgumentCaptor.forClass(WebSocketCallback.class);
-      webSockets.verify(
-          () ->
-              WebSockets.sendClose(
-                  eq(1000), eq("Normal"), eq(channel), callbackCaptor.capture(), eq(ws)));
+      webSockets.verify(() ->
+          WebSockets.sendClose(
+              eq(1000), eq("Normal"), eq(channel), callbackCaptor.capture(), eq(ws)));
 
       callbackCaptor.getValue().complete(channel, ws);
       ioUtils.verify(() -> IoUtils.safeClose(channel));

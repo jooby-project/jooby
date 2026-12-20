@@ -16,24 +16,21 @@ public class Issue2923 {
   @ServerTest
   public void shouldParseJavaRecord(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
-              app.get(
-                  "/2923",
-                  ctx -> {
-                    return ctx.query().to(Person2923.class);
-                  });
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/2923?firstname=Pedro&lastname=Picapiedra",
-                  rsp -> {
-                    assertEquals(
-                        "{\"firstname\":\"Pedro\",\"lastname\":\"Picapiedra\"}",
-                        rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.install(new Jackson2Module());
+          app.get(
+              "/2923",
+              ctx -> {
+                return ctx.query().to(Person2923.class);
+              });
+        })
+        .ready(http -> {
+          http.get(
+              "/2923?firstname=Pedro&lastname=Picapiedra",
+              rsp -> {
+                assertEquals(
+                    "{\"firstname\":\"Pedro\",\"lastname\":\"Picapiedra\"}", rsp.body().string());
+              });
+        });
   }
 }

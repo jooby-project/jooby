@@ -305,12 +305,11 @@ public class HibernateModule implements Extension {
     Need to scan due hibernate doesn't depend on validation classes
     */
     registry.entrySet().stream()
-        .filter(
-            it ->
-                it.getKey()
-                    .getRawType()
-                    .getName()
-                    .equals("jakarta.validation.ConstraintValidatorFactory"))
+        .filter(it ->
+            it.getKey()
+                .getRawType()
+                .getName()
+                .equals("jakarta.validation.ConstraintValidatorFactory"))
         .findFirst()
         .ifPresent(it -> sfb.applyValidatorFactory(it.getValue().get()));
 

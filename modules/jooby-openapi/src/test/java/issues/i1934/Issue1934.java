@@ -17,14 +17,13 @@ public class Issue1934 {
   @OpenAPITest(value = App1934.class, ignoreArguments = true)
   public void shouldParseContextParamArg(RouteIterator iterator) {
     iterator
-        .next(
-            route -> {
-              assertNull(route.getParameters());
-              ResponseExt response = route.getDefaultResponse();
-              assertEquals("200", response.getCode());
-              assertEquals("Success", response.getDescription());
-              assertEquals("examples.Person", response.getJavaType());
-            })
+        .next(route -> {
+          assertNull(route.getParameters());
+          ResponseExt response = route.getDefaultResponse();
+          assertEquals("200", response.getCode());
+          assertEquals("Success", response.getDescription());
+          assertEquals("examples.Person", response.getJavaType());
+        })
         .verify();
   }
 }

@@ -66,41 +66,40 @@ public class Issue3508ProblemDetails {
     var sizeLabel = extension instanceof HibernateValidatorModule ? "size" : "length";
     runner
         .use(() -> new App3508(extension, true))
-        .ready(
-            http -> {
-              request.setLogin("jk");
-              request.setPassword("123");
-              request.setConfirmPassword("1234");
-              request.setPerson(new Person(null, "Last Name"));
+        .ready(http -> {
+          request.setLogin("jk");
+          request.setPassword("123");
+          request.setConfirmPassword("1234");
+          request.setPerson(new Person(null, "Last Name"));
 
-              List<HttpProblem.Error> actualErrors =
-                  spec(runner)
-                      .body(request)
-                      .post(newAccEndpoint)
-                      .then()
-                      .assertThat()
-                      .statusCode(UNPROCESSABLE_ENTITY_CODE)
-                      .body("title", equalTo(DEFAULT_TITLE))
-                      .body("status", equalTo(UNPROCESSABLE_ENTITY_CODE))
-                      .body("detail", equalTo("5 constraint violation(s) detected"))
-                      .extract()
-                      .jsonPath()
-                      .getList("errors", HttpProblem.Error.class);
+          List<HttpProblem.Error> actualErrors =
+              spec(runner)
+                  .body(request)
+                  .post(newAccEndpoint)
+                  .then()
+                  .assertThat()
+                  .statusCode(UNPROCESSABLE_ENTITY_CODE)
+                  .body("title", equalTo(DEFAULT_TITLE))
+                  .body("status", equalTo(UNPROCESSABLE_ENTITY_CODE))
+                  .body("detail", equalTo("5 constraint violation(s) detected"))
+                  .extract()
+                  .jsonPath()
+                  .getList("errors", HttpProblem.Error.class);
 
-              var expectedErrors =
-                  List.of(
-                      new HttpProblem.Error("Passwords should match", ""),
-                      new HttpProblem.Error(sizeLabel + " must be between 8 and 24", "/password"),
-                      new HttpProblem.Error("must not be empty", "/person/firstName"),
-                      new HttpProblem.Error(
-                          sizeLabel + " must be between 8 and 24", "/confirmPassword"),
-                      new HttpProblem.Error(sizeLabel + " must be between 3 and 16", "/login"));
+          var expectedErrors =
+              List.of(
+                  new HttpProblem.Error("Passwords should match", ""),
+                  new HttpProblem.Error(sizeLabel + " must be between 8 and 24", "/password"),
+                  new HttpProblem.Error("must not be empty", "/person/firstName"),
+                  new HttpProblem.Error(
+                      sizeLabel + " must be between 8 and 24", "/confirmPassword"),
+                  new HttpProblem.Error(sizeLabel + " must be between 3 and 16", "/login"));
 
-              Assertions.assertThat(expectedErrors)
-                  .usingRecursiveComparison()
-                  .ignoringCollectionOrder()
-                  .isEqualTo(actualErrors);
-            });
+          Assertions.assertThat(expectedErrors)
+              .usingRecursiveComparison()
+              .ignoringCollectionOrder()
+              .isEqualTo(actualErrors);
+        });
   }
 
   private RequestSpecification spec(ServerTestRunner runner) {

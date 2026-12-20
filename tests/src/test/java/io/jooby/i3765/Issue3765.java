@@ -29,24 +29,22 @@ public class Issue3765 {
     // Create file
     Files.writeString(path, TestUtil._19kb + TestUtil._19kb + TestUtil._19kb);
     runner
-        .define(
-            app -> {
-              app.get("/3765", ctx -> FileDownload.build(path).deleteOnComplete().attachment());
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/3765",
-                  rsp -> {
-                    assertEquals(200, rsp.code());
-                    // Unix vs Windows
-                    assertTrue(Set.of("56832", "56928").contains(rsp.header("Content-Length")));
-                  });
-              while (Files.exists(path)) {
-                Thread.sleep(10);
-              }
-              assertFalse(Files.exists(path), "File " + path + " exists");
-            });
+        .define(app -> {
+          app.get("/3765", ctx -> FileDownload.build(path).deleteOnComplete().attachment());
+        })
+        .ready(http -> {
+          http.get(
+              "/3765",
+              rsp -> {
+                assertEquals(200, rsp.code());
+                // Unix vs Windows
+                assertTrue(Set.of("56832", "56928").contains(rsp.header("Content-Length")));
+              });
+          while (Files.exists(path)) {
+            Thread.sleep(10);
+          }
+          assertFalse(Files.exists(path), "File " + path + " exists");
+        });
   }
 
   @AfterAll

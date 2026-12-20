@@ -75,12 +75,11 @@ public class JoobyModule extends AbstractModule {
 
       if (value instanceof List<?> values) {
         componentType(values)
-            .forEach(
-                componentType -> {
-                  var listType = Types.listOf(componentType);
-                  Key key = Key.get(listType, Names.named(name));
-                  bind(key).toInstance(values);
-                });
+            .forEach(componentType -> {
+              var listType = Types.listOf(componentType);
+              Key key = Key.get(listType, Names.named(name));
+              bind(key).toInstance(values);
+            });
         value = values.stream().map(Object::toString).collect(Collectors.joining(","));
       }
       bindConstant().annotatedWith(named).to(value.toString());
@@ -88,15 +87,14 @@ public class JoobyModule extends AbstractModule {
   }
 
   /*package*/ void traverse(String p, ConfigObject root) {
-    root.forEach(
-        (n, v) -> {
-          if (v instanceof ConfigObject child) {
-            var path = p + n;
-            var named = Names.named(path);
-            bind(Config.class).annotatedWith(named).toProvider(child::toConfig);
-            traverse(path + ".", child);
-          }
-        });
+    root.forEach((n, v) -> {
+      if (v instanceof ConfigObject child) {
+        var path = p + n;
+        var named = Names.named(path);
+        bind(Config.class).annotatedWith(named).toProvider(child::toConfig);
+        traverse(path + ".", child);
+      }
+    });
   }
 
   private Stream<Class<?>> componentType(List<?> values) {

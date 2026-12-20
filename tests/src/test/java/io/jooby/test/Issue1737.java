@@ -40,49 +40,42 @@ public class Issue1737 {
   @ServerTest
   public void pac4jShouldWorkWithSignedSession(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.setSessionStore(
-                  SessionStore.signed(
-                      new Cookie("Test").setMaxAge(Duration.ofDays(7)), "123456789"));
+        .define(app -> {
+          app.setSessionStore(
+              SessionStore.signed(new Cookie("Test").setMaxAge(Duration.ofDays(7)), "123456789"));
 
-              app.install(
-                  new Pac4jModule()
-                      .client(
-                          conf ->
-                              new FormClient(
-                                  "/login", new SimpleTestUsernamePasswordAuthenticator())));
+          app.install(
+              new Pac4jModule()
+                  .client(conf ->
+                      new FormClient("/login", new SimpleTestUsernamePasswordAuthenticator())));
 
-              app.get(
-                  "/",
-                  ctx ->
-                      ctx.setResponseType(MediaType.html)
-                          .send(String.format(WELCOME, ctx.getUser())));
+          app.get(
+              "/",
+              ctx ->
+                  ctx.setResponseType(MediaType.html).send(String.format(WELCOME, ctx.getUser())));
 
-              app.get(
-                  "/some/page",
-                  ctx ->
-                      ctx.setResponseType(MediaType.html)
-                          .send(String.format(WELCOME, ctx.getUser())));
-            })
+          app.get(
+              "/some/page",
+              ctx ->
+                  ctx.setResponseType(MediaType.html).send(String.format(WELCOME, ctx.getUser())));
+        })
         .dontFollowRedirects()
-        .ready(
-            http -> {
-              // Save URL
-              String requestedPath = "http://localhost:9999/some/page";
-              String cookie =
-                  "Test=ftnFEEumoZJTty9t2TI649TA285kfDDntIVFIaDLANw|pac4jCsrfToken=f780c42c-f750-4b35-bb3d-96660acec005&pac4jRequestedUrl=p4j%7E302%3A"
-                      + URLEncoder.encode(requestedPath, "UTF-8");
-              http.header("Cookie", cookie);
-              http.post(
-                  "/callback?client_name=FormClient",
-                  new FormBody.Builder().add("username", "test").add("password", "test").build(),
-                  rsp -> {
-                    String updatedCookie = cleanCookie(rsp);
-                    assertTrue(updatedCookie.contains("pac4jUserProfiles="), updatedCookie);
-                    assertEquals(requestedPath, rsp.header("Location"));
-                  });
-            });
+        .ready(http -> {
+          // Save URL
+          String requestedPath = "http://localhost:9999/some/page";
+          String cookie =
+              "Test=ftnFEEumoZJTty9t2TI649TA285kfDDntIVFIaDLANw|pac4jCsrfToken=f780c42c-f750-4b35-bb3d-96660acec005&pac4jRequestedUrl=p4j%7E302%3A"
+                  + URLEncoder.encode(requestedPath, "UTF-8");
+          http.header("Cookie", cookie);
+          http.post(
+              "/callback?client_name=FormClient",
+              new FormBody.Builder().add("username", "test").add("password", "test").build(),
+              rsp -> {
+                String updatedCookie = cleanCookie(rsp);
+                assertTrue(updatedCookie.contains("pac4jUserProfiles="), updatedCookie);
+                assertEquals(requestedPath, rsp.header("Location"));
+              });
+        });
   }
 
   private String cleanCookie(Response response) {

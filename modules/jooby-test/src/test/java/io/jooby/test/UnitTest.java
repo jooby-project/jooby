@@ -167,18 +167,15 @@ public class UnitTest {
     app.ws(
         "/ws",
         (ctx, initializer) -> {
-          initializer.onConnect(
-              ws -> {
-                ws.send("#Connect");
-              });
-          initializer.onMessage(
-              (ws, message) -> {
-                ws.send("#" + message.value());
-              });
-          initializer.onClose(
-              (ws, status) -> {
-                System.out.println(status);
-              });
+          initializer.onConnect(ws -> {
+            ws.send("#Connect");
+          });
+          initializer.onMessage((ws, message) -> {
+            ws.send("#" + message.value());
+          });
+          initializer.onClose((ws, status) -> {
+            System.out.println(status);
+          });
         });
 
     LinkedList<String> messages = new LinkedList<>(Arrays.asList("#Connect", "#First", "#Second"));
@@ -187,10 +184,9 @@ public class UnitTest {
         "/ws",
         ws -> {
           ws.send("First");
-          ws.onMessage(
-              message -> {
-                assertEquals(messages.removeFirst(), message);
-              });
+          ws.onMessage(message -> {
+            assertEquals(messages.removeFirst(), message);
+          });
           ws.send("Second");
 
           ws.close();
@@ -206,10 +202,9 @@ public class UnitTest {
     app.ws(
         "/ws",
         (ctx, initializer) -> {
-          initializer.onMessage(
-              (ws, message) -> {
-                ws.render(message.to(PojoBody.class));
-              });
+          initializer.onMessage((ws, message) -> {
+            ws.render(message.to(PojoBody.class));
+          });
         });
 
     PojoBody pojo = new PojoBody();
@@ -219,10 +214,9 @@ public class UnitTest {
     router.ws(
         "/ws",
         ws -> {
-          ws.onMessage(
-              message -> {
-                assertEquals(messages.removeFirst(), message);
-              });
+          ws.onMessage(message -> {
+            assertEquals(messages.removeFirst(), message);
+          });
 
           WebSocketMessage message = mock(WebSocketMessage.class);
           when(message.to(PojoBody.class)).thenReturn(pojo);

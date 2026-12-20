@@ -244,32 +244,27 @@ public class AutoDataFakerMapper {
   public Map<String, Object> getCapabilityMap() {
     // 1. Domains Tree: "book" -> { "title": "faker.book().title()" }
     Map<String, Map<String, String>> domainsTree = new TreeMap<>();
-    specificRegistry.forEach(
-        (key, signature) -> {
-          int dotIndex = key.indexOf('.');
-          if (dotIndex > 0) {
-            String domain = key.substring(0, dotIndex);
-            String field = key.substring(dotIndex + 1);
-            domainsTree
-                .computeIfAbsent(domain, k -> new TreeMap<>())
-                .put(field, signature.toString());
-          }
-        });
+    specificRegistry.forEach((key, signature) -> {
+      int dotIndex = key.indexOf('.');
+      if (dotIndex > 0) {
+        String domain = key.substring(0, dotIndex);
+        String field = key.substring(dotIndex + 1);
+        domainsTree.computeIfAbsent(domain, k -> new TreeMap<>()).put(field, signature.toString());
+      }
+    });
 
     // 2. Generics Map: "title" -> "faker.book().title()"
     // (Using TreeMap for sorting)
     Map<String, String> genericsMap = new TreeMap<>();
-    genericRegistry.forEach(
-        (key, signature) -> {
-          genericsMap.put(key, signature.toString());
-        });
+    genericRegistry.forEach((key, signature) -> {
+      genericsMap.put(key, signature.toString());
+    });
 
     // 3. Types Map: "uuid" -> "faker.internet().uuid()"
     Map<String, String> typesMap = new TreeMap<>();
-    typeRegistry.forEach(
-        (key, signature) -> {
-          typesMap.put(key, signature.toString());
-        });
+    typeRegistry.forEach((key, signature) -> {
+      typesMap.put(key, signature.toString());
+    });
 
     // 4. Synonyms Copy
     Map<String, String> synonymsCopy = new TreeMap<>(synonymMap);

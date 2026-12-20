@@ -17,15 +17,14 @@ public class Issue3466 {
   @Test
   public void shouldGetNameFromParamLookup() throws Exception {
     new ProcessorRunner(new C3466())
-        .withRouter(
-            (app, source) -> {
-              assertTrue(
-                  source
-                      .toString()
-                      .contains(
-                          "ctx.lookup(\"client_id\", io.jooby.ParamSource.QUERY,"
-                              + " io.jooby.ParamSource.FORM)"));
-              assertFalse(source.toString().contains("ignoredBodyName"));
-            });
+        .withRouter((app, source) -> {
+          assertTrue(
+              source
+                  .toString()
+                  .contains(
+                      "ctx.lookup(\"client_id\", io.jooby.ParamSource.QUERY,"
+                          + " io.jooby.ParamSource.FORM)"));
+          assertFalse(source.toString().contains("ignoredBodyName"));
+        });
   }
 }

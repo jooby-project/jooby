@@ -26,52 +26,50 @@ public class Issue2557 {
   @ServerTest
   public void shouldWorkWithEmptyUUID(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
+        .define(app -> {
+          app.install(new Jackson2Module());
 
-              app.post(
-                  "/2557/strict",
-                  ctx -> {
-                    return ctx.form(MyStrict.class);
-                  });
-              app.post(
-                  "/2557/flexible",
-                  ctx -> {
-                    return ctx.getValueFactory()
-                        .convert(MyFlexible.class, ctx.form(), ConversionHint.Empty);
-                  });
-              app.post(
-                  "/2557/partial",
-                  ctx -> {
-                    return ctx.form(AllGoodWithPartialMatching.class);
-                  });
-            })
-        .ready(
-            http -> {
-              http.post(
-                  "/2557/strict",
-                  new FormBody.Builder().add("uuid", "").build(),
-                  rsp -> {
-                    var body = rsp.body().string();
-                    assertTrue(
-                        body.contains(
-                            "Cannot convert value: &apos;null&apos;, to:"
-                                + " &apos;io.jooby.i2557.Issue2557$MyStrict&apos;"),
-                        body);
-                  });
-              http.post(
-                  "/2557/flexible",
-                  new FormBody.Builder().add("uuid", "").build(),
-                  rsp -> {
-                    assertEquals("{\"uuid\":null}", rsp.body().string());
-                  });
-              http.post(
-                  "/2557/partial",
-                  new FormBody.Builder().add("uuid", "").add("name", "some").build(),
-                  rsp -> {
-                    assertEquals("{\"uuid\":null,\"name\":\"some\"}", rsp.body().string());
-                  });
-            });
+          app.post(
+              "/2557/strict",
+              ctx -> {
+                return ctx.form(MyStrict.class);
+              });
+          app.post(
+              "/2557/flexible",
+              ctx -> {
+                return ctx.getValueFactory()
+                    .convert(MyFlexible.class, ctx.form(), ConversionHint.Empty);
+              });
+          app.post(
+              "/2557/partial",
+              ctx -> {
+                return ctx.form(AllGoodWithPartialMatching.class);
+              });
+        })
+        .ready(http -> {
+          http.post(
+              "/2557/strict",
+              new FormBody.Builder().add("uuid", "").build(),
+              rsp -> {
+                var body = rsp.body().string();
+                assertTrue(
+                    body.contains(
+                        "Cannot convert value: &apos;null&apos;, to:"
+                            + " &apos;io.jooby.i2557.Issue2557$MyStrict&apos;"),
+                    body);
+              });
+          http.post(
+              "/2557/flexible",
+              new FormBody.Builder().add("uuid", "").build(),
+              rsp -> {
+                assertEquals("{\"uuid\":null}", rsp.body().string());
+              });
+          http.post(
+              "/2557/partial",
+              new FormBody.Builder().add("uuid", "").add("name", "some").build(),
+              rsp -> {
+                assertEquals("{\"uuid\":null,\"name\":\"some\"}", rsp.body().string());
+              });
+        });
   }
 }

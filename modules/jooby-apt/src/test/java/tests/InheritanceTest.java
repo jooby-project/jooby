@@ -20,62 +20,59 @@ public class InheritanceTest {
   @Test
   public void shouldWorkWithSubClass() throws Exception {
     new ProcessorRunner(new SubController())
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
-              router.get(
-                  "/base",
-                  rsp -> {
-                    assertEquals("base", rsp.value());
-                  });
-              router.get(
-                  "/base/withPath",
-                  rsp -> {
-                    assertEquals("withPath", rsp.value());
-                  });
-              router.get(
-                  "/base/subPath",
-                  rsp -> {
-                    assertEquals("subPath", rsp.value());
-                  });
-            });
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
+          router.get(
+              "/base",
+              rsp -> {
+                assertEquals("base", rsp.value());
+              });
+          router.get(
+              "/base/withPath",
+              rsp -> {
+                assertEquals("withPath", rsp.value());
+              });
+          router.get(
+              "/base/subPath",
+              rsp -> {
+                assertEquals("subPath", rsp.value());
+              });
+        });
   }
 
   @Test
   public void shouldProcessEmptySubclasses() throws Exception {
     new ProcessorRunner(new EmptySubClassController())
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
-              router.get(
-                  "/override",
-                  rsp -> {
-                    assertEquals("base", rsp.value());
-                  });
-              router.get(
-                  "/override/withPath",
-                  rsp -> {
-                    assertEquals("withPath", rsp.value());
-                  });
-            });
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
+          router.get(
+              "/override",
+              rsp -> {
+                assertEquals("base", rsp.value());
+              });
+          router.get(
+              "/override/withPath",
+              rsp -> {
+                assertEquals("withPath", rsp.value());
+              });
+        });
   }
 
   @Test
   public void shouldProcessWithOverrideMethodSubclasses() throws Exception {
     new ProcessorRunner(new OverrideMethodSubClassController())
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
-              router.get(
-                  "/overrideMethod",
-                  rsp -> {
-                    assertEquals("base", rsp.value());
-                  });
-              router.get(
-                  "/overrideMethod/newpath",
-                  rsp -> {
-                    assertEquals("withPath", rsp.value());
-                  });
-            });
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
+          router.get(
+              "/overrideMethod",
+              rsp -> {
+                assertEquals("base", rsp.value());
+              });
+          router.get(
+              "/overrideMethod/newpath",
+              rsp -> {
+                assertEquals("withPath", rsp.value());
+              });
+        });
   }
 }

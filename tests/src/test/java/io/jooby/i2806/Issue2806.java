@@ -28,44 +28,38 @@ public class Issue2806 {
             new ServerOptions()
                 .setOutput(new OutputOptions().setSize(ServerOptions._16KB / 2))
                 .setMaxRequestSize(ServerOptions._16KB))
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
+        .define(app -> {
+          app.install(new Jackson2Module());
 
-              app.error(
-                  (ctx, cause, code) -> {
-                    Map map =
-                        ImmutableMap.of(
-                            "router", ctx.getRouter() != null, "route", ctx.getRoute() != null);
-                    ctx.render(map);
-                  });
+          app.error((ctx, cause, code) -> {
+            Map map =
+                ImmutableMap.of("router", ctx.getRouter() != null, "route", ctx.getRoute() != null);
+            ctx.render(map);
+          });
 
-              app.post(
-                  "/2806",
-                  ctx -> {
-                    return ctx.body().value("");
-                  });
+          app.post(
+              "/2806",
+              ctx -> {
+                return ctx.body().value("");
+              });
 
-              app.get("/2806", ctx -> ctx.body().value(""));
-            })
-        .ready(
-            client -> {
-              // Exceeds
-              client
-                  .post("/2806", RequestBody.create(_19kb, MediaType.get("text/plain")))
-                  .execute(
-                      rsp -> {
-                        assertEquals(413, rsp.code());
-                        assertEquals("{\"router\":true,\"route\":true}", rsp.body().string());
-                      });
+          app.get("/2806", ctx -> ctx.body().value(""));
+        })
+        .ready(client -> {
+          // Exceeds
+          client
+              .post("/2806", RequestBody.create(_19kb, MediaType.get("text/plain")))
+              .execute(rsp -> {
+                assertEquals(413, rsp.code());
+                assertEquals("{\"router\":true,\"route\":true}", rsp.body().string());
+              });
 
-              client
-                  .get("/2806")
-                  .execute(
-                      rsp -> {
-                        assertEquals(200, rsp.code());
-                        assertEquals("", rsp.body().string());
-                      });
-            });
+          client
+              .get("/2806")
+              .execute(rsp -> {
+                assertEquals(200, rsp.code());
+                assertEquals("", rsp.body().string());
+              });
+        });
   }
 }

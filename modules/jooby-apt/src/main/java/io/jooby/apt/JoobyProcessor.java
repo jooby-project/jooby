@@ -115,10 +115,9 @@ public class JoobyProcessor extends AbstractProcessor {
         new MvcContext(
             processingEnvironment,
             ofNullable(output)
-                .orElseGet(
-                    () ->
-                        (kind, message) ->
-                            processingEnvironment.getMessager().printMessage(kind, message)));
+                .orElseGet(() ->
+                    (kind, message) ->
+                        processingEnvironment.getMessager().printMessage(kind, message)));
     super.init(processingEnvironment);
   }
 

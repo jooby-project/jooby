@@ -9,17 +9,19 @@ import io.jooby.kt.Kooby
 import kotlinx.coroutines.delay
 
 class KtCoroutineRouteIdioms :
-  Kooby({
-    coroutine {
-      get("/version") {
-        delay(100)
-        "version"
-      }
+  Kooby(
+    {
+      coroutine {
+        get("/version") {
+          delay(100)
+          "version"
+        }
 
-      path("/api") {
-        patch("/version") { "version" }
+        path("/api") {
+          patch("/version") { "version" }
 
-        get("/people") { "people" }
+          get("/people") { "people" }
+        }
       }
-    }
-  })
+    },
+  )

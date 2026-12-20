@@ -94,7 +94,7 @@ public interface UnitOfWork {
    */
   default void accept(SneakyThrows.Consumer<EntityManager> callback) {
     apply(
-        ((entityManager) -> {
+        (entityManager -> {
           callback.accept(entityManager);
           return null;
         }));

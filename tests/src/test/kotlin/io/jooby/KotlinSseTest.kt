@@ -21,7 +21,8 @@ class KotlinSseTest {
 
     assertEquals(
       listOf("/kotlin-sse/events", "/kotlin-sse/alias", "/kotlin-sse/{name}"),
-      app.routes.map { it.pattern })
+      app.routes.map { it.pattern },
+    )
 
     val ctx = mock(Context::class.java, RETURNS_SELF)
     val emitter = mock(ServerSentEmitter::class.java)
@@ -29,9 +30,11 @@ class KotlinSseTest {
     `when`(ctx.path("name")).thenReturn(Value.value(ValueFactory(), "name", "Ada"))
     `when`(ctx.requestPath).thenReturn("/kotlin-sse/Ada")
     doAnswer { call ->
-      call.getArgument<ServerSentEmitter.Handler>(0).handle(emitter)
-      ctx
-    }.`when`(ctx).upgrade(any(ServerSentEmitter.Handler::class.java))
+        call.getArgument<ServerSentEmitter.Handler>(0).handle(emitter)
+        ctx
+      }
+      .`when`(ctx)
+      .upgrade(any(ServerSentEmitter.Handler::class.java))
 
     app.routes.forEach { route ->
       assertEquals("SSE", route.method)

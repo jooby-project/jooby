@@ -15,27 +15,24 @@ public class Issue2408 {
   @ServerTest
   public void shouldNotIgnoreAnnotationOnParam(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mvc(new C2408_());
-              app.error(
-                  (ctx, cause, code) -> {
-                    ctx.send(cause.getMessage());
-                  });
-            })
-        .ready(
-            (WebClient http) -> {
-              http.get(
-                  "/2408/nullable?blah=stuff",
-                  rsp -> {
-                    assertEquals("nothing", rsp.body().string());
-                  });
+        .define(app -> {
+          app.mvc(new C2408_());
+          app.error((ctx, cause, code) -> {
+            ctx.send(cause.getMessage());
+          });
+        })
+        .ready((WebClient http) -> {
+          http.get(
+              "/2408/nullable?blah=stuff",
+              rsp -> {
+                assertEquals("nothing", rsp.body().string());
+              });
 
-              http.get(
-                  "/2408/nonnull",
-                  rsp -> {
-                    assertEquals("Missing value: 'name'", rsp.body().string());
-                  });
-            });
+          http.get(
+              "/2408/nonnull",
+              rsp -> {
+                assertEquals("Missing value: 'name'", rsp.body().string());
+              });
+        });
   }
 }

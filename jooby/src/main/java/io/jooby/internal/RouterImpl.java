@@ -517,14 +517,13 @@ public class RouterImpl implements Router {
     if (!StandardCharsets.US_ASCII.newEncoder().canEncode(pattern)) {
       var pureAscii =
           Stream.of(pattern.split("/"))
-              .map(
-                  segment -> {
-                    if (segment.matches(".*\\{([^}]*.?)}.*")) {
-                      // Ignore path parameter
-                      return segment;
-                    }
-                    return XSS.uri(segment);
-                  })
+              .map(segment -> {
+                if (segment.matches(".*\\{([^}]*.?)}.*")) {
+                  // Ignore path parameter
+                  return segment;
+                }
+                return XSS.uri(segment);
+              })
               .collect(Collectors.joining("/"));
       consumer.accept(pureAscii);
     }
@@ -820,10 +819,8 @@ public class RouterImpl implements Router {
               .max()
               .orElse(0);
 
-      routes.forEach(
-          r ->
-              buff.append(String.format("\n  %-" + size + "s", r.getMethod()))
-                  .append(r.getPattern()));
+      routes.forEach(r ->
+          buff.append(String.format("\n  %-" + size + "s", r.getMethod())).append(r.getPattern()));
     }
     return !buff.isEmpty() ? buff.substring(1) : "";
   }

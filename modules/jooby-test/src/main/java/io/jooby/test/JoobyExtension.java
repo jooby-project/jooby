@@ -58,13 +58,12 @@ public class JoobyExtension
     context
         .getElement()
         .ifPresent(
-            throwingConsumer(
-                element -> {
-                  JoobyTest metadata = element.getAnnotation(JoobyTest.class);
-                  if (metadata != null) {
-                    startApp(context, metadata);
-                  }
-                }));
+            throwingConsumer(element -> {
+              JoobyTest metadata = element.getAnnotation(JoobyTest.class);
+              if (metadata != null) {
+                startApp(context, metadata);
+              }
+            }));
   }
 
   private Jooby startApp(ExtensionContext context, JoobyTest metadata) throws Exception {
@@ -102,10 +101,9 @@ public class JoobyExtension
                 .filter(it -> it.getParameterCount() == 0)
                 .findFirst()
                 .map(SneakyThrows.throwingFunction(c -> c.newInstance()))
-                .orElseThrow(
-                    () ->
-                        new IllegalArgumentException(
-                            "Default constructor for: " + applicationType.getName()));
+                .orElseThrow(() ->
+                    new IllegalArgumentException(
+                        "Default constructor for: " + applicationType.getName()));
   }
 
   @Override
@@ -113,13 +111,12 @@ public class JoobyExtension
     context
         .getElement()
         .ifPresent(
-            throwingConsumer(
-                element -> {
-                  JoobyTest metadata = element.getAnnotation(JoobyTest.class);
-                  if (metadata != null) {
-                    startApp(context, metadata);
-                  }
-                }));
+            throwingConsumer(element -> {
+              JoobyTest metadata = element.getAnnotation(JoobyTest.class);
+              if (metadata != null) {
+                startApp(context, metadata);
+              }
+            }));
   }
 
   @Override

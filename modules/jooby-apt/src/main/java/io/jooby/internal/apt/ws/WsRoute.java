@@ -5,17 +5,18 @@
  */
 package io.jooby.internal.apt.ws;
 
-import io.jooby.internal.apt.*;
+import static io.jooby.internal.apt.CodeBlock.*;
+import static java.lang.System.lineSeparator;
+
+import java.util.Map;
+import java.util.StringJoiner;
 
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.TypeMirror;
-import java.util.Map;
-import java.util.StringJoiner;
 
-import static io.jooby.internal.apt.CodeBlock.*;
-import static java.lang.System.lineSeparator;
+import io.jooby.internal.apt.*;
 
 public class WsRoute extends WebRoute<WsRouter> {
 
@@ -67,8 +68,7 @@ public class WsRoute extends WebRoute<WsRouter> {
     if (isUncheckedCast()) {
       buffer
           .append(indent)
-          .append(
-              kt ? "@Suppress(\"UNCHECKED_CAST\") " : "@SuppressWarnings(\"unchecked\") ")
+          .append(kt ? "@Suppress(\"UNCHECKED_CAST\") " : "@SuppressWarnings(\"unchecked\") ")
           .append(lineSeparator());
     }
 
@@ -77,9 +77,7 @@ public class WsRoute extends WebRoute<WsRouter> {
       return;
     }
 
-    buffer.append(
-        statement(
-            indent, kt ? "val" : "var", " __wsReturn = ", expr, semicolon(kt)));
+    buffer.append(statement(indent, kt ? "val" : "var", " __wsReturn = ", expr, semicolon(kt)));
     String rawErasure = wsReturnType.getRawType().toString();
     switch (rawErasure) {
       case "java.lang.String", "byte[]", "java.nio.ByteBuffer" ->
@@ -124,8 +122,7 @@ public class WsRoute extends WebRoute<WsRouter> {
       return expr;
     }
 
-    getContext()
-        .error("Unsupported websocket handler parameter type: %s.", rawParamType);
+    getContext().error("Unsupported websocket handler parameter type: %s.", rawParamType);
     return "null";
   }
 
@@ -168,8 +165,8 @@ public class WsRoute extends WebRoute<WsRouter> {
     }
   }
 
-  private static TypeMirror websocketParameterRawType(javax.lang.model.util.Types types,
-                                                      VariableElement parameter) {
+  private static TypeMirror websocketParameterRawType(
+      javax.lang.model.util.Types types, VariableElement parameter) {
     return new TypeDefinition(types, parameter.asType()).getRawType();
   }
 }

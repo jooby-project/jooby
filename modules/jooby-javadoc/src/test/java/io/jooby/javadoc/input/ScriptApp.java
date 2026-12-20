@@ -82,20 +82,19 @@ public class ScriptApp extends Jooby {
               });
         });
 
-    routes(
-        () -> {
-          /*
-           * Routes.
-           */
-          post("/routes", Context::getRequestPath);
-          path(
-              "/nested",
-              () -> {
-                /*
-                 * Last.
-                 */
-                get("/last", Context::getRequestPath);
-              });
-        });
+    routes(() -> {
+      /*
+       * Routes.
+       */
+      post("/routes", Context::getRequestPath);
+      path(
+          "/nested",
+          () -> {
+            /*
+             * Last.
+             */
+            get("/last", Context::getRequestPath);
+          });
+    });
   }
 }

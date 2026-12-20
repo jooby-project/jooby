@@ -49,22 +49,18 @@ public class MvcContext {
   private void computeReactiveTypes(
       ProcessingEnvironment processingEnvironment, BiConsumer<TypeElement, ReactiveType> consumer) {
     ReactiveType.supportedTypes()
-        .forEach(
-            reactiveType -> {
-              var handlerType =
-                  processingEnvironment
-                      .getElementUtils()
-                      .getTypeElement(reactiveType.handlerType());
-              if (handlerType != null) {
-                // Handler Type is on classpath
-                reactiveType.reactiveTypes().stream()
-                    .map(it -> processingEnvironment.getElementUtils().getTypeElement(it))
-                    .forEach(
-                        it -> {
-                          superTypes(it).forEach(t -> consumer.accept(t, reactiveType));
-                        });
-              }
-            });
+        .forEach(reactiveType -> {
+          var handlerType =
+              processingEnvironment.getElementUtils().getTypeElement(reactiveType.handlerType());
+          if (handlerType != null) {
+            // Handler Type is on classpath
+            reactiveType.reactiveTypes().stream()
+                .map(it -> processingEnvironment.getElementUtils().getTypeElement(it))
+                .forEach(it -> {
+                  superTypes(it).forEach(t -> consumer.accept(t, reactiveType));
+                });
+          }
+        });
   }
 
   public void add(WebRouter<?> router) {

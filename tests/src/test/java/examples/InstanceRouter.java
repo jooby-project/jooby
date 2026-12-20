@@ -35,9 +35,8 @@ public class InstanceRouter {
   @GET
   @Path("/voidwriter")
   public void writer(Context ctx) throws Exception {
-    ctx.responseWriter(
-        writer -> {
-          writer.println("writer");
-        });
+    ctx.responseWriter(writer -> {
+      writer.println("writer");
+    });
   }
 }

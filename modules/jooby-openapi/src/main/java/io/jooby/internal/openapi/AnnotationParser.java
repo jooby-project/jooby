@@ -199,10 +199,8 @@ public class AnnotationParser {
               .filter(e -> e instanceof LdcInsnNode && ((LdcInsnNode) e).cst instanceof Type)
               .findFirst()
               .map(e -> (Type) ((LdcInsnNode) e).cst)
-              .orElseThrow(
-                  () ->
-                      new IllegalStateException(
-                          "Mvc class not found: " + InsnSupport.toString(node)));
+              .orElseThrow(() ->
+                  new IllegalStateException("Mvc class not found: " + InsnSupport.toString(node)));
       return parse(ctx, prefix, type);
     } else if (signature.matches(MVC_EXTENSION)) {
       AbstractInsnNode previous = node.getPrevious();
@@ -237,25 +235,23 @@ public class AnnotationParser {
               // extension from controller class
               type =
                   InsnSupport.prev(methodInsnNode.getPrevious())
-                      .filter(
-                          e ->
-                              (e instanceof LdcInsnNode ldcInsnNode
-                                      && (ldcInsnNode.cst instanceof Type))
-                                  || (e instanceof MethodInsnNode method)
-                                      && (!Type.getReturnType(method.desc)
-                                          .getClassName()
-                                          .equals(Object.class.getName())))
+                      .filter(e ->
+                          (e instanceof LdcInsnNode ldcInsnNode
+                                  && (ldcInsnNode.cst instanceof Type))
+                              || (e instanceof MethodInsnNode method)
+                                  && (!Type.getReturnType(method.desc)
+                                      .getClassName()
+                                      .equals(Object.class.getName())))
                       .findFirst()
-                      .map(
-                          e -> {
-                            if (e instanceof LdcInsnNode ldcInsnNode) {
-                              return ldcInsnNode.cst;
-                            } else if (e instanceof MethodInsnNode method) {
-                              return Type.getReturnType(method.desc);
-                            } else {
-                              return e;
-                            }
-                          })
+                      .map(e -> {
+                        if (e instanceof LdcInsnNode ldcInsnNode) {
+                          return ldcInsnNode.cst;
+                        } else if (e instanceof MethodInsnNode method) {
+                          return Type.getReturnType(method.desc);
+                        } else {
+                          return e;
+                        }
+                      })
                       .filter(it -> it instanceof Type)
                       .map(it -> (Type) it)
                       .orElse(type);
@@ -297,23 +293,20 @@ public class AnnotationParser {
         var className = operationExt.getControllerName().replace("/", ".");
         javaDocParser
             .parse(className)
-            .ifPresent(
-                doc -> {
-                  JavaDocSetter.setPath(operationExt, doc);
-                  var parameterNames =
-                      Optional.ofNullable(operationExt.getNode().parameters)
-                          .orElse(List.of())
-                          .stream()
-                          .map(p -> p.name)
-                          .toList();
-                  var parameterTypes =
-                      Stream.of(Type.getArgumentTypes(operationExt.getNode().desc))
-                          .map(Type::getClassName)
-                          .toList();
-                  doc.getMethod(operationExt.getOperationId(), parameterTypes)
-                      .ifPresent(
-                          methodDoc -> JavaDocSetter.set(operationExt, methodDoc, parameterNames));
-                });
+            .ifPresent(doc -> {
+              JavaDocSetter.setPath(operationExt, doc);
+              var parameterNames =
+                  Optional.ofNullable(operationExt.getNode().parameters).orElse(List.of()).stream()
+                      .map(p -> p.name)
+                      .toList();
+              var parameterTypes =
+                  Stream.of(Type.getArgumentTypes(operationExt.getNode().desc))
+                      .map(Type::getClassName)
+                      .toList();
+              doc.getMethod(operationExt.getOperationId(), parameterTypes)
+                  .ifPresent(
+                      methodDoc -> JavaDocSetter.set(operationExt, methodDoc, parameterNames));
+            });
       } catch (Exception x) {
         throw SneakyThrows.propagate(x);
       }
@@ -328,11 +321,10 @@ public class AnnotationParser {
     }
     node.methods.stream()
         .filter(AnnotationParser::isRouter)
-        .forEach(
-            it -> {
-              String signature = it.name + it.desc.substring(0, it.desc.indexOf(')') + 1);
-              methods.put(signature, it);
-            });
+        .forEach(it -> {
+          String signature = it.name + it.desc.substring(0, it.desc.indexOf(')') + 1);
+          methods.put(signature, it);
+        });
     return methods;
   }
 
@@ -421,13 +413,12 @@ public class AnnotationParser {
             method.localVariables.stream()
                 .filter(var -> javaName.contains(var.name))
                 .findFirst()
-                .orElseThrow(
-                    () ->
-                        new IllegalStateException(
-                            "Parameter type not found on method: "
-                                + method.name
-                                + ", parameter: "
-                                + parameter.name));
+                .orElseThrow(() ->
+                    new IllegalStateException(
+                        "Parameter type not found on method: "
+                            + method.name
+                            + ", parameter: "
+                            + parameter.name));
         String javaType =
             variable.signature == null
                 ? ASMType.parse(variable.desc)
@@ -703,11 +694,10 @@ public class AnnotationParser {
     List<String> methods =
         findAnnotationByType(annotations, httpMethods()).stream()
             .map(n -> Type.getType(n.desc).getClassName())
-            .map(
-                name -> {
-                  String[] names = name.split("\\.");
-                  return names[names.length - 1];
-                })
+            .map(name -> {
+              String[] names = name.split("\\.");
+              return names[names.length - 1];
+            })
             .distinct()
             .collect(Collectors.toList());
     if (methods.size() == 1 && methods.contains("Path")) {

@@ -39,37 +39,35 @@ public class Issue3508 {
   @ServerTest
   public void shouldValidateUsingProxy(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
-              app.install(new HibernateValidatorModule());
+        .define(app -> {
+          app.install(new Jackson2Module());
+          app.install(new HibernateValidatorModule());
 
-              app.get("/3508/query", validate(ctx -> ctx.query().to(Bean3508.class)));
+          app.get("/3508/query", validate(ctx -> ctx.query().to(Bean3508.class)));
 
-              app.post("/3508/post", validate(ctx -> ctx.body(Bean3508.class)));
+          app.post("/3508/post", validate(ctx -> ctx.body(Bean3508.class)));
 
-              app.use(BeanValidator.validate());
-              app.get("/3508/queryWithType", ctx -> ctx.query(Bean3508.class));
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/3508/queryWithType",
-                  rsp -> {
-                    assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
-                  });
-              http.get(
-                  "/3508/query",
-                  rsp -> {
-                    assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
-                  });
-              http.post(
-                  "/3508/post",
-                  RequestBody.create("{}", MediaType.parse("application/json")),
-                  rsp -> {
-                    assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
-                  });
-            });
+          app.use(BeanValidator.validate());
+          app.get("/3508/queryWithType", ctx -> ctx.query(Bean3508.class));
+        })
+        .ready(http -> {
+          http.get(
+              "/3508/queryWithType",
+              rsp -> {
+                assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
+              });
+          http.get(
+              "/3508/query",
+              rsp -> {
+                assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
+              });
+          http.post(
+              "/3508/post",
+              RequestBody.create("{}", MediaType.parse("application/json")),
+              rsp -> {
+                assertEquals(StatusCode.UNPROCESSABLE_ENTITY.value(), rsp.code());
+              });
+        });
   }
 
   @ServerTest
@@ -99,145 +97,141 @@ public class Issue3508 {
     var json = JsonMapper.builder().build();
     runner
         .use(() -> new App3508(extension, false))
-        .ready(
-            http -> {
-              http.post(
-                  "/create-person",
-                  RequestBody.create(
-                      json.writeValueAsBytes(new Person(null, "Last Name")),
-                      MediaType.get("application/json")),
-                  rsp -> {
-                    assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
-                    var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
-                    var fieldError =
+        .ready(http -> {
+          http.post(
+              "/create-person",
+              RequestBody.create(
+                  json.writeValueAsBytes(new Person(null, "Last Name")),
+                  MediaType.get("application/json")),
+              rsp -> {
+                assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
+                var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
+                var fieldError =
+                    new ValidationResult.Error(
+                        "firstName",
+                        List.of("must not be empty"),
+                        ValidationResult.ErrorType.FIELD);
+                var expectedResult = buildResult(List.of(fieldError));
+
+                assertThat(expectedResult)
+                    .usingRecursiveComparison()
+                    .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
+                    .isEqualTo(actualResult);
+              });
+
+          http.post(
+              "/create-array-of-persons",
+              RequestBody.create(
+                  json.writeValueAsBytes(
+                      List.of(
+                          new Person("First Name", "Last Name"), new Person(null, "Last Name 2"))),
+                  MediaType.get("application/json")),
+              rsp -> {
+                assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
+                var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
+
+                var fieldError =
+                    new ValidationResult.Error(
+                        "firstName",
+                        List.of("must not be empty"),
+                        ValidationResult.ErrorType.FIELD);
+                var expectedResult = buildResult(List.of(fieldError));
+
+                assertThat(expectedResult)
+                    .usingRecursiveComparison()
+                    .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
+                    .isEqualTo(actualResult);
+              });
+
+          http.post(
+              "/create-list-of-persons",
+              RequestBody.create(
+                  json.writeValueAsBytes(
+                      List.of(
+                          new Person("First Name", "Last Name"), new Person(null, "Last Name 2"))),
+                  MediaType.get("application/json")),
+              rsp -> {
+                assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
+                var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
+                var fieldError =
+                    new ValidationResult.Error(
+                        "firstName",
+                        List.of("must not be empty"),
+                        ValidationResult.ErrorType.FIELD);
+                var expectedResult = buildResult(List.of(fieldError));
+
+                assertThat(expectedResult)
+                    .usingRecursiveComparison()
+                    .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
+                    .isEqualTo(actualResult);
+              });
+
+          http.post(
+              "/create-map-of-persons",
+              RequestBody.create(
+                  json.writeValueAsBytes(
+                      Map.of(
+                          new Person("First Name", "Last Name"), new Person(null, "Last Name 2"))),
+                  MediaType.get("application/json")),
+              rsp -> {
+                assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
+                var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
+                var fieldError =
+                    new ValidationResult.Error(
+                        "firstName",
+                        List.of("must not be empty"),
+                        ValidationResult.ErrorType.FIELD);
+                ValidationResult expectedResult = buildResult(List.of(fieldError));
+
+                Assertions.assertThat(expectedResult)
+                    .usingRecursiveComparison()
+                    .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
+                    .isEqualTo(actualResult);
+              });
+
+          request.setLogin("jk");
+          request.setPassword("123");
+          request.setConfirmPassword("1234");
+          request.setPerson(new Person(null, "Last Name"));
+          http.post(
+              newAccEndpoint,
+              RequestBody.create(
+                  json.writeValueAsBytes(request), MediaType.get("application/json")),
+              rsp -> {
+                assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
+                var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
+                var errors =
+                    List.of(
                         new ValidationResult.Error(
-                            "firstName",
-                            List.of("must not be empty"),
-                            ValidationResult.ErrorType.FIELD);
-                    var expectedResult = buildResult(List.of(fieldError));
-
-                    assertThat(expectedResult)
-                        .usingRecursiveComparison()
-                        .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
-                        .isEqualTo(actualResult);
-                  });
-
-              http.post(
-                  "/create-array-of-persons",
-                  RequestBody.create(
-                      json.writeValueAsBytes(
-                          List.of(
-                              new Person("First Name", "Last Name"),
-                              new Person(null, "Last Name 2"))),
-                      MediaType.get("application/json")),
-                  rsp -> {
-                    assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
-                    var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
-
-                    var fieldError =
+                            null,
+                            List.of("Passwords should match"),
+                            ValidationResult.ErrorType.GLOBAL),
                         new ValidationResult.Error(
-                            "firstName",
-                            List.of("must not be empty"),
-                            ValidationResult.ErrorType.FIELD);
-                    var expectedResult = buildResult(List.of(fieldError));
-
-                    assertThat(expectedResult)
-                        .usingRecursiveComparison()
-                        .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
-                        .isEqualTo(actualResult);
-                  });
-
-              http.post(
-                  "/create-list-of-persons",
-                  RequestBody.create(
-                      json.writeValueAsBytes(
-                          List.of(
-                              new Person("First Name", "Last Name"),
-                              new Person(null, "Last Name 2"))),
-                      MediaType.get("application/json")),
-                  rsp -> {
-                    assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
-                    var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
-                    var fieldError =
+                            "password",
+                            List.of(sizeLabel + " must be between 8 and 24"),
+                            ValidationResult.ErrorType.FIELD),
                         new ValidationResult.Error(
-                            "firstName",
+                            "person.firstName",
                             List.of("must not be empty"),
-                            ValidationResult.ErrorType.FIELD);
-                    var expectedResult = buildResult(List.of(fieldError));
-
-                    assertThat(expectedResult)
-                        .usingRecursiveComparison()
-                        .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
-                        .isEqualTo(actualResult);
-                  });
-
-              http.post(
-                  "/create-map-of-persons",
-                  RequestBody.create(
-                      json.writeValueAsBytes(
-                          Map.of(
-                              new Person("First Name", "Last Name"),
-                              new Person(null, "Last Name 2"))),
-                      MediaType.get("application/json")),
-                  rsp -> {
-                    assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
-                    var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
-                    var fieldError =
+                            ValidationResult.ErrorType.FIELD),
                         new ValidationResult.Error(
-                            "firstName",
-                            List.of("must not be empty"),
-                            ValidationResult.ErrorType.FIELD);
-                    ValidationResult expectedResult = buildResult(List.of(fieldError));
+                            "confirmPassword",
+                            List.of(sizeLabel + " must be between 8 and 24"),
+                            ValidationResult.ErrorType.FIELD),
+                        new ValidationResult.Error(
+                            "login",
+                            List.of(sizeLabel + " must be between 3 and 16"),
+                            ValidationResult.ErrorType.FIELD));
 
-                    Assertions.assertThat(expectedResult)
-                        .usingRecursiveComparison()
-                        .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
-                        .isEqualTo(actualResult);
-                  });
+                ValidationResult expectedResult = buildResult(errors);
 
-              request.setLogin("jk");
-              request.setPassword("123");
-              request.setConfirmPassword("1234");
-              request.setPerson(new Person(null, "Last Name"));
-              http.post(
-                  newAccEndpoint,
-                  RequestBody.create(
-                      json.writeValueAsBytes(request), MediaType.get("application/json")),
-                  rsp -> {
-                    assertEquals(UNPROCESSABLE_ENTITY_CODE, rsp.code());
-                    var actualResult = json.readValue(rsp.body().string(), ValidationResult.class);
-                    var errors =
-                        List.of(
-                            new ValidationResult.Error(
-                                null,
-                                List.of("Passwords should match"),
-                                ValidationResult.ErrorType.GLOBAL),
-                            new ValidationResult.Error(
-                                "password",
-                                List.of(sizeLabel + " must be between 8 and 24"),
-                                ValidationResult.ErrorType.FIELD),
-                            new ValidationResult.Error(
-                                "person.firstName",
-                                List.of("must not be empty"),
-                                ValidationResult.ErrorType.FIELD),
-                            new ValidationResult.Error(
-                                "confirmPassword",
-                                List.of(sizeLabel + " must be between 8 and 24"),
-                                ValidationResult.ErrorType.FIELD),
-                            new ValidationResult.Error(
-                                "login",
-                                List.of(sizeLabel + " must be between 3 and 16"),
-                                ValidationResult.ErrorType.FIELD));
-
-                    ValidationResult expectedResult = buildResult(errors);
-
-                    Assertions.assertThat(expectedResult)
-                        .usingRecursiveComparison()
-                        .ignoringCollectionOrderInFieldsMatchingRegexes("errors")
-                        .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
-                        .isEqualTo(actualResult);
-                  });
-            });
+                Assertions.assertThat(expectedResult)
+                    .usingRecursiveComparison()
+                    .ignoringCollectionOrderInFieldsMatchingRegexes("errors")
+                    .ignoringCollectionOrderInFieldsMatchingRegexes("errors\\.messages")
+                    .isEqualTo(actualResult);
+              });
+        });
   }
 
   private ValidationResult buildResult(List<ValidationResult.Error> errors) {

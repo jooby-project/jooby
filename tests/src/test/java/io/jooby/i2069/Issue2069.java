@@ -15,22 +15,20 @@ public class Issue2069 {
   @ServerTest
   public void shouldSupportCollectionAsQueryParameter(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.get(
-                  "/i2069",
-                  ctx -> {
-                    Bean2069 bean = ctx.query(Bean2069.class);
-                    return bean.getId();
-                  });
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/i2069?id=foo.id",
-                  rsp -> {
-                    assertEquals("[foo.id]", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.get(
+              "/i2069",
+              ctx -> {
+                Bean2069 bean = ctx.query(Bean2069.class);
+                return bean.getId();
+              });
+        })
+        .ready(http -> {
+          http.get(
+              "/i2069?id=foo.id",
+              rsp -> {
+                assertEquals("[foo.id]", rsp.body().string());
+              });
+        });
   }
 }

@@ -20,11 +20,10 @@ public class Issue3567 {
     var value = "bar";
     var conf = ConfigFactory.empty().withValue("foo", ConfigValueFactory.fromAnyRef(value));
     new ProcessorRunner(new C3567(conf))
-        .withSourceCode(
-            source -> {
-              assertTrue(source.contains("this(C3567.class);"));
-              assertTrue(source.contains("public C3567_(Class<C3567> type) {"));
-              assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
-            });
+        .withSourceCode(source -> {
+          assertTrue(source.contains("this(C3567.class);"));
+          assertTrue(source.contains("public C3567_(Class<C3567> type) {"));
+          assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
+        });
   }
 }

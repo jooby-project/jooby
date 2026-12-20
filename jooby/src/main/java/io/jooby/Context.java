@@ -617,9 +617,8 @@ public interface Context extends Registry {
    * @return A matching locale.
    */
   default Locale locale() {
-    return locale(
-        (priorityList, locales) ->
-            Optional.ofNullable(Locale.lookup(priorityList, locales)).orElse(locales.get(0)));
+    return locale((priorityList, locales) ->
+        Optional.ofNullable(Locale.lookup(priorityList, locales)).orElse(locales.get(0)));
   }
 
   /**

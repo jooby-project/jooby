@@ -19,34 +19,31 @@ public class Issue3562 {
   @ServerTest
   public void unsupportedModelAndView(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new ThymeleafModule());
-              app.install(new PebbleModule());
+        .define(app -> {
+          app.install(new ThymeleafModule());
+          app.install(new PebbleModule());
 
-              app.get(
-                  "/3562/thymeleaf",
-                  ctx -> new ModelAndView<>("index.html", Map.of("name", "thymeleaf")));
-              app.get(
-                  "/3562/pebble",
-                  ctx -> new ModelAndView<>("index.pebble", Map.of("name", "Pebble")));
+          app.get(
+              "/3562/thymeleaf",
+              ctx -> new ModelAndView<>("index.html", Map.of("name", "thymeleaf")));
+          app.get(
+              "/3562/pebble", ctx -> new ModelAndView<>("index.pebble", Map.of("name", "Pebble")));
 
-              app.error((ctx, cause, status) -> ctx.send(cause.getMessage()));
-            })
-        .ready(
-            client -> {
-              client.get(
-                  "/3562/thymeleaf",
-                  rsp -> {
-                    assertEquals(
-                        "Only io.jooby.MapModelAndView are supported", rsp.body().string().trim());
-                  });
-              client.get(
-                  "/3562/pebble",
-                  rsp -> {
-                    assertEquals(
-                        "Only io.jooby.MapModelAndView are supported", rsp.body().string().trim());
-                  });
-            });
+          app.error((ctx, cause, status) -> ctx.send(cause.getMessage()));
+        })
+        .ready(client -> {
+          client.get(
+              "/3562/thymeleaf",
+              rsp -> {
+                assertEquals(
+                    "Only io.jooby.MapModelAndView are supported", rsp.body().string().trim());
+              });
+          client.get(
+              "/3562/pebble",
+              rsp -> {
+                assertEquals(
+                    "Only io.jooby.MapModelAndView are supported", rsp.body().string().trim());
+              });
+        });
   }
 }

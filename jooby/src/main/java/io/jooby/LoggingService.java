@@ -133,15 +133,14 @@ public interface LoggingService {
         resources.stream()
             .filter(String.class::isInstance)
             .map(String.class::cast)
-            .map(
-                it -> {
-                  var found = classLoader.getResource(it);
-                  Map.Entry<String, URL> result = null;
-                  if (found != null) {
-                    result = Map.entry(it, found);
-                  }
-                  return result;
-                })
+            .map(it -> {
+              var found = classLoader.getResource(it);
+              Map.Entry<String, URL> result = null;
+              if (found != null) {
+                result = Map.entry(it, found);
+              }
+              return result;
+            })
             .filter(Objects::nonNull)
             .findFirst();
 

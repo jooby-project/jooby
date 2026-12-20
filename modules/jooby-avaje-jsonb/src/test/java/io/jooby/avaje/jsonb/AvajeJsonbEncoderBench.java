@@ -29,10 +29,9 @@ public class AvajeJsonbEncoderBench {
 
   private OutputFactory factory;
   private ThreadLocal<BufferedOutput> cache =
-      ThreadLocal.withInitial(
-          () -> {
-            return factory.allocate(1024);
-          });
+      ThreadLocal.withInitial(() -> {
+        return factory.allocate(1024);
+      });
 
   @Setup
   public void setup() {

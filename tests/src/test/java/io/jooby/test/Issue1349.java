@@ -35,19 +35,18 @@ public class Issue1349 {
   public void issue1349(ServerTestRunner runner) {
     runner
         .use(App1349::new)
-        .ready(
-            client -> {
-              client.get(
-                  "/1349",
-                  rsp -> {
-                    assertEquals(401, rsp.code());
-                  });
-              client.get(
-                  "/1349/iae",
-                  rsp -> {
-                    assertEquals(500, rsp.code());
-                    assertTrue(rsp.body().string().contains("message: no-access"));
-                  });
-            });
+        .ready(client -> {
+          client.get(
+              "/1349",
+              rsp -> {
+                assertEquals(401, rsp.code());
+              });
+          client.get(
+              "/1349/iae",
+              rsp -> {
+                assertEquals(500, rsp.code());
+                assertTrue(rsp.body().string().contains("message: no-access"));
+              });
+        });
   }
 }

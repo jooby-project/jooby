@@ -286,14 +286,12 @@ public class OtelServerMetricsTest {
 
   private void assertGaugeValue(String metricName, double expectedValue) {
     assertThat(otelTesting.getMetrics())
-        .anySatisfy(
-            metric -> {
-              assertThat(metric.getName()).isEqualTo(metricName);
-              assertThat(metric.getDoubleGaugeData().getPoints())
-                  .anySatisfy(
-                      point -> {
-                        assertThat(point.getValue()).isEqualTo(expectedValue);
-                      });
-            });
+        .anySatisfy(metric -> {
+          assertThat(metric.getName()).isEqualTo(metricName);
+          assertThat(metric.getDoubleGaugeData().getPoints())
+              .anySatisfy(point -> {
+                assertThat(point.getValue()).isEqualTo(expectedValue);
+              });
+        });
   }
 }

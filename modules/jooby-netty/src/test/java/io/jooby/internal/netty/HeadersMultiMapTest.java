@@ -203,12 +203,11 @@ class HeadersMultiMapTest {
   void mapEntrySetValueShouldUpdateValueSuccessfully() {
     // Re-create the strict environment independently of the system property.
     HeadersMultiMap headers =
-        new HeadersMultiMap(
-            (name, value) -> {
-              if (name == null || name.length() == 0) {
-                throw new IllegalArgumentException("empty header name");
-              }
-            });
+        new HeadersMultiMap((name, value) -> {
+          if (name == null || name.length() == 0) {
+            throw new IllegalArgumentException("empty header name");
+          }
+        });
     headers.add("Valid-Key", "Valid-Value");
 
     Map.Entry<String, String> entry = headers.iterator().next();

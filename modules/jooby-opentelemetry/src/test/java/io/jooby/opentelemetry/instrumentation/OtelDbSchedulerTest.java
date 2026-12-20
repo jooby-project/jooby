@@ -84,35 +84,30 @@ public class OtelDbSchedulerTest {
 
     // Assert Metrics (Counter)
     assertThat(otelTesting.getMetrics())
-        .anySatisfy(
-            metric -> {
-              assertThat(metric.getName()).isEqualTo("dbscheduler.task.completions");
-              assertThat(metric.getLongSumData().getPoints())
-                  .anySatisfy(
-                      point -> {
-                        assertThat(point.getValue()).isEqualTo(1L);
-                        assertThat(point.getAttributes().asMap())
-                            .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
-                            .containsEntry(AttributeKey.stringKey("result"), "ok");
-                      });
-            });
+        .anySatisfy(metric -> {
+          assertThat(metric.getName()).isEqualTo("dbscheduler.task.completions");
+          assertThat(metric.getLongSumData().getPoints())
+              .anySatisfy(point -> {
+                assertThat(point.getValue()).isEqualTo(1L);
+                assertThat(point.getAttributes().asMap())
+                    .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
+                    .containsEntry(AttributeKey.stringKey("result"), "ok");
+              });
+        });
 
     // Assert Metrics (Histogram)
     assertThat(otelTesting.getMetrics())
-        .anySatisfy(
-            metric -> {
-              assertThat(metric.getName()).isEqualTo("dbscheduler.task.duration");
-              assertThat(metric.getHistogramData().getPoints())
-                  .anySatisfy(
-                      point -> {
-                        assertThat(point.getCount()).isEqualTo(1L); // 1 recorded event
-                        assertThat(point.getSum())
-                            .isGreaterThanOrEqualTo(0.0); // duration in seconds
-                        assertThat(point.getAttributes().asMap())
-                            .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
-                            .containsEntry(AttributeKey.stringKey("result"), "ok");
-                      });
-            });
+        .anySatisfy(metric -> {
+          assertThat(metric.getName()).isEqualTo("dbscheduler.task.duration");
+          assertThat(metric.getHistogramData().getPoints())
+              .anySatisfy(point -> {
+                assertThat(point.getCount()).isEqualTo(1L); // 1 recorded event
+                assertThat(point.getSum()).isGreaterThanOrEqualTo(0.0); // duration in seconds
+                assertThat(point.getAttributes().asMap())
+                    .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
+                    .containsEntry(AttributeKey.stringKey("result"), "ok");
+              });
+        });
   }
 
   @Test
@@ -140,32 +135,28 @@ public class OtelDbSchedulerTest {
 
     // Assert Metrics (Counter marked as failed)
     assertThat(otelTesting.getMetrics())
-        .anySatisfy(
-            metric -> {
-              assertThat(metric.getName()).isEqualTo("dbscheduler.task.completions");
-              assertThat(metric.getLongSumData().getPoints())
-                  .anySatisfy(
-                      point -> {
-                        assertThat(point.getValue()).isEqualTo(1L);
-                        assertThat(point.getAttributes().asMap())
-                            .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
-                            .containsEntry(AttributeKey.stringKey("result"), "failed");
-                      });
-            });
+        .anySatisfy(metric -> {
+          assertThat(metric.getName()).isEqualTo("dbscheduler.task.completions");
+          assertThat(metric.getLongSumData().getPoints())
+              .anySatisfy(point -> {
+                assertThat(point.getValue()).isEqualTo(1L);
+                assertThat(point.getAttributes().asMap())
+                    .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
+                    .containsEntry(AttributeKey.stringKey("result"), "failed");
+              });
+        });
 
     // Assert Metrics (Histogram recorded despite failure)
     assertThat(otelTesting.getMetrics())
-        .anySatisfy(
-            metric -> {
-              assertThat(metric.getName()).isEqualTo("dbscheduler.task.duration");
-              assertThat(metric.getHistogramData().getPoints())
-                  .anySatisfy(
-                      point -> {
-                        assertThat(point.getCount()).isEqualTo(1L);
-                        assertThat(point.getAttributes().asMap())
-                            .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
-                            .containsEntry(AttributeKey.stringKey("result"), "failed");
-                      });
-            });
+        .anySatisfy(metric -> {
+          assertThat(metric.getName()).isEqualTo("dbscheduler.task.duration");
+          assertThat(metric.getHistogramData().getPoints())
+              .anySatisfy(point -> {
+                assertThat(point.getCount()).isEqualTo(1L);
+                assertThat(point.getAttributes().asMap())
+                    .containsEntry(AttributeKey.stringKey("task"), "nightly-sync")
+                    .containsEntry(AttributeKey.stringKey("result"), "failed");
+              });
+        });
   }
 }

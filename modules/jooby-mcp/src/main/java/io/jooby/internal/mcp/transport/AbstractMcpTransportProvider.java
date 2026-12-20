@@ -54,34 +54,31 @@ public abstract class AbstractMcpTransportProvider implements McpServerTransport
     }
 
     return Flux.fromIterable(sessions.values())
-        .flatMap(
-            session ->
-                session
-                    .sendNotification(method, params)
-                    .doOnError(
-                        e ->
-                            log.error(
-                                "Failed to send a message to {} session {}: {}",
-                                transportName(),
-                                session.getId(),
-                                e.getMessage()))
-                    .onErrorComplete())
+        .flatMap(session ->
+            session
+                .sendNotification(method, params)
+                .doOnError(e ->
+                    log.error(
+                        "Failed to send a message to {} session {}: {}",
+                        transportName(),
+                        session.getId(),
+                        e.getMessage()))
+                .onErrorComplete())
         .then();
   }
 
   @Override
   public Mono<Void> closeGracefully() {
     return Flux.fromIterable(sessions.values())
-        .doFirst(
-            () -> {
-              isClosing.set(true);
-              if (log.isDebugEnabled()) {
-                log.debug(
-                    "Initiating graceful shutdown for {} {} sessions",
-                    sessions.size(),
-                    transportName());
-              }
-            })
+        .doFirst(() -> {
+          isClosing.set(true);
+          if (log.isDebugEnabled()) {
+            log.debug(
+                "Initiating graceful shutdown for {} {} sessions",
+                sessions.size(),
+                transportName());
+          }
+        })
         .flatMap(McpServerSession::closeGracefully)
         .doFinally(signalType -> sessions.clear())
         .then();

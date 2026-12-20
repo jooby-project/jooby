@@ -127,24 +127,23 @@ public class VertxHandler implements Route.Reactive {
   }
 
   private static Context futureResult(Context ctx, Future<?> future) {
-    future.onComplete(
-        ar -> {
-          if (ar.succeeded()) {
-            var value = ar.result();
-            if (value instanceof Buffer buffer) {
-              ctx.send(buffer.getBytes());
-            } else if (value instanceof AsyncFile file) {
-              var handler = new AsyncFileHandler(ctx, file);
-              file.handler(handler.toHandler());
-              file.endHandler(handler.toEndHandler());
-              file.exceptionHandler(handler.toErrorHandler());
-            } else {
-              ctx.render(value);
-            }
-          } else {
-            ctx.sendError(ar.cause());
-          }
-        });
+    future.onComplete(ar -> {
+      if (ar.succeeded()) {
+        var value = ar.result();
+        if (value instanceof Buffer buffer) {
+          ctx.send(buffer.getBytes());
+        } else if (value instanceof AsyncFile file) {
+          var handler = new AsyncFileHandler(ctx, file);
+          file.handler(handler.toHandler());
+          file.endHandler(handler.toEndHandler());
+          file.exceptionHandler(handler.toErrorHandler());
+        } else {
+          ctx.render(value);
+        }
+      } else {
+        ctx.sendError(ar.cause());
+      }
+    });
     return ctx;
   }
 }

@@ -25,22 +25,21 @@ public class Issue4053 {
     runner
         .options(new ServerOptions().setMaxRequestSize(ServerOptions._16KB))
         .define(app -> app.post("/4053", ctx -> ctx.body().value("")))
-        .ready(
-            client -> {
-              client.post(
-                  "/4053",
-                  chunked(_19kb),
-                  rsp -> {
-                    assertEquals(413, rsp.code());
-                  });
-              client.post(
-                  "/4053",
-                  chunked(_16kb),
-                  rsp -> {
-                    assertEquals(200, rsp.code());
-                    assertEquals(_16kb, rsp.body().string());
-                  });
-            });
+        .ready(client -> {
+          client.post(
+              "/4053",
+              chunked(_19kb),
+              rsp -> {
+                assertEquals(413, rsp.code());
+              });
+          client.post(
+              "/4053",
+              chunked(_16kb),
+              rsp -> {
+                assertEquals(200, rsp.code());
+                assertEquals(_16kb, rsp.body().string());
+              });
+        });
   }
 
   // OkHttp sends a body of unknown length with Transfer-Encoding: chunked.

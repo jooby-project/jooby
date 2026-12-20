@@ -69,68 +69,58 @@ public class SchemaPurger {
       openAPI
           .getPaths()
           .values()
-          .forEach(
-              pathItem -> {
+          .forEach(pathItem -> {
 
-                // Check path-level parameters
-                if (pathItem.getParameters() != null) {
-                  pathItem
-                      .getParameters()
-                      .forEach(
-                          param -> roots.addAll(extractSchemaNamesFromSchema(param.getSchema())));
-                }
+            // Check path-level parameters
+            if (pathItem.getParameters() != null) {
+              pathItem
+                  .getParameters()
+                  .forEach(param -> roots.addAll(extractSchemaNamesFromSchema(param.getSchema())));
+            }
 
-                if (pathItem.readOperations() != null) {
-                  pathItem
-                      .readOperations()
-                      .forEach(
-                          operation -> {
+            if (pathItem.readOperations() != null) {
+              pathItem
+                  .readOperations()
+                  .forEach(operation -> {
 
-                            // Check operation parameters (Query, Path, Header, etc.)
-                            if (operation.getParameters() != null) {
-                              operation
-                                  .getParameters()
-                                  .forEach(
-                                      param ->
-                                          roots.addAll(
-                                              extractSchemaNamesFromSchema(param.getSchema())));
-                            }
+                    // Check operation parameters (Query, Path, Header, etc.)
+                    if (operation.getParameters() != null) {
+                      operation
+                          .getParameters()
+                          .forEach(param ->
+                              roots.addAll(extractSchemaNamesFromSchema(param.getSchema())));
+                    }
 
-                            // Check Request Bodies
-                            if (operation.getRequestBody() != null
-                                && operation.getRequestBody().getContent() != null) {
-                              operation
-                                  .getRequestBody()
+                    // Check Request Bodies
+                    if (operation.getRequestBody() != null
+                        && operation.getRequestBody().getContent() != null) {
+                      operation
+                          .getRequestBody()
+                          .getContent()
+                          .values()
+                          .forEach(mediaType ->
+                              roots.addAll(extractSchemaNamesFromSchema(mediaType.getSchema())));
+                    }
+
+                    // Check Responses
+                    if (operation.getResponses() != null) {
+                      operation
+                          .getResponses()
+                          .values()
+                          .forEach(response -> {
+                            if (response.getContent() != null) {
+                              response
                                   .getContent()
                                   .values()
-                                  .forEach(
-                                      mediaType ->
-                                          roots.addAll(
-                                              extractSchemaNamesFromSchema(mediaType.getSchema())));
-                            }
-
-                            // Check Responses
-                            if (operation.getResponses() != null) {
-                              operation
-                                  .getResponses()
-                                  .values()
-                                  .forEach(
-                                      response -> {
-                                        if (response.getContent() != null) {
-                                          response
-                                              .getContent()
-                                              .values()
-                                              .forEach(
-                                                  mediaType ->
-                                                      roots.addAll(
-                                                          extractSchemaNamesFromSchema(
-                                                              mediaType.getSchema())));
-                                        }
-                                      });
+                                  .forEach(mediaType ->
+                                      roots.addAll(
+                                          extractSchemaNamesFromSchema(mediaType.getSchema())));
                             }
                           });
-                }
-              });
+                    }
+                  });
+            }
+          });
     }
 
     // 2. Scan Components for shared non-schema objects that reference schemas
@@ -151,17 +141,15 @@ public class SchemaPurger {
             .getComponents()
             .getResponses()
             .values()
-            .forEach(
-                response -> {
-                  if (response.getContent() != null) {
-                    response
-                        .getContent()
-                        .values()
-                        .forEach(
-                            mediaType ->
-                                roots.addAll(extractSchemaNamesFromSchema(mediaType.getSchema())));
-                  }
-                });
+            .forEach(response -> {
+              if (response.getContent() != null) {
+                response
+                    .getContent()
+                    .values()
+                    .forEach(mediaType ->
+                        roots.addAll(extractSchemaNamesFromSchema(mediaType.getSchema())));
+              }
+            });
       }
 
       // Shared RequestBodies
@@ -170,17 +158,15 @@ public class SchemaPurger {
             .getComponents()
             .getRequestBodies()
             .values()
-            .forEach(
-                requestBody -> {
-                  if (requestBody.getContent() != null) {
-                    requestBody
-                        .getContent()
-                        .values()
-                        .forEach(
-                            mediaType ->
-                                roots.addAll(extractSchemaNamesFromSchema(mediaType.getSchema())));
-                  }
-                });
+            .forEach(requestBody -> {
+              if (requestBody.getContent() != null) {
+                requestBody
+                    .getContent()
+                    .values()
+                    .forEach(mediaType ->
+                        roots.addAll(extractSchemaNamesFromSchema(mediaType.getSchema())));
+              }
+            });
       }
     }
 

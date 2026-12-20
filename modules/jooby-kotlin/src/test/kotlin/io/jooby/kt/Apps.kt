@@ -10,20 +10,22 @@ import kotlinx.coroutines.delay
 
 /** Class version: */
 class App :
-  Kooby({
-    coroutine {
-      get("/") { "Hi Kotlin!" }
+  Kooby(
+    {
+      coroutine {
+        get("/") { "Hi Kotlin!" }
 
-      get("/suspend") {
-        delay(100)
-        "Hi Coroutine"
+        get("/suspend") {
+          delay(100)
+          "Hi Coroutine"
+        }
+
+        get("/ctx-access") { ctx.getRequestPath() }
       }
 
-      get("/ctx-access") { ctx.getRequestPath() }
-    }
-
-    get("/ctx-arg") { ctx -> ctx.getRequestPath() }
-  })
+      get("/ctx-arg") { ctx -> ctx.getRequestPath() }
+    },
+  )
 
 /** run class: */
 fun runClass(args: Array<String>) {

@@ -39,48 +39,44 @@ public class Issue3633 {
     JavaSerializer serializer = new JavaSerializer();
     String externalToken = "b64~" + serializer.serializeToString("hello cwm");
     runner
-        .define(
-            app -> {
-              app.install(
-                  new Pac4jModule()
-                      .client(
-                          conf ->
-                              new FormClient(
-                                  "/login", new SimpleTestUsernamePasswordAuthenticator())));
+        .define(app -> {
+          app.install(
+              new Pac4jModule()
+                  .client(conf ->
+                      new FormClient("/login", new SimpleTestUsernamePasswordAuthenticator())));
 
-              app.get(
-                  "/",
-                  ctx -> {
-                    String token = ctx.query("token").value();
-                    ctx.session().put("token", token);
-                    Object user = ctx.getUser();
-                    return ctx.setResponseType(MediaType.html).send(String.format(WELCOME, user));
-                  });
-            })
+          app.get(
+              "/",
+              ctx -> {
+                String token = ctx.query("token").value();
+                ctx.session().put("token", token);
+                Object user = ctx.getUser();
+                return ctx.setResponseType(MediaType.html).send(String.format(WELCOME, user));
+              });
+        })
         .dontFollowRedirects()
-        .ready(
-            http -> {
-              http.post(
-                  "/callback?client_name=FormClient",
-                  new FormBody.Builder().add("username", "test").add("password", "test").build(),
-                  rsp -> {
-                    String sid = sid(rsp);
-                    http.header("Cookie", sid);
-                    http.get(
-                        "/?token=" + externalToken,
-                        rsp2 -> {
-                          assertEquals(403, rsp2.code());
-                        });
+        .ready(http -> {
+          http.post(
+              "/callback?client_name=FormClient",
+              new FormBody.Builder().add("username", "test").add("password", "test").build(),
+              rsp -> {
+                String sid = sid(rsp);
+                http.header("Cookie", sid);
+                http.get(
+                    "/?token=" + externalToken,
+                    rsp2 -> {
+                      assertEquals(403, rsp2.code());
+                    });
 
-                    // success
-                    http.header("Cookie", sid);
-                    http.get(
-                        "/?token=" + "123",
-                        rsp2 -> {
-                          assertEquals(200, rsp2.code());
-                        });
-                  });
-            });
+                // success
+                http.header("Cookie", sid);
+                http.get(
+                    "/?token=" + "123",
+                    rsp2 -> {
+                      assertEquals(200, rsp2.code());
+                    });
+              });
+        });
   }
 
   @ServerTest
@@ -88,35 +84,32 @@ public class Issue3633 {
     JavaSerializer serializer = new JavaSerializer();
     String externalToken = "b64~" + serializer.serializeToString("hello cwm");
     runner
-        .define(
-            app -> {
-              app.install(
-                  new Pac4jModule()
-                      .client(
-                          conf -> new HeaderClient("token", new SimpleTestTokenAuthenticator())));
+        .define(app -> {
+          app.install(
+              new Pac4jModule()
+                  .client(conf -> new HeaderClient("token", new SimpleTestTokenAuthenticator())));
 
-              app.get(
-                  "/",
-                  ctx -> {
-                    String token = ctx.header("token").value();
-                    assertTrue(ctx.sessionOrNull() == null);
-                    // force create session, should be OK due pac4j does nothing on direct client
-                    // (no session is required)
-                    ctx.session().put("token", token);
-                    Object user = ctx.getUser();
-                    return ctx.setResponseType(MediaType.html).send(String.format(WELCOME, user));
-                  });
-            })
+          app.get(
+              "/",
+              ctx -> {
+                String token = ctx.header("token").value();
+                assertTrue(ctx.sessionOrNull() == null);
+                // force create session, should be OK due pac4j does nothing on direct client
+                // (no session is required)
+                ctx.session().put("token", token);
+                Object user = ctx.getUser();
+                return ctx.setResponseType(MediaType.html).send(String.format(WELCOME, user));
+              });
+        })
         .dontFollowRedirects()
-        .ready(
-            http -> {
-              http.header("token", externalToken);
-              http.get(
-                  "/",
-                  rsp2 -> {
-                    assertEquals(200, rsp2.code());
-                  });
-            });
+        .ready(http -> {
+          http.header("token", externalToken);
+          http.get(
+              "/",
+              rsp2 -> {
+                assertEquals(200, rsp2.code());
+              });
+        });
   }
 
   private String sid(Response response) {

@@ -25,42 +25,38 @@ public class Issue3400 {
   @ServerTest
   public void shouldShareDecodersOnMountedResources(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
-              app.mount(new AppA());
-            })
-        .ready(
-            http -> {
-              http.post(
-                  "/pets",
-                  RequestBody.create(
-                      "{\"id\": 1, \"name\": \"Cheddar\"}", MediaType.parse("application/json")),
-                  rsp -> {
-                    assertEquals("{\"id\":1,\"name\":\"Cheddar\"}", rsp.body().string());
-                    assertEquals("application/json", rsp.header("Content-Type"));
-                  });
-            });
+        .define(app -> {
+          app.install(new Jackson2Module());
+          app.mount(new AppA());
+        })
+        .ready(http -> {
+          http.post(
+              "/pets",
+              RequestBody.create(
+                  "{\"id\": 1, \"name\": \"Cheddar\"}", MediaType.parse("application/json")),
+              rsp -> {
+                assertEquals("{\"id\":1,\"name\":\"Cheddar\"}", rsp.body().string());
+                assertEquals("application/json", rsp.header("Content-Type"));
+              });
+        });
   }
 
   @ServerTest
   public void shouldShareDecodersOnInstalledResources(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
-              app.install(AppA::new);
-            })
-        .ready(
-            http -> {
-              http.post(
-                  "/pets",
-                  RequestBody.create(
-                      "{\"id\": 1, \"name\": \"Cheddar\"}", MediaType.parse("application/json")),
-                  rsp -> {
-                    assertEquals("{\"id\":1,\"name\":\"Cheddar\"}", rsp.body().string());
-                    assertEquals("application/json", rsp.header("Content-Type"));
-                  });
-            });
+        .define(app -> {
+          app.install(new Jackson2Module());
+          app.install(AppA::new);
+        })
+        .ready(http -> {
+          http.post(
+              "/pets",
+              RequestBody.create(
+                  "{\"id\": 1, \"name\": \"Cheddar\"}", MediaType.parse("application/json")),
+              rsp -> {
+                assertEquals("{\"id\":1,\"name\":\"Cheddar\"}", rsp.body().string());
+                assertEquals("application/json", rsp.header("Content-Type"));
+              });
+        });
   }
 }

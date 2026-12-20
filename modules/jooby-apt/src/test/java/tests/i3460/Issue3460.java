@@ -16,9 +16,8 @@ public class Issue3460 {
   @Test
   public void shouldNotUseJakartaProvider() throws Exception {
     new ProcessorRunner(new C3460())
-        .withRouter(
-            (app, source) -> {
-              assertTrue(source.toString().contains("C3460_(io.jooby.SneakyThrows.Supplier<"));
-            });
+        .withRouter((app, source) -> {
+          assertTrue(source.toString().contains("C3460_(io.jooby.SneakyThrows.Supplier<"));
+        });
   }
 }

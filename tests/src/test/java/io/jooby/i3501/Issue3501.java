@@ -15,29 +15,25 @@ public class Issue3501 {
   @ServerTest
   public void assetHandlerShouldGenerateCustom404Response(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.assets("/issue3501/*", "/static")
-                  .notFound(
-                      ctx -> {
-                        throw new UnsupportedOperationException();
-                      });
+        .define(app -> {
+          app.assets("/issue3501/*", "/static")
+              .notFound(ctx -> {
+                throw new UnsupportedOperationException();
+              });
 
-              app.error(
-                  UnsupportedOperationException.class,
-                  ((ctx, cause, code) -> {
-                    ctx.send(cause.getClass().getName());
-                  }));
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/issue3501/index.js",
-                  rsp -> {
-                    assertEquals(
-                        UnsupportedOperationException.class.getName(), rsp.body().string());
-                    assertEquals(500, rsp.code());
-                  });
-            });
+          app.error(
+              UnsupportedOperationException.class,
+              ((ctx, cause, code) -> {
+                ctx.send(cause.getClass().getName());
+              }));
+        })
+        .ready(http -> {
+          http.get(
+              "/issue3501/index.js",
+              rsp -> {
+                assertEquals(UnsupportedOperationException.class.getName(), rsp.body().string());
+                assertEquals(500, rsp.code());
+              });
+        });
   }
 }

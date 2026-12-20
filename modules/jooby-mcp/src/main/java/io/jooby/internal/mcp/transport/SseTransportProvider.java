@@ -50,11 +50,10 @@ public class SseTransportProvider extends AbstractMcpTransportProvider {
     log.debug("New SSE connection established. Session ID: {}", sessionId);
     sessions.put(sessionId, session);
 
-    sse.onClose(
-        () -> {
-          log.debug("Session with ID {} has been cancelled", sessionId);
-          sessions.remove(sessionId);
-        });
+    sse.onClose(() -> {
+      log.debug("Session with ID {} has been cancelled", sessionId);
+      sessions.remove(sessionId);
+    });
 
     sse.send(
         new ServerSentMessage(this.messageEndpoint + "?sessionId=" + sessionId)
@@ -95,11 +94,10 @@ public class SseTransportProvider extends AbstractMcpTransportProvider {
           .handle(message)
           .contextWrite(reactorCtx -> reactorCtx.put(McpTransportContext.KEY, transportContext))
           .then(Mono.just((Object) StatusCode.OK))
-          .onErrorResume(
-              error -> {
-                log.error("Error processing message", error);
-                return Mono.just(StatusCode.OK);
-              })
+          .onErrorResume(error -> {
+            log.error("Error processing message", error);
+            return Mono.just(StatusCode.OK);
+          })
           .switchIfEmpty(Mono.just((Object) StatusCode.OK))
           .block();
     } catch (IOException | IllegalArgumentException e) {
@@ -120,16 +118,15 @@ public class SseTransportProvider extends AbstractMcpTransportProvider {
 
     @Override
     public Mono<Void> sendMessage(McpSchema.JSONRPCMessage message) {
-      return Mono.fromRunnable(
-          () -> {
-            try {
-              var jsonText = mcpJsonMapper.writeValueAsString(message);
-              sse.send(new ServerSentMessage(jsonText).setEvent(MESSAGE_EVENT_TYPE));
-            } catch (Exception e) {
-              log.error("Failed to send a message", e);
-              sse.send(SSE_ERROR_EVENT, e.getMessage());
-            }
-          });
+      return Mono.fromRunnable(() -> {
+        try {
+          var jsonText = mcpJsonMapper.writeValueAsString(message);
+          sse.send(new ServerSentMessage(jsonText).setEvent(MESSAGE_EVENT_TYPE));
+        } catch (Exception e) {
+          log.error("Failed to send a message", e);
+          sse.send(SSE_ERROR_EVENT, e.getMessage());
+        }
+      });
     }
 
     @Override

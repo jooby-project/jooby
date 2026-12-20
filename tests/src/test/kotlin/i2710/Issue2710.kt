@@ -24,7 +24,7 @@ class Issue2710 {
               Assertions.assertTrue(line.contains("\"GET /2710 HTTP/1.1\" 200 2"))
               log.debug(line)
               latch.countDown()
-            }
+            },
           )
 
           coroutine { get("/2710") { "OK" } }

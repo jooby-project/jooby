@@ -16,21 +16,19 @@ public class Issue3764 {
   @ServerTest
   public void shouldGetContextAsService(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.setRouterOptions(new RouterOptions().setContextAsService(true));
+        .define(app -> {
+          app.setRouterOptions(new RouterOptions().setContextAsService(true));
 
-              app.install(new GuiceModule());
+          app.install(new GuiceModule());
 
-              app.mvc(new C3764_());
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/3764",
-                  rsp -> {
-                    assertEquals("/3764", rsp.body().string());
-                  });
-            });
+          app.mvc(new C3764_());
+        })
+        .ready(http -> {
+          http.get(
+              "/3764",
+              rsp -> {
+                assertEquals("/3764", rsp.body().string());
+              });
+        });
   }
 }

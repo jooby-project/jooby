@@ -240,30 +240,27 @@ public class MetricsModule implements Extension {
 
     final Set<Reporter> reporters = new HashSet<>();
 
-    application.onStarting(
-        () -> {
-          metricClasses.forEach(
-              (name, clazz) -> metricRegistry.register(name, application.require(clazz)));
-          healthCheckClasses.forEach(
-              (name, clazz) -> healthCheckRegistry.register(name, application.require(clazz)));
+    application.onStarting(() -> {
+      metricClasses.forEach(
+          (name, clazz) -> metricRegistry.register(name, application.require(clazz)));
+      healthCheckClasses.forEach(
+          (name, clazz) -> healthCheckRegistry.register(name, application.require(clazz)));
 
-          Config config = application.getConfig();
+      Config config = application.getConfig();
 
-          this.reporters.stream()
-              .map(r -> r.apply(metricRegistry, config))
-              .filter(Objects::nonNull)
-              .forEachOrdered(reporters::add);
-        });
+      this.reporters.stream()
+          .map(r -> r.apply(metricRegistry, config))
+          .filter(Objects::nonNull)
+          .forEachOrdered(reporters::add);
+    });
 
-    application.onStop(
-        () ->
-            reporters.forEach(
-                r -> {
-                  try {
-                    r.close();
-                  } catch (IOException e) {
-                    application.getLog().error("close of {} resulted in error", r, e);
-                  }
-                }));
+    application.onStop(() ->
+        reporters.forEach(r -> {
+          try {
+            r.close();
+          } catch (IOException e) {
+            application.getLog().error("close of {} resulted in error", r, e);
+          }
+        }));
   }
 }

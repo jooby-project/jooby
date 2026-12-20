@@ -403,7 +403,6 @@ public class JavaDocParserTest {
               field -> {
                 assertEquals("Person id.", field.getSummary());
                 assertEquals("Unique person identifier.", field.getDescription());
-                ;
               });
         });
   }

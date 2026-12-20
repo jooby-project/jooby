@@ -18,34 +18,33 @@ public class Issue1545 {
   @Test
   public void shouldSetNoContentCodeForVoidRoute() throws Exception {
     new ProcessorRunner(new Controller1545())
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
 
-              router.delete(
-                  "/1545",
-                  rsp -> {
-                    assertEquals(StatusCode.NO_CONTENT, rsp.getStatusCode());
-                  });
+          router.delete(
+              "/1545",
+              rsp -> {
+                assertEquals(StatusCode.NO_CONTENT, rsp.getStatusCode());
+              });
 
-              router.delete(
-                  "/1545/success",
-                  rsp -> {
-                    assertEquals(StatusCode.OK, rsp.getStatusCode());
-                  });
+          router.delete(
+              "/1545/success",
+              rsp -> {
+                assertEquals(StatusCode.OK, rsp.getStatusCode());
+              });
 
-              router.post(
-                  "/1545",
-                  rsp -> {
-                    assertEquals(StatusCode.CREATED, rsp.getStatusCode());
-                  });
+          router.post(
+              "/1545",
+              rsp -> {
+                assertEquals(StatusCode.CREATED, rsp.getStatusCode());
+              });
 
-              router.post(
-                  "/1545/novoid",
-                  rsp -> {
-                    assertEquals(StatusCode.CREATED, rsp.getStatusCode());
-                    assertEquals("OK", rsp.value());
-                  });
-            });
+          router.post(
+              "/1545/novoid",
+              rsp -> {
+                assertEquals(StatusCode.CREATED, rsp.getStatusCode());
+                assertEquals("OK", rsp.value());
+              });
+        });
   }
 }

@@ -43,117 +43,106 @@ public class Http2Test {
   public void h2body(ServerTestRunner runner) {
     runner
         .options(new ServerOptions().setHttp2(true))
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
-              app.post(
-                  "/h2/multipart",
-                  ctx -> {
-                    try (var f = ctx.file("f")) {
-                      return ctx.getScheme()
-                          + ":"
-                          + ctx.getProtocol()
-                          + ":"
-                          + new String(f.bytes(), StandardCharsets.UTF_8);
-                    }
-                  });
+        .define(app -> {
+          app.install(new Jackson2Module());
+          app.post(
+              "/h2/multipart",
+              ctx -> {
+                try (var f = ctx.file("f")) {
+                  return ctx.getScheme()
+                      + ":"
+                      + ctx.getProtocol()
+                      + ":"
+                      + new String(f.bytes(), StandardCharsets.UTF_8);
+                }
+              });
 
-              app.post(
-                  "/h2/body",
-                  ctx -> {
-                    return ctx.getScheme() + ":" + ctx.getProtocol() + ":" + ctx.body(Map.class);
-                  });
-            })
-        .ready(
-            (http, https) -> {
-              https.post(
-                  "/h2/multipart",
-                  new MultipartBody.Builder()
-                      .setType(MultipartBody.FORM)
-                      .addFormDataPart(
-                          "f", "19kb.txt", create(_19kb, MediaType.parse("text/plain")))
-                      .build(),
-                  rsp -> {
-                    assertEquals("https:HTTP/2.0:" + _19kb, rsp.body().string());
-                  });
+          app.post(
+              "/h2/body",
+              ctx -> {
+                return ctx.getScheme() + ":" + ctx.getProtocol() + ":" + ctx.body(Map.class);
+              });
+        })
+        .ready((http, https) -> {
+          https.post(
+              "/h2/multipart",
+              new MultipartBody.Builder()
+                  .setType(MultipartBody.FORM)
+                  .addFormDataPart("f", "19kb.txt", create(_19kb, MediaType.parse("text/plain")))
+                  .build(),
+              rsp -> {
+                assertEquals("https:HTTP/2.0:" + _19kb, rsp.body().string());
+              });
 
-              https.post(
-                  "/h2/body",
-                  create("{\"foo\": \"bar\"}", MediaType.parse("application/json")),
-                  rsp -> {
-                    assertEquals("https:HTTP/2.0:" + "{foo=bar}", rsp.body().string());
-                  });
-            });
+          https.post(
+              "/h2/body",
+              create("{\"foo\": \"bar\"}", MediaType.parse("application/json")),
+              rsp -> {
+                assertEquals("https:HTTP/2.0:" + "{foo=bar}", rsp.body().string());
+              });
+        });
   }
 
   @ServerTest
   public void http2(ServerTestRunner runner) {
     runner
         .options(new ServerOptions().setHttp2(true).setSecurePort(8443))
-        .define(
-            app -> {
-              app.get(
-                  "/",
-                  ctx ->
-                      ImmutableMap.of(
-                          "secure",
-                          ctx.isSecure(),
-                          "protocol",
-                          ctx.getProtocol(),
-                          "scheme",
-                          ctx.getScheme()));
-            })
-        .ready(
-            (http, https) -> {
-              https.get(
-                  "/",
-                  rsp -> {
-                    assertEquals(
-                        "{secure=true, protocol=HTTP/2.0, scheme=https}", rsp.body().string());
-                  });
-              http.get(
-                  "/",
-                  rsp -> {
-                    assertEquals(
-                        "{secure=false, protocol=HTTP/1.1, scheme=http}", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.get(
+              "/",
+              ctx ->
+                  ImmutableMap.of(
+                      "secure",
+                      ctx.isSecure(),
+                      "protocol",
+                      ctx.getProtocol(),
+                      "scheme",
+                      ctx.getScheme()));
+        })
+        .ready((http, https) -> {
+          https.get(
+              "/",
+              rsp -> {
+                assertEquals("{secure=true, protocol=HTTP/2.0, scheme=https}", rsp.body().string());
+              });
+          http.get(
+              "/",
+              rsp -> {
+                assertEquals("{secure=false, protocol=HTTP/1.1, scheme=http}", rsp.body().string());
+              });
+        });
   }
 
   @ServerTest
   public void http2c(ServerTestRunner runner) {
     runner
         .options(new ServerOptions().setHttp2(true))
-        .define(
-            app -> {
-              app.get(
-                  "/",
-                  ctx ->
-                      ImmutableMap.of(
-                          "secure",
-                          ctx.isSecure(),
-                          "protocol",
-                          ctx.getProtocol(),
-                          "scheme",
-                          ctx.getScheme()));
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/",
-                  rsp -> {
-                    assertEquals(
-                        "{secure=false, protocol=HTTP/1.1, scheme=http}", rsp.body().string());
-                  });
+        .define(app -> {
+          app.get(
+              "/",
+              ctx ->
+                  ImmutableMap.of(
+                      "secure",
+                      ctx.isSecure(),
+                      "protocol",
+                      ctx.getProtocol(),
+                      "scheme",
+                      ctx.getScheme()));
+        })
+        .ready(http -> {
+          http.get(
+              "/",
+              rsp -> {
+                assertEquals("{secure=false, protocol=HTTP/1.1, scheme=http}", rsp.body().string());
+              });
 
-              hc2(
-                  http,
-                  "/",
-                  rsp -> {
-                    assertEquals(
-                        "{secure=false, protocol=HTTP/2.0, scheme=http}", rsp.body().string());
-                  });
-            });
+          hc2(
+              http,
+              "/",
+              rsp -> {
+                assertEquals("{secure=false, protocol=HTTP/2.0, scheme=http}", rsp.body().string());
+              });
+        });
   }
 
   private void hc2(WebClient http, String path, SneakyThrows.Consumer<Response> consumer)

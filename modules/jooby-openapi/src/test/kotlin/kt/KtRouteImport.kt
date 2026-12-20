@@ -10,14 +10,16 @@ import io.jooby.kt.Kooby
 import io.jooby.kt.require
 
 class KtRouteImport :
-  Kooby({
-    mount(RouteA())
-    path("/main") {
+  Kooby(
+    {
       mount(RouteA())
-      mount("/submain", RouteA())
-    }
+      path("/main") {
+        mount(RouteA())
+        mount("/submain", RouteA())
+      }
 
-    mount(RouteA())
-    mount("/require", require(RouteA::class))
-    mount("/subroute", RouteA())
-  })
+      mount(RouteA())
+      mount("/require", require(RouteA::class))
+      mount("/subroute", RouteA())
+    },
+  )

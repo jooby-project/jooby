@@ -8,8 +8,8 @@
   </parent>
 
   <artifactId>jooby-stork</artifactId>
-  <name>jooby-stork</name>
   <packaging>tile</packaging>
+  <name>jooby-stork</name>
 
   <properties>
     <Module-Name>io.jooby.stork</Module-Name>

@@ -15,27 +15,24 @@ public class Issue3804 {
   @Test
   public void shouldDetectDIOnFieldsOfBaseClass() throws Exception {
     new ProcessorRunner(new C3804())
-        .withSourceCode(
-            source -> {
-              assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
-            });
+        .withSourceCode(source -> {
+          assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
+        });
   }
 
   @Test
   public void shouldDetectDIOnFields() throws Exception {
     new ProcessorRunner(new C3804b())
-        .withSourceCode(
-            source -> {
-              assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
-            });
+        .withSourceCode(source -> {
+          assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
+        });
   }
 
   @Test
   public void shouldDetectDIOnSetter() throws Exception {
     new ProcessorRunner(new C3804c())
-        .withSourceCode(
-            source -> {
-              assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
-            });
+        .withSourceCode(source -> {
+          assertTrue(source.contains("setup(ctx -> ctx.require(type));"));
+        });
   }
 }

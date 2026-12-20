@@ -60,24 +60,26 @@ fun formPet(ctx: Context): Pet {
 }
 
 class KtMinApp :
-  Kooby({
-    path("/api/pets") {
-      get("/") {
-        val repo = ctx.require(PetRepo::class)
-        val query = ctx.query(PetQuery::class)
-        repo.pets(query)
+  Kooby(
+    {
+      path("/api/pets") {
+        get("/") {
+          val repo = ctx.require(PetRepo::class)
+          val query = ctx.query(PetQuery::class)
+          repo.pets(query)
+        }
+
+        get("/{id}", ::findPetById)
+
+        post("/", ::createPet)
+
+        put("/", ::updatePet)
+
+        patch("/", ::updatePet)
+
+        delete("/{id}", ::deletePet)
+
+        post("/form", ::formPet)
       }
-
-      get("/{id}", ::findPetById)
-
-      post("/", ::createPet)
-
-      put("/", ::updatePet)
-
-      patch("/", ::updatePet)
-
-      delete("/{id}", ::deletePet)
-
-      post("/form", ::formPet)
-    }
-  })
+    },
+  )

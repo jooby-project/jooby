@@ -24,39 +24,35 @@ public class JakartaConstraints {
     if (schema.getProperties() != null) {
       schema
           .getProperties()
-          .forEach(
-              (property, value) -> {
-                var annotations = getAnnotations(node, property);
-                apply(value, annotations);
-              });
+          .forEach((property, value) -> {
+            var annotations = getAnnotations(node, property);
+            apply(value, annotations);
+          });
     }
   }
 
   private static List<AnnotationNode> getAnnotations(ClassNode node, String property) {
     var methods =
         Optional.ofNullable(node.methods).orElse(List.of()).stream()
-            .filter(
-                method ->
-                    method.name.equals(property)
-                        || method.name.equals(
-                            "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, property)))
+            .filter(method ->
+                method.name.equals(property)
+                    || method.name.equals(
+                        "get" + CaseFormat.LOWER_CAMEL.to(CaseFormat.UPPER_CAMEL, property)))
             .filter(method -> method.parameters == null || !method.parameters.isEmpty())
             .filter(method -> (method.access & Opcodes.ACC_PUBLIC) != 0)
-            .flatMap(
-                method ->
-                    method.visibleAnnotations == null
-                        ? Stream.empty()
-                        : method.visibleAnnotations.stream())
+            .flatMap(method ->
+                method.visibleAnnotations == null
+                    ? Stream.empty()
+                    : method.visibleAnnotations.stream())
             .toList();
     var fields =
         Optional.ofNullable(node.fields).orElse(List.of()).stream()
             .filter(field -> field.name.equals(property))
             .filter(field -> (field.access & Opcodes.ACC_STATIC) == 0)
-            .flatMap(
-                method ->
-                    method.visibleAnnotations == null
-                        ? Stream.empty()
-                        : method.visibleAnnotations.stream())
+            .flatMap(method ->
+                method.visibleAnnotations == null
+                    ? Stream.empty()
+                    : method.visibleAnnotations.stream())
             .toList();
     return Stream.concat(methods.stream(), fields.stream()).toList();
   }
@@ -96,36 +92,34 @@ public class JakartaConstraints {
           {
             AnnotationUtils.findAnnotationValue(annotation, "value")
                 .map(Object::toString)
-                .ifPresent(
-                    value -> {
-                      schema.setMinimum(new BigDecimal(value));
-                      var inclusive =
-                          AnnotationUtils.findAnnotationValue(annotation, "inclusive")
-                              .map(Object::toString)
-                              .map(Boolean::valueOf)
-                              .orElse(Boolean.TRUE);
-                      if (!inclusive) {
-                        schema.setExclusiveMinimum(true);
-                      }
-                    });
+                .ifPresent(value -> {
+                  schema.setMinimum(new BigDecimal(value));
+                  var inclusive =
+                      AnnotationUtils.findAnnotationValue(annotation, "inclusive")
+                          .map(Object::toString)
+                          .map(Boolean::valueOf)
+                          .orElse(Boolean.TRUE);
+                  if (!inclusive) {
+                    schema.setExclusiveMinimum(true);
+                  }
+                });
           }
           break;
         case "Ljakarta/validation/constraints/DecimalMax;":
           {
             AnnotationUtils.findAnnotationValue(annotation, "value")
                 .map(Object::toString)
-                .ifPresent(
-                    value -> {
-                      schema.setMaximum(new BigDecimal(value));
-                      var inclusive =
-                          AnnotationUtils.findAnnotationValue(annotation, "inclusive")
-                              .map(Object::toString)
-                              .map(Boolean::valueOf)
-                              .orElse(Boolean.TRUE);
-                      if (!inclusive) {
-                        schema.setExclusiveMinimum(true);
-                      }
-                    });
+                .ifPresent(value -> {
+                  schema.setMaximum(new BigDecimal(value));
+                  var inclusive =
+                      AnnotationUtils.findAnnotationValue(annotation, "inclusive")
+                          .map(Object::toString)
+                          .map(Boolean::valueOf)
+                          .orElse(Boolean.TRUE);
+                  if (!inclusive) {
+                    schema.setExclusiveMinimum(true);
+                  }
+                });
           }
           break;
         // Ignored
@@ -135,20 +129,18 @@ public class JakartaConstraints {
           {
             AnnotationUtils.findAnnotationValue(annotation, "value")
                 .map(Long.class::cast)
-                .ifPresent(
-                    value -> {
-                      schema.setMaximum(new BigDecimal(value.toString()));
-                    });
+                .ifPresent(value -> {
+                  schema.setMaximum(new BigDecimal(value.toString()));
+                });
           }
           break;
         case "Ljakarta/validation/constraints/Min;":
           {
             AnnotationUtils.findAnnotationValue(annotation, "value")
                 .map(Object::toString)
-                .ifPresent(
-                    value -> {
-                      schema.setMinimum(new BigDecimal(value));
-                    });
+                .ifPresent(value -> {
+                  schema.setMinimum(new BigDecimal(value));
+                });
           }
           break;
         case "Ljakarta/validation/constraints/Negative;":
@@ -212,16 +204,14 @@ public class JakartaConstraints {
           {
             AnnotationUtils.findAnnotationValue(annotation, "min")
                 .map(Object::toString)
-                .ifPresent(
-                    value -> {
-                      schema.setMinimum(new BigDecimal(value));
-                    });
+                .ifPresent(value -> {
+                  schema.setMinimum(new BigDecimal(value));
+                });
             AnnotationUtils.findAnnotationValue(annotation, "max")
                 .map(Object::toString)
-                .ifPresent(
-                    value -> {
-                      schema.setMaximum(new BigDecimal(value));
-                    });
+                .ifPresent(value -> {
+                  schema.setMaximum(new BigDecimal(value));
+                });
           }
           break;
       }

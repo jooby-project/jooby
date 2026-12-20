@@ -68,13 +68,9 @@ class JoobyRunAppOverloadsTest {
 
     // Intercept the final base method to prevent actual execution/startup
     joobyMock
-        .when(
-            () ->
-                Jooby.runApp(
-                    any(String[].class),
-                    any(Server.class),
-                    any(ExecutionMode.class),
-                    any(List.class)))
+        .when(() ->
+            Jooby.runApp(
+                any(String[].class), any(Server.class), any(ExecutionMode.class), any(List.class)))
         .thenAnswer(inv -> null);
   }
 

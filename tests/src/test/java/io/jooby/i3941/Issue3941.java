@@ -21,20 +21,17 @@ public class Issue3941 {
   @ServerTest
   public void shouldTriggerNoSessionError(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.setSessionStore(SessionStore.UNSUPPORTED);
-              app.install(
-                  new HandlebarsModule(TestUtil.userdir("src", "test", "resources", "views")));
-              app.get("/3814", ctx -> ModelAndView.map("index.hbs", Map.of("name", "3941")));
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/3814",
-                  rsp -> {
-                    assertEquals("Hello 3941!", rsp.body().string().trim());
-                  });
-            });
+        .define(app -> {
+          app.setSessionStore(SessionStore.UNSUPPORTED);
+          app.install(new HandlebarsModule(TestUtil.userdir("src", "test", "resources", "views")));
+          app.get("/3814", ctx -> ModelAndView.map("index.hbs", Map.of("name", "3941")));
+        })
+        .ready(http -> {
+          http.get(
+              "/3814",
+              rsp -> {
+                assertEquals("Hello 3941!", rsp.body().string().trim());
+              });
+        });
   }
 }

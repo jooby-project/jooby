@@ -25,41 +25,40 @@ public final class JavaDocMapper {
 
     var result = new LinkedHashMap<String, SecurityScheme>();
 
-    data.forEach(
-        (key, map) -> {
-          var item = new SecurityScheme();
-          item.setDescription((String) map.get("description"));
+    data.forEach((key, map) -> {
+      var item = new SecurityScheme();
+      item.setDescription((String) map.get("description"));
 
-          item.setName((String) map.get("paramName"));
+      item.setName((String) map.get("paramName"));
 
-          var inStr = (String) map.get("in");
-          if (inStr != null) {
-            item.setIn(parseEnum(SecurityScheme.In.class, inStr));
-          }
+      var inStr = (String) map.get("in");
+      if (inStr != null) {
+        item.setIn(parseEnum(SecurityScheme.In.class, inStr));
+      }
 
-          var typeStr = (String) map.get("type");
-          if (typeStr != null) {
-            item.setType(parseEnum(SecurityScheme.Type.class, typeStr));
-          }
+      var typeStr = (String) map.get("type");
+      if (typeStr != null) {
+        item.setType(parseEnum(SecurityScheme.Type.class, typeStr));
+      }
 
-          item.setBearerFormat((String) map.get("bearerFormat"));
-          item.setOpenIdConnectUrl((String) map.get("openIdConnectUrl"));
-          item.setScheme((String) map.get("scheme"));
+      item.setBearerFormat((String) map.get("bearerFormat"));
+      item.setOpenIdConnectUrl((String) map.get("openIdConnectUrl"));
+      item.setScheme((String) map.get("scheme"));
 
-          var objectFlows = map.get("flows");
-          if (objectFlows instanceof Map<?, ?> hashFlows) {
-            var flows = new OAuthFlows();
-            flows.setImplicit(toOAuthFlow((Map<String, Object>) hashFlows.get("implicit")));
-            flows.setPassword(toOAuthFlow((Map<String, Object>) hashFlows.get("password")));
-            flows.setAuthorizationCode(
-                toOAuthFlow((Map<String, Object>) hashFlows.get("authorizationCode")));
-            flows.setClientCredentials(
-                toOAuthFlow((Map<String, Object>) hashFlows.get("clientCredentials")));
-            item.setFlows(flows);
-          }
+      var objectFlows = map.get("flows");
+      if (objectFlows instanceof Map<?, ?> hashFlows) {
+        var flows = new OAuthFlows();
+        flows.setImplicit(toOAuthFlow((Map<String, Object>) hashFlows.get("implicit")));
+        flows.setPassword(toOAuthFlow((Map<String, Object>) hashFlows.get("password")));
+        flows.setAuthorizationCode(
+            toOAuthFlow((Map<String, Object>) hashFlows.get("authorizationCode")));
+        flows.setClientCredentials(
+            toOAuthFlow((Map<String, Object>) hashFlows.get("clientCredentials")));
+        item.setFlows(flows);
+      }
 
-          result.put(key, item);
-        });
+      result.put(key, item);
+    });
 
     return result;
   }
@@ -138,13 +137,12 @@ public final class JavaDocMapper {
     if (data == null || data.isEmpty()) return List.of();
 
     return data.stream()
-        .map(
-            map -> {
-              var server = new Server();
-              server.setUrl((String) map.get("url"));
-              server.setDescription((String) map.get("description"));
-              return server;
-            })
+        .map(map -> {
+          var server = new Server();
+          server.setUrl((String) map.get("url"));
+          server.setDescription((String) map.get("description"));
+          return server;
+        })
         .toList();
   }
 
@@ -173,13 +171,12 @@ public final class JavaDocMapper {
     if (data == null || data.isEmpty()) return List.of();
 
     return data.stream()
-        .map(
-            docTag -> {
-              var tag = new Tag();
-              tag.setName(docTag.name());
-              tag.setDescription(docTag.description());
-              return tag;
-            })
+        .map(docTag -> {
+          var tag = new Tag();
+          tag.setName(docTag.name());
+          tag.setDescription(docTag.description());
+          return tag;
+        })
         .toList();
   }
 
@@ -188,12 +185,11 @@ public final class JavaDocMapper {
     if (data == null || data.isEmpty()) return List.of();
 
     return data.stream()
-        .map(
-            map -> {
-              var req = new SecurityRequirement();
-              map.forEach(req::addList);
-              return req;
-            })
+        .map(map -> {
+          var req = new SecurityRequirement();
+          map.forEach(req::addList);
+          return req;
+        })
         .toList();
   }
 

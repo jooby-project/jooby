@@ -55,11 +55,10 @@ public class TraceTest {
             .attribute(customKey, "typed-value")
             .kind(SpanKind.CLIENT)
             .rootContext()
-            .execute(
-                span -> {
-                  span.addEvent("executing statement");
-                  return "success";
-                });
+            .execute(span -> {
+              span.addEvent("executing statement");
+              return "success";
+            });
 
     // Assert Result
     assertEquals("success", result);
@@ -91,10 +90,9 @@ public class TraceTest {
     // Act
     trace
         .span("background_job")
-        .run(
-            span -> {
-              span.addEvent("job started");
-            });
+        .run(span -> {
+          span.addEvent("job started");
+        });
 
     // Assert
     java.util.List<SpanData> spans = otelTesting.getSpans();
@@ -113,10 +111,9 @@ public class TraceTest {
             () -> {
               trace
                   .span("failing_task")
-                  .execute(
-                      span -> {
-                        throw new IllegalStateException("Database connection failed");
-                      });
+                  .execute(span -> {
+                    throw new IllegalStateException("Database connection failed");
+                  });
             })
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("Database connection failed");
@@ -168,10 +165,9 @@ public class TraceTest {
     trace
         .span("configured_task")
         .configure(builder -> builder.setAttribute("hatch.attr", "opened"))
-        .run(
-            span -> {
-              // Do nothing
-            });
+        .run(span -> {
+          // Do nothing
+        });
 
     // Assert
     java.util.List<SpanData> spans = otelTesting.getSpans();

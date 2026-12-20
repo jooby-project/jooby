@@ -18,20 +18,19 @@ public class Issue3500 {
   public void shouldShareDecodersOnMountedResources(ServerTestRunner runner) {
     runner
         .use(WidgetService::new)
-        .ready(
-            http -> {
-              http.post(
-                  "/api/widgets1",
-                  RequestBody.create("{\"id\": 1}", MediaType.get("application/json")),
-                  rsp -> {
-                    assertEquals(201, rsp.code());
-                  });
-              http.post(
-                  "/api/widgets2",
-                  RequestBody.create("{\"id\": 1}", MediaType.get("application/json")),
-                  rsp -> {
-                    assertEquals(201, rsp.code());
-                  });
-            });
+        .ready(http -> {
+          http.post(
+              "/api/widgets1",
+              RequestBody.create("{\"id\": 1}", MediaType.get("application/json")),
+              rsp -> {
+                assertEquals(201, rsp.code());
+              });
+          http.post(
+              "/api/widgets2",
+              RequestBody.create("{\"id\": 1}", MediaType.get("application/json")),
+              rsp -> {
+                assertEquals(201, rsp.code());
+              });
+        });
   }
 }

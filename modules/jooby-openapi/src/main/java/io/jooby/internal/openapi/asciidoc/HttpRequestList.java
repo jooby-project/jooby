@@ -29,14 +29,12 @@ public record HttpRequestList(AsciiDocContext context, List<HttpRequest> operati
   @Override
   public String list(Map<String, Object> options) {
     var sb = new StringBuilder();
-    operations.forEach(
-        op ->
-            sb.append("* `+")
-                .append(op)
-                .append("+`")
-                .append(
-                    Optional.ofNullable(op.getSummary()).map(summary -> ": " + summary).orElse(""))
-                .append('\n'));
+    operations.forEach(op ->
+        sb.append("* `+")
+            .append(op)
+            .append("+`")
+            .append(Optional.ofNullable(op.getSummary()).map(summary -> ": " + summary).orElse(""))
+            .append('\n'));
     if (!sb.isEmpty()) {
       sb.setLength(sb.length() - 1);
     }
@@ -57,17 +55,16 @@ public record HttpRequestList(AsciiDocContext context, List<HttpRequest> operati
         .append('\n');
     sb.append("|===").append('\n');
     sb.append("|").append("Method|Path|Summary").append("\n\n");
-    operations.forEach(
-        op ->
-            sb.append("|`+")
-                .append(op.getMethod())
-                .append("+`\n")
-                .append("|`+")
-                .append(op.getPath())
-                .append("+`\n")
-                .append("|")
-                .append(Optional.ofNullable(op.operation().getSummary()).orElse(""))
-                .append("\n\n"));
+    operations.forEach(op ->
+        sb.append("|`+")
+            .append(op.getMethod())
+            .append("+`\n")
+            .append("|`+")
+            .append(op.getPath())
+            .append("+`\n")
+            .append("|")
+            .append(Optional.ofNullable(op.operation().getSummary()).orElse(""))
+            .append("\n\n"));
     if (!sb.isEmpty()) {
       sb.append("\n");
       sb.setLength(sb.length() - 1);

@@ -267,11 +267,10 @@ public final class SslOptions implements java.io.Closeable {
               .filter(Files::exists)
               .findFirst()
               .map(throwingFunction(file -> Files.newInputStream(file)))
-              .orElseGet(
-                  () ->
-                      SslOptions.class
-                          .getClassLoader()
-                          .getResourceAsStream(path.startsWith("/") ? path.substring(1) : path));
+              .orElseGet(() ->
+                  SslOptions.class
+                      .getClassLoader()
+                      .getResourceAsStream(path.startsWith("/") ? path.substring(1) : path));
       if (resource == null) {
         throw new FileNotFoundException(path);
       }
@@ -514,50 +513,47 @@ public final class SslOptions implements java.io.Closeable {
     return Stream.of(key)
         .filter(conf::hasPath)
         .findFirst()
-        .map(
-            path -> {
-              String type =
-                  conf.hasPath(path + ".type")
-                      ? conf.getString(path + ".type").toUpperCase()
-                      : PKCS12;
-              SslOptions options;
-              if (type.equalsIgnoreCase("self-signed")) {
-                options = SslOptions.selfSigned();
-              } else {
-                options = new SslOptions();
-                options.setType(type);
-                if (X509.equalsIgnoreCase(type)) {
-                  options.setCert(getResource(conf.getString(path + ".cert")));
-                  options.setPrivateKey(getResource(conf.getString(path + ".key")));
-                  if (conf.hasPath(path + ".password")) {
-                    options.setPassword(conf.getString(path + ".password"));
-                  }
-                } else if (type.equalsIgnoreCase(PKCS12)) {
-                  options.setCert(getResource(conf.getString(path + ".cert")));
-                  options.setPassword(conf.getString(path + ".password"));
-                } else {
-                  throw new UnsupportedOperationException("SSL type: " + type);
-                }
+        .map(path -> {
+          String type =
+              conf.hasPath(path + ".type") ? conf.getString(path + ".type").toUpperCase() : PKCS12;
+          SslOptions options;
+          if (type.equalsIgnoreCase("self-signed")) {
+            options = SslOptions.selfSigned();
+          } else {
+            options = new SslOptions();
+            options.setType(type);
+            if (X509.equalsIgnoreCase(type)) {
+              options.setCert(getResource(conf.getString(path + ".cert")));
+              options.setPrivateKey(getResource(conf.getString(path + ".key")));
+              if (conf.hasPath(path + ".password")) {
+                options.setPassword(conf.getString(path + ".password"));
               }
-              if (conf.hasPath(path + ".clientAuth")) {
-                options.setClientAuth(
-                    ClientAuth.valueOf(conf.getString(path + ".clientAuth").toUpperCase()));
-              }
-              if (conf.hasPath(path + ".trust.cert")) {
-                options.setTrustCert(getResource(conf.getString(path + ".trust.cert")));
-              }
-              if (conf.hasPath(path + ".trust.password")) {
-                options.setTrustPassword(conf.getString(path + ".trust.password"));
-              }
-              if (conf.hasPath(path + ".protocol")) {
-                Object value = conf.getAnyRef(path + ".protocol");
-                if (value instanceof List) {
-                  options.setProtocol((List) value);
-                } else {
-                  options.setProtocol(value.toString());
-                }
-              }
-              return options;
-            });
+            } else if (type.equalsIgnoreCase(PKCS12)) {
+              options.setCert(getResource(conf.getString(path + ".cert")));
+              options.setPassword(conf.getString(path + ".password"));
+            } else {
+              throw new UnsupportedOperationException("SSL type: " + type);
+            }
+          }
+          if (conf.hasPath(path + ".clientAuth")) {
+            options.setClientAuth(
+                ClientAuth.valueOf(conf.getString(path + ".clientAuth").toUpperCase()));
+          }
+          if (conf.hasPath(path + ".trust.cert")) {
+            options.setTrustCert(getResource(conf.getString(path + ".trust.cert")));
+          }
+          if (conf.hasPath(path + ".trust.password")) {
+            options.setTrustPassword(conf.getString(path + ".trust.password"));
+          }
+          if (conf.hasPath(path + ".protocol")) {
+            Object value = conf.getAnyRef(path + ".protocol");
+            if (value instanceof List) {
+              options.setProtocol((List) value);
+            } else {
+              options.setProtocol(value.toString());
+            }
+          }
+          return options;
+        });
   }
 }

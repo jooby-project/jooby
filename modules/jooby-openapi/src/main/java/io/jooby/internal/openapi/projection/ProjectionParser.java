@@ -40,10 +40,9 @@ public class ProjectionParser {
 
     if (operation.isScript()) {
       AsmProjectionParser.parse(ctx, operation.getNode())
-          .ifPresent(
-              projectionDef -> {
-                projection(operation, projectionDef.targetClass, projectionDef.viewString);
-              });
+          .ifPresent(projectionDef -> {
+            projection(operation, projectionDef.targetClass, projectionDef.viewString);
+          });
     } else {
       var projection = operation.getProjection();
       if (projection != null) {

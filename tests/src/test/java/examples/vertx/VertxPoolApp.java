@@ -50,11 +50,10 @@ public class VertxPoolApp extends Jooby {
           var db = require(SqlClient.class);
           return db.preparedQuery("SELECT id, randomnumber from WORLD where id=$1")
               .execute(Tuple.of(Util.boxedRandomWorld()))
-              .map(
-                  result -> {
-                    var row = result.iterator().next();
-                    return new World(row.getInteger(0), row.getInteger(1));
-                  });
+              .map(result -> {
+                var row = result.iterator().next();
+                return new World(row.getInteger(0), row.getInteger(1));
+              });
         });
 
     get(
@@ -68,19 +67,18 @@ public class VertxPoolApp extends Jooby {
           for (int i = 0; i < queries; i++) {
             statement
                 .execute(Tuple.of(Util.boxedRandomWorld()))
-                .onComplete(
-                    ar -> {
-                      if (ar.succeeded()) {
-                        var rs = ar.result();
-                        worlds.add(
-                            new World(rs.iterator().next().getInteger(0), Util.boxedRandomWorld()));
-                        if (worlds.size() == queries) {
-                          promise.complete(worlds);
-                        }
-                      } else {
-                        promise.fail(ar.cause());
-                      }
-                    });
+                .onComplete(ar -> {
+                  if (ar.succeeded()) {
+                    var rs = ar.result();
+                    worlds.add(
+                        new World(rs.iterator().next().getInteger(0), Util.boxedRandomWorld()));
+                    if (worlds.size() == queries) {
+                      promise.complete(worlds);
+                    }
+                  } else {
+                    promise.fail(ar.cause());
+                  }
+                });
           }
           return promise;
         });

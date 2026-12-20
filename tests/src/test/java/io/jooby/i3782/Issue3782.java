@@ -20,58 +20,56 @@ public class Issue3782 {
   @ServerTest
   public void shouldFollowKeepAliveHeader(ServerTestRunner runner) throws IOException {
     runner
-        .define(
-            app -> {
-              app.get("/3782/keep-alive", Context::getRequestPath);
-              app.get("/3782/keep-alive-empty", ctx -> ctx.send(StatusCode.OK));
-            })
-        .ready(
-            http -> {
-              // Keep alive by default
-              http.get(
-                  "/3782/keep-alive",
-                  rsp -> {
-                    assertEquals("/3782/keep-alive", rsp.body().string());
-                    assertNull(rsp.header("Connection"));
-                  });
-              http.get(
-                  "/3782/keep-alive-empty",
-                  rsp -> {
-                    assertEquals("", rsp.body().string());
-                    assertNull(rsp.header("Connection"));
-                  });
+        .define(app -> {
+          app.get("/3782/keep-alive", Context::getRequestPath);
+          app.get("/3782/keep-alive-empty", ctx -> ctx.send(StatusCode.OK));
+        })
+        .ready(http -> {
+          // Keep alive by default
+          http.get(
+              "/3782/keep-alive",
+              rsp -> {
+                assertEquals("/3782/keep-alive", rsp.body().string());
+                assertNull(rsp.header("Connection"));
+              });
+          http.get(
+              "/3782/keep-alive-empty",
+              rsp -> {
+                assertEquals("", rsp.body().string());
+                assertNull(rsp.header("Connection"));
+              });
 
-              // Keep alive by explicit
-              http.header("connection", "keep-alive");
-              http.get(
-                  "/3782/keep-alive",
-                  rsp -> {
-                    assertEquals("/3782/keep-alive", rsp.body().string());
-                    assertNull(rsp.header("Connection"));
-                  });
-              http.header("connection", "keep-alive");
-              http.get(
-                  "/3782/keep-alive-empty",
-                  rsp -> {
-                    assertEquals("", rsp.body().string());
-                    assertNull(rsp.header("Connection"));
-                  });
+          // Keep alive by explicit
+          http.header("connection", "keep-alive");
+          http.get(
+              "/3782/keep-alive",
+              rsp -> {
+                assertEquals("/3782/keep-alive", rsp.body().string());
+                assertNull(rsp.header("Connection"));
+              });
+          http.header("connection", "keep-alive");
+          http.get(
+              "/3782/keep-alive-empty",
+              rsp -> {
+                assertEquals("", rsp.body().string());
+                assertNull(rsp.header("Connection"));
+              });
 
-              // Close
-              http.header("connection", "close");
-              http.get(
-                  "/3782/keep-alive",
-                  rsp -> {
-                    assertEquals("/3782/keep-alive", rsp.body().string());
-                    assertEquals("close", rsp.header("Connection").toLowerCase());
-                  });
-              http.header("connection", "close");
-              http.get(
-                  "/3782/keep-alive-empty",
-                  rsp -> {
-                    assertEquals("", rsp.body().string());
-                    assertEquals("close", rsp.header("Connection").toLowerCase());
-                  });
-            });
+          // Close
+          http.header("connection", "close");
+          http.get(
+              "/3782/keep-alive",
+              rsp -> {
+                assertEquals("/3782/keep-alive", rsp.body().string());
+                assertEquals("close", rsp.header("Connection").toLowerCase());
+              });
+          http.header("connection", "close");
+          http.get(
+              "/3782/keep-alive-empty",
+              rsp -> {
+                assertEquals("", rsp.body().string());
+                assertEquals("close", rsp.header("Connection").toLowerCase());
+              });
+        });
   }
 }

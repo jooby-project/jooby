@@ -23,29 +23,26 @@ public class Issue2462 {
     String message = new String(array);
     int messageCount = 100;
     runner
-        .define(
-            app -> {
-              app.install(new Jackson2Module());
+        .define(app -> {
+          app.install(new Jackson2Module());
 
-              app.sse(
-                  "/2462",
-                  sse -> {
-                    for (int i = 0; i < messageCount; i++) {
-                      sse.send(message + i);
-                    }
-                  });
-            })
-        .ready(
-            client -> {
-              WebClient.ServerSentMessageIterator verifier = client.sse("/2462");
-              for (int i = 0; i < messageCount; i++) {
-                int index = i;
-                verifier.next(
-                    msg -> {
-                      assertEquals(message + index, msg.getData());
-                    });
-              }
-              verifier.verify();
+          app.sse(
+              "/2462",
+              sse -> {
+                for (int i = 0; i < messageCount; i++) {
+                  sse.send(message + i);
+                }
+              });
+        })
+        .ready(client -> {
+          WebClient.ServerSentMessageIterator verifier = client.sse("/2462");
+          for (int i = 0; i < messageCount; i++) {
+            int index = i;
+            verifier.next(msg -> {
+              assertEquals(message + index, msg.getData());
             });
+          }
+          verifier.verify();
+        });
   }
 }

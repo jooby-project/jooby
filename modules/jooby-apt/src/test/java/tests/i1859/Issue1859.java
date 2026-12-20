@@ -18,12 +18,11 @@ public class Issue1859 {
   @Test
   public void shouldGetNullOnMissingBody() throws Exception {
     new ProcessorRunner(new C1859())
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
-              MockContext ctx = new MockContext();
-              ctx.setBody(new byte[0]);
-              assertEquals("empty", router.post("/c/i1859", ctx).value().toString());
-            });
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
+          MockContext ctx = new MockContext();
+          ctx.setBody(new byte[0]);
+          assertEquals("empty", router.post("/c/i1859", ctx).value().toString());
+        });
   }
 }

@@ -71,11 +71,10 @@ public class JoobyBeanRepository implements BeanRepository {
 
   private Provider<?> beanByName(String beanId) {
     var entry =
-        findBean(
-            key ->
-                ofNullable(key.getName())
-                    .orElseGet(() -> camelBeanId(key.getRawType()))
-                    .equals(beanId));
+        findBean(key ->
+            ofNullable(key.getName())
+                .orElseGet(() -> camelBeanId(key.getRawType()))
+                .equals(beanId));
     return entry == null ? null : entry.getValue();
   }
 

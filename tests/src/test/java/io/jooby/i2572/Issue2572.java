@@ -22,48 +22,44 @@ public class Issue2572 {
   @ServerTest
   public void onCompleteShouldRunOnCallerThread(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              Map<String, Object> state = new ConcurrentHashMap<>();
+        .define(app -> {
+          Map<String, Object> state = new ConcurrentHashMap<>();
 
-              CountDownLatch latch = new CountDownLatch(1);
-              app.install(new Jackson2Module());
+          CountDownLatch latch = new CountDownLatch(1);
+          app.install(new Jackson2Module());
 
-              app.get(
-                  "/2572/state",
-                  ctx -> {
-                    latch.await();
-                    return state;
-                  });
+          app.get(
+              "/2572/state",
+              ctx -> {
+                latch.await();
+                return state;
+              });
 
-              app.use(
-                  next ->
-                      ctx -> {
-                        state.put("caller", Thread.currentThread().getName());
-                        ctx.onComplete(
-                            context -> {
-                              state.put("onComplete", Thread.currentThread().getName());
-                              latch.countDown();
-                            });
-                        return next.apply(ctx);
-                      });
+          app.use(next ->
+              ctx -> {
+                state.put("caller", Thread.currentThread().getName());
+                ctx.onComplete(context -> {
+                  state.put("onComplete", Thread.currentThread().getName());
+                  latch.countDown();
+                });
+                return next.apply(ctx);
+              });
 
-              app.get("/2572/init", ctx -> "Initialized");
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/2572/init",
-                  rsp -> {
-                    assertEquals("Initialized", rsp.body().string());
-                  });
+          app.get("/2572/init", ctx -> "Initialized");
+        })
+        .ready(http -> {
+          http.get(
+              "/2572/init",
+              rsp -> {
+                assertEquals("Initialized", rsp.body().string());
+              });
 
-              http.get(
-                  "/2572/state",
-                  rsp -> {
-                    JSONObject json = new JSONObject(rsp.body().string());
-                    assertEquals(json.get("caller"), json.get("onComplete"));
-                  });
-            });
+          http.get(
+              "/2572/state",
+              rsp -> {
+                JSONObject json = new JSONObject(rsp.body().string());
+                assertEquals(json.get("caller"), json.get("onComplete"));
+              });
+        });
   }
 }

@@ -327,19 +327,17 @@ class McpInvokerTest {
 
     // The first invoker executes its body, then calls chain.proceed()
     when(firstInvoker.invoke(any(), any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              McpChain nextChain = inv.getArgument(3);
-              return nextChain.proceed(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2));
-            });
+        .thenAnswer(inv -> {
+          McpChain nextChain = inv.getArgument(3);
+          return nextChain.proceed(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2));
+        });
 
     // The second invoker executes its body, then calls chain.proceed()
     when(secondInvoker.invoke(any(), any(), any(), any()))
-        .thenAnswer(
-            inv -> {
-              McpChain nextChain = inv.getArgument(3);
-              return nextChain.proceed(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2));
-            });
+        .thenAnswer(inv -> {
+          McpChain nextChain = inv.getArgument(3);
+          return nextChain.proceed(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2));
+        });
 
     // We start with the passThroughInvoker, chain it to the first mock, then to the second mock.
     McpInvoker chained = passThroughInvoker.then(firstInvoker).then(secondInvoker);

@@ -19,24 +19,21 @@ public class Issue2408 {
   @Test
   public void shouldNotIgnoreAnnotationOnParam() throws Exception {
     new ProcessorRunner(new C2408())
-        .withRouter(
-            app -> {
-              MockRouter router = new MockRouter(app);
-              assertEquals(
-                  "nothing",
-                  router
-                      .get("/2408/nullable", new MockContext().setQueryString("?blah=stuff"))
-                      .value());
+        .withRouter(app -> {
+          MockRouter router = new MockRouter(app);
+          assertEquals(
+              "nothing",
+              router
+                  .get("/2408/nullable", new MockContext().setQueryString("?blah=stuff"))
+                  .value());
 
-              assertThrows(
-                  MissingValueException.class,
-                  () -> router.get("/2408/nonnull", new MockContext()).value());
+          assertThrows(
+              MissingValueException.class,
+              () -> router.get("/2408/nonnull", new MockContext()).value());
 
-              assertEquals(
-                  "cool",
-                  router
-                      .get("/2408/nonnull", new MockContext().setQueryString("?name=cool"))
-                      .value());
-            });
+          assertEquals(
+              "cool",
+              router.get("/2408/nonnull", new MockContext().setQueryString("?name=cool")).value());
+        });
   }
 }

@@ -17,21 +17,20 @@ public class VertxStandaloneApp {
     HttpServer server = vertx.createHttpServer();
 
     // Attach a single request handler for all incoming requests
-    server.requestHandler(
-        request -> {
-          var response = request.response();
-          response.putHeader("content-type", "text/plain");
+    server.requestHandler(request -> {
+      var response = request.response();
+      response.putHeader("content-type", "text/plain");
 
-          // Check the request path to determine the response
-          if (request.path().equals("/hello")) {
-            response.end("Hello from Vert.x core!");
-          } else if (request.path().equals("/about")) {
-            response.end("This is a simple server using only vertx-core.");
-          } else {
-            response.setStatusCode(404);
-            response.end("Not Found");
-          }
-        });
+      // Check the request path to determine the response
+      if (request.path().equals("/hello")) {
+        response.end("Hello from Vert.x core!");
+      } else if (request.path().equals("/about")) {
+        response.end("This is a simple server using only vertx-core.");
+      } else {
+        response.setStatusCode(404);
+        response.end("Not Found");
+      }
+    });
 
     // Start the server and listen on port 8080
     server

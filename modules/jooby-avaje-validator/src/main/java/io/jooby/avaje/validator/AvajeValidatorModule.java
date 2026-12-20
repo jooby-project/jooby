@@ -132,11 +132,10 @@ public class AvajeValidatorModule implements Extension {
         .ifPresent(values -> values.forEach(builder::addResourceBundles));
     // Locales from application
     Optional.ofNullable(app.getLocales())
-        .ifPresent(
-            locales -> {
-              builder.setDefaultLocale(locales.get(0));
-              locales.stream().skip(1).forEach(builder::addLocales);
-            });
+        .ifPresent(locales -> {
+          builder.setDefaultLocale(locales.get(0));
+          locales.stream().skip(1).forEach(builder::addLocales);
+        });
     withProperty(conf, "validation.locale.default", conf::getString)
         .map(Locale::forLanguageTag)
         .ifPresent(builder::setDefaultLocale);
@@ -146,14 +145,13 @@ public class AvajeValidatorModule implements Extension {
         .map(Locale::forLanguageTag)
         .forEach(builder::addLocales);
     withProperty(conf, "validation.temporal.tolerance.value", conf::getLong)
-        .ifPresent(
-            duration -> {
-              var unit =
-                  withProperty(conf, "validation.temporal.tolerance.chronoUnit", conf::getString)
-                      .map(ChronoUnit::valueOf)
-                      .orElse(ChronoUnit.MILLIS);
-              builder.temporalTolerance(Duration.of(duration, unit));
-            });
+        .ifPresent(duration -> {
+          var unit =
+              withProperty(conf, "validation.temporal.tolerance.chronoUnit", conf::getString)
+                  .map(ChronoUnit::valueOf)
+                  .orElse(ChronoUnit.MILLIS);
+          builder.temporalTolerance(Duration.of(duration, unit));
+        });
 
     if (configurer != null) {
       configurer.accept(builder);

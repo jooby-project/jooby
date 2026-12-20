@@ -318,17 +318,15 @@ public class HikariModule implements Extension {
         // 5.x
         if (!defaults.containsKey("dataSourceClassName")) {
           env.loadClass("com.mysql.jdbc.jdbc2.optional.MysqlDataSource")
-              .ifPresent(
-                  klass -> {
-                    defaults.put("dataSourceClassName", klass.getName());
-                    defaults.put(
-                        "dataSource.encoding",
-                        env.getConfig().getString(AvailableSettings.CHARSET));
-                    defaults.put("dataSource.cachePrepStmts", true);
-                    defaults.put("dataSource.prepStmtCacheSize", MYSQL5_STT_CACHE_SIZE);
-                    defaults.put("dataSource.prepStmtCacheSqlLimit", MYSQL5_STT_CACHE_SQL_LIMIT);
-                    defaults.put("dataSource.useServerPrepStmts", true);
-                  });
+              .ifPresent(klass -> {
+                defaults.put("dataSourceClassName", klass.getName());
+                defaults.put(
+                    "dataSource.encoding", env.getConfig().getString(AvailableSettings.CHARSET));
+                defaults.put("dataSource.cachePrepStmts", true);
+                defaults.put("dataSource.prepStmtCacheSize", MYSQL5_STT_CACHE_SIZE);
+                defaults.put("dataSource.prepStmtCacheSqlLimit", MYSQL5_STT_CACHE_SQL_LIMIT);
+                defaults.put("dataSource.useServerPrepStmts", true);
+              });
         }
       }
       case "sqlserver" ->
@@ -467,11 +465,10 @@ public class HikariModule implements Extension {
     Stream.of(dbkey, dbname)
         .filter(Objects::nonNull)
         .distinct()
-        .forEach(
-            key -> {
-              dumpProperties(config, key + ".dataSource", "dataSource.", properties::setProperty);
-              dumpProperties(config, key + ".hikari", "", properties::setProperty);
-            });
+        .forEach(key -> {
+          dumpProperties(config, key + ".dataSource", "dataSource.", properties::setProperty);
+          dumpProperties(config, key + ".hikari", "", properties::setProperty);
+        });
 
     Map<String, Object> defaults = defaults(dbtype, env);
     Properties configuration = new Properties();
@@ -497,11 +494,10 @@ public class HikariModule implements Extension {
                   configuration.getProperty("dataSource.databaseName"))
               .filter(Objects::nonNull)
               .map(n -> n.replace("DataSource", "").replace("Driver", ""))
-              .map(
-                  n -> {
-                    int i = n.lastIndexOf('.');
-                    return i != -1 ? n.substring(i + 1).toLowerCase() : n;
-                  })
+              .map(n -> {
+                int i = n.lastIndexOf('.');
+                return i != -1 ? n.substring(i + 1).toLowerCase() : n;
+              })
               .collect(Collectors.joining("."));
       configuration.put("poolName", poolName);
     } else {
@@ -545,13 +541,12 @@ public class HikariModule implements Extension {
 
     // Move dataSourceClassName/driverClassName
     Stream.of(DATASOURCE_CLASS_NAME, DRIVER_CLASS_NAME)
-        .forEach(
-            k -> {
-              String value = (String) hikari.remove("dataSource." + k);
-              if (value != null) {
-                hikari.setProperty(k, value);
-              }
-            });
+        .forEach(k -> {
+          String value = (String) hikari.remove("dataSource." + k);
+          if (value != null) {
+            hikari.setProperty(k, value);
+          }
+        });
     return hikari;
   }
 

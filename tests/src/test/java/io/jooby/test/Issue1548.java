@@ -17,18 +17,16 @@ public class Issue1548 {
   @ServerTest
   public void issue1548(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.post("/1548", ctx -> ctx.form().toString());
-            })
-        .ready(
-            client -> {
-              client.post(
-                  "/1548",
-                  create("{\"foo\": \"bar\"}", MediaType.parse("application/json")),
-                  rsp -> {
-                    assertEquals("{}", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.post("/1548", ctx -> ctx.form().toString());
+        })
+        .ready(client -> {
+          client.post(
+              "/1548",
+              create("{\"foo\": \"bar\"}", MediaType.parse("application/json")),
+              rsp -> {
+                assertEquals("{}", rsp.body().string());
+              });
+        });
   }
 }

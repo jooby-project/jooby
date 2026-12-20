@@ -25,5 +25,4 @@ class KotlinSseController {
     emitter.send("$name:${ctx.requestPath}")
     emitter.close()
   }
-
 }

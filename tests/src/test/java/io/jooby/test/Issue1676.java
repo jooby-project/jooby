@@ -23,28 +23,24 @@ public class Issue1676 {
             + " bibendum tellus feugiat euismod sollicitudin. Integer sed sem vestibulum sem"
             + " imperdiet blandit. Vivamus in lorem quis orci gravida hendrerit.";
     runner
-        .define(
-            app -> {
-              app.post(
-                  "/1676",
-                  ctx ->
-                      ctx.files().stream()
-                          .collect(Collectors.toMap(FileUpload::getName, FileUpload::getFileName)));
-            })
-        .ready(
-            client -> {
-              client.post(
-                  "/1676",
-                  new MultipartBody.Builder()
-                      .setType(MultipartBody.FORM)
-                      .addFormDataPart(
-                          "filekey",
-                          "19kb.txt",
-                          create(content, okhttp3.MediaType.parse("text/plain")))
-                      .build(),
-                  rsp -> {
-                    assertEquals("{filekey=19kb.txt}", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.post(
+              "/1676",
+              ctx ->
+                  ctx.files().stream()
+                      .collect(Collectors.toMap(FileUpload::getName, FileUpload::getFileName)));
+        })
+        .ready(client -> {
+          client.post(
+              "/1676",
+              new MultipartBody.Builder()
+                  .setType(MultipartBody.FORM)
+                  .addFormDataPart(
+                      "filekey", "19kb.txt", create(content, okhttp3.MediaType.parse("text/plain")))
+                  .build(),
+              rsp -> {
+                assertEquals("{filekey=19kb.txt}", rsp.body().string());
+              });
+        });
   }
 }

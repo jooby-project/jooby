@@ -42,20 +42,18 @@ public class Issue2613 {
   @ServerTest
   public void shouldConsiderRouteProduces(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.encoder(MediaType.html, new ThemeResultEncoder());
-              app.install(new Jackson2Module());
+        .define(app -> {
+          app.encoder(MediaType.html, new ThemeResultEncoder());
+          app.install(new Jackson2Module());
 
-              app.get("/2613/json", ctx -> ImmutableMap.of("foo", "bar")).produces(MediaType.json);
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/2613/json",
-                  rsp -> {
-                    assertEquals("{\"foo\":\"bar\"}", rsp.body().string());
-                  });
-            });
+          app.get("/2613/json", ctx -> ImmutableMap.of("foo", "bar")).produces(MediaType.json);
+        })
+        .ready(http -> {
+          http.get(
+              "/2613/json",
+              rsp -> {
+                assertEquals("{\"foo\":\"bar\"}", rsp.body().string());
+              });
+        });
   }
 }

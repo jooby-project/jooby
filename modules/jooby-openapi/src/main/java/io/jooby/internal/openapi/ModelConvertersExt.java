@@ -134,9 +134,8 @@ public class ModelConvertersExt extends ModelConverters {
     resolvedSchema.schema = context.resolve(type);
     resolvedSchema.referencedSchemas = context.getDefinedModels();
     resolvedSchema.referencedSchemasByType = new HashMap<>();
-    context.modelByType.forEach(
-        (annotatedType, schema) ->
-            resolvedSchema.referencedSchemasByType.put(annotatedType.getType(), schema));
+    context.modelByType.forEach((annotatedType, schema) ->
+        resolvedSchema.referencedSchemasByType.put(annotatedType.getType(), schema));
     return resolvedSchema;
   }
 }

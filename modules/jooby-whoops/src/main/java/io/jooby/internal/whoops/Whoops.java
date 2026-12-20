@@ -83,17 +83,16 @@ public class Whoops implements ErrorHandler {
   public void apply(Context ctx, Throwable cause, StatusCode code) {
     if (ctx.accept(MediaType.html)) {
       render(ctx, cause, code)
-          .handle(
-              (html, failure) -> {
-                if (failure == null) {
-                  // Handle the exception
-                  log.error(errorMessage(ctx, code), cause);
-                  ctx.setResponseType(MediaType.html).setResponseCode(code).send(html);
-                } else {
-                  // most probably its a bug in whoops: log it and move to next error handler
-                  log.error("whoops resulted in exception", failure);
-                }
-              });
+          .handle((html, failure) -> {
+            if (failure == null) {
+              // Handle the exception
+              log.error(errorMessage(ctx, code), cause);
+              ctx.setResponseType(MediaType.html).setResponseCode(code).send(html);
+            } else {
+              // most probably its a bug in whoops: log it and move to next error handler
+              log.error("whoops resulted in exception", failure);
+            }
+          });
     }
   }
 

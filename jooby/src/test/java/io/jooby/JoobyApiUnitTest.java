@@ -144,10 +144,9 @@ public class JoobyApiUnitTest {
     assertThrows(
         IllegalArgumentException.class,
         () ->
-            app.mvc(
-                application -> {
-                  throw new IllegalArgumentException("boom");
-                }));
+            app.mvc(application -> {
+              throw new IllegalArgumentException("boom");
+            }));
   }
 
   @Test
@@ -155,10 +154,9 @@ public class JoobyApiUnitTest {
     assertThrows(
         IllegalArgumentException.class,
         () ->
-            app.install(
-                application -> {
-                  throw new IllegalArgumentException("boom");
-                }));
+            app.install(application -> {
+              throw new IllegalArgumentException("boom");
+            }));
   }
 
   @Test

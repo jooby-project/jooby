@@ -76,12 +76,11 @@ public class RateLimitHandlerTest {
   void testRemoteAddressConstructorAndCaching() throws Exception {
     AtomicInteger factoryCalls = new AtomicInteger(0);
     RateLimitHandler handler =
-        new RateLimitHandler(
-            key -> {
-              factoryCalls.incrementAndGet();
-              assertEquals("192.168.1.1", key);
-              return bucket;
-            });
+        new RateLimitHandler(key -> {
+          factoryCalls.incrementAndGet();
+          assertEquals("192.168.1.1", key);
+          return bucket;
+        });
 
     when(ctx.getRemoteAddress()).thenReturn("192.168.1.1");
     when(probe.isConsumed()).thenReturn(true);
@@ -130,11 +129,10 @@ public class RateLimitHandlerTest {
   @DisplayName("Verify cluster RemoteAddress factory method")
   void testClusterRemoteAddress() throws Exception {
     RateLimitHandler handler =
-        RateLimitHandler.cluster(
-            key -> {
-              assertEquals("10.0.0.1", key);
-              return bucket;
-            });
+        RateLimitHandler.cluster(key -> {
+          assertEquals("10.0.0.1", key);
+          return bucket;
+        });
 
     when(ctx.getRemoteAddress()).thenReturn("10.0.0.1");
     when(probe.isConsumed()).thenReturn(true);

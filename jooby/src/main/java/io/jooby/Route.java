@@ -542,22 +542,20 @@ public class Route {
     this.handler = handler;
     this.location =
         StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
-            .walk(
-                frame ->
-                    frame
-                        .dropWhile(
-                            f ->
-                                Stream.of(
-                                        Route.class.getName(),
-                                        RouterImpl.class.getName(),
-                                        Router.class.getName(),
-                                        Jooby.class.getName(),
-                                        "io.jooby.kt.Kooby",
-                                        "io.jooby.kt.CoroutineRouter")
-                                    .anyMatch(it -> it.equals(f.getDeclaringClass().getName())))
-                        .findFirst()
-                        .map(it -> new Location(it.getFileName(), it.getLineNumber()))
-                        .orElse(NO_LOCATION));
+            .walk(frame ->
+                frame
+                    .dropWhile(f ->
+                        Stream.of(
+                                Route.class.getName(),
+                                RouterImpl.class.getName(),
+                                Router.class.getName(),
+                                Jooby.class.getName(),
+                                "io.jooby.kt.Kooby",
+                                "io.jooby.kt.CoroutineRouter")
+                            .anyMatch(it -> it.equals(f.getDeclaringClass().getName())))
+                    .findFirst()
+                    .map(it -> new Location(it.getFileName(), it.getLineNumber()))
+                    .orElse(NO_LOCATION));
   }
 
   /**
@@ -1251,12 +1249,11 @@ public class Route {
      * @return This route.
      */
     public Set setProduces(Collection<MediaType> produces) {
-      routes.forEach(
-          it -> {
-            if (it.getProduces().isEmpty()) {
-              it.setProduces(produces);
-            }
-          });
+      routes.forEach(it -> {
+        if (it.getProduces().isEmpty()) {
+          it.setProduces(produces);
+        }
+      });
       return this;
     }
 
@@ -1277,12 +1274,11 @@ public class Route {
      * @return This route.
      */
     public Set setConsumes(Collection<MediaType> consumes) {
-      routes.forEach(
-          it -> {
-            if (it.getConsumes().isEmpty()) {
-              it.setConsumes(consumes);
-            }
-          });
+      routes.forEach(it -> {
+        if (it.getConsumes().isEmpty()) {
+          it.setConsumes(consumes);
+        }
+      });
       return this;
     }
 

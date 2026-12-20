@@ -160,10 +160,9 @@ public enum ParameterGenerator {
               // filter by Context
               .filter(filter)
               .findFirst()
-              .orElseThrow(
-                  () ->
-                      new IllegalArgumentException(
-                          "Method not found: " + methodErrorName + " on " + converters));
+              .orElseThrow(() ->
+                  new IllegalArgumentException(
+                      "Method not found: " + methodErrorName + " on " + converters));
       if (!mapping.getModifiers().contains(Modifier.PUBLIC)) {
         throw new IllegalArgumentException(
             "Method is not public: " + mapping.getEnclosingElement() + "." + mapping);
@@ -217,11 +216,10 @@ public enum ParameterGenerator {
               .map(Class::getSimpleName)
               .map(it -> "to" + it)
               .map(it -> Map.entry(it, type.getArguments().get(0)))
-              .orElseGet(
-                  () -> {
-                    var convertMethod = nullable ? "toNullable" : "to";
-                    return Map.entry(convertMethod, type);
-                  });
+              .orElseGet(() -> {
+                var convertMethod = nullable ? "toNullable" : "to";
+                return Map.entry(convertMethod, type);
+              });
       if (paramSource.isEmpty() && BUILT_IN.stream().noneMatch(it -> toValue.getValue().is(it))) {
         var useEmpty = this == QueryParam && toValue.getKey().equals("toNullable");
         String valueToBean;

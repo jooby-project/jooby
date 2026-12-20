@@ -24,37 +24,35 @@ public class Issue3554 {
   public void shouldNotThrowErrorOnCompletableWithSideEffect(ServerTestRunner runner) {
     runner
         .options(new ServerOptions().setPort(9000).setDefaultHeaders(false))
-        .define(
-            app -> {
-              ExecutorService threadPool = Executors.newSingleThreadExecutor();
+        .define(app -> {
+          ExecutorService threadPool = Executors.newSingleThreadExecutor();
 
-              app.use(ReactiveSupport.concurrent());
+          app.use(ReactiveSupport.concurrent());
 
-              app.onStop(threadPool::shutdown);
+          app.onStop(threadPool::shutdown);
 
-              app.get(
-                  "/3554",
-                  ctx ->
-                      CompletableFuture.supplyAsync(
-                          () -> {
-                            try (var os = ctx.responseStream();
-                                var bos = new BufferedOutputStream(os)) {
-                              bos.write("test".getBytes(StandardCharsets.UTF_8));
-                            } catch (Exception ex) {
-                              throw new RuntimeException(ex);
-                            }
-                            return ctx;
-                          },
-                          threadPool));
-            })
-        .ready(
-            http -> {
-              http.get(
-                  "/3554",
-                  rsp -> {
-                    assertEquals("test", rsp.body().string());
-                    assertEquals(200, rsp.code());
-                  });
-            });
+          app.get(
+              "/3554",
+              ctx ->
+                  CompletableFuture.supplyAsync(
+                      () -> {
+                        try (var os = ctx.responseStream();
+                            var bos = new BufferedOutputStream(os)) {
+                          bos.write("test".getBytes(StandardCharsets.UTF_8));
+                        } catch (Exception ex) {
+                          throw new RuntimeException(ex);
+                        }
+                        return ctx;
+                      },
+                      threadPool));
+        })
+        .ready(http -> {
+          http.get(
+              "/3554",
+              rsp -> {
+                assertEquals("test", rsp.body().string());
+                assertEquals(200, rsp.code());
+              });
+        });
   }
 }

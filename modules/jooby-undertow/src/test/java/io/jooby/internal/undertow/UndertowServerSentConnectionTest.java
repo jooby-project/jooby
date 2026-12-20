@@ -60,11 +60,10 @@ class UndertowServerSentConnectionTest {
 
     // Immediate execution for IO thread tasks
     lenient()
-        .doAnswer(
-            invocation -> {
-              ((Runnable) invocation.getArgument(0)).run();
-              return null;
-            })
+        .doAnswer(invocation -> {
+          ((Runnable) invocation.getArgument(0)).run();
+          return null;
+        })
         .when(ioThread)
         .execute(any(Runnable.class));
   }
@@ -79,13 +78,12 @@ class UndertowServerSentConnectionTest {
     when(output.size()).thenReturn(10);
     when(output.asByteBuffer()).thenReturn(ByteBuffer.allocate(10));
     when(sink.write(any(ByteBuffer.class)))
-        .thenAnswer(
-            inv -> {
-              ByteBuffer b = inv.getArgument(0);
-              int rem = b.remaining();
-              b.position(b.limit());
-              return rem;
-            });
+        .thenAnswer(inv -> {
+          ByteBuffer b = inv.getArgument(0);
+          int rem = b.remaining();
+          b.position(b.limit());
+          return rem;
+        });
     when(sink.flush()).thenReturn(true);
 
     UndertowServerSentConnection.EventCallback callback =
@@ -110,13 +108,12 @@ class UndertowServerSentConnectionTest {
     // FIX: Properly consume the buffer so hasRemaining() eventually becomes false, breaking the
     // infinite loop.
     when(sink.write(any(ByteBuffer.class)))
-        .thenAnswer(
-            inv -> {
-              ByteBuffer b = inv.getArgument(0);
-              int rem = b.remaining();
-              b.position(b.limit()); // Consume the bytes
-              return rem;
-            });
+        .thenAnswer(inv -> {
+          ByteBuffer b = inv.getArgument(0);
+          int rem = b.remaining();
+          b.position(b.limit()); // Consume the bytes
+          return rem;
+        });
 
     // First flush fails, second flush succeeds
     when(sink.flush()).thenReturn(false).thenReturn(true);
@@ -152,13 +149,12 @@ class UndertowServerSentConnectionTest {
 
     // FIX: Simulate consuming 5 bytes at a time to prevent infinite looping
     when(sink.write(any(ByteBuffer.class)))
-        .thenAnswer(
-            inv -> {
-              ByteBuffer b = inv.getArgument(0);
-              int toWrite = Math.min(b.remaining(), 5);
-              b.position(b.position() + toWrite);
-              return toWrite;
-            });
+        .thenAnswer(inv -> {
+          ByteBuffer b = inv.getArgument(0);
+          int toWrite = Math.min(b.remaining(), 5);
+          b.position(b.position() + toWrite);
+          return toWrite;
+        });
     when(sink.flush()).thenReturn(true);
 
     sse.send(message, null);

@@ -14,23 +14,21 @@ public class Issue1806 {
   @ServerTest
   public void shouldNotGetListWithNullValue(ServerTestRunner runner) {
     runner
-        .define(
-            app -> {
-              app.mvc(new C1806_());
-              app.get("/1806/s", ctx -> ctx.query("names").toList(String.class));
-            })
-        .ready(
-            client -> {
-              client.get(
-                  "/1806/s",
-                  rsp -> {
-                    assertEquals("[]", rsp.body().string());
-                  });
-              client.get(
-                  "/1806/c",
-                  rsp -> {
-                    assertEquals("[]", rsp.body().string());
-                  });
-            });
+        .define(app -> {
+          app.mvc(new C1806_());
+          app.get("/1806/s", ctx -> ctx.query("names").toList(String.class));
+        })
+        .ready(client -> {
+          client.get(
+              "/1806/s",
+              rsp -> {
+                assertEquals("[]", rsp.body().string());
+              });
+          client.get(
+              "/1806/c",
+              rsp -> {
+                assertEquals("[]", rsp.body().string());
+              });
+        });
   }
 }

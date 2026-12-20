@@ -148,9 +148,8 @@ public class OpenAPIParser {
             "password", flows::password,
             "clientCredentials", flows::clientCredentials,
             "authorizationCode", flows::authorizationCode);
-    flowMap.forEach(
-        (property, setter) ->
-            annotationValue(annotation, property, value -> flow(json, value, setter)));
+    flowMap.forEach((property, setter) ->
+        annotationValue(annotation, property, value -> flow(json, value, setter)));
     consumer.accept(flows);
   }
 

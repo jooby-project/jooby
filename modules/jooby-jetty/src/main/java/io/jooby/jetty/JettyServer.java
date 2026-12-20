@@ -301,29 +301,27 @@ public class JettyServer extends io.jooby.Server.Base {
   private List<Map.Entry<String, Handler>> createHandler(
       ServerOptions options, List<Jooby> applications) {
     return applications.stream()
-        .map(
-            application -> {
-              var invocationType =
-                  applications.get(0).getExecutionMode() == ExecutionMode.EVENT_LOOP
-                      ? Invocable.InvocationType.NON_BLOCKING
-                      : Invocable.InvocationType.BLOCKING;
-              Handler handler =
-                  new JettyHandler(
-                      invocationType,
-                      applications.get(0),
-                      options.getOutput().getSize(),
-                      options.getMaxRequestSize(),
-                      options.getDefaultHeaders());
-              if (options.isExpectContinue() == Boolean.TRUE) {
-                handler = new JettyHttpExpectAndContinueHandler(handler);
-              }
-              GrpcProcessor grpcProcessor =
-                  application.getServices().getOrNull(GrpcProcessor.class);
-              if (grpcProcessor != null) {
-                handler = new JettyGrpcHandler(handler, grpcProcessor);
-              }
-              return Map.entry(application.getContextPath(), handler);
-            })
+        .map(application -> {
+          var invocationType =
+              applications.get(0).getExecutionMode() == ExecutionMode.EVENT_LOOP
+                  ? Invocable.InvocationType.NON_BLOCKING
+                  : Invocable.InvocationType.BLOCKING;
+          Handler handler =
+              new JettyHandler(
+                  invocationType,
+                  applications.get(0),
+                  options.getOutput().getSize(),
+                  options.getMaxRequestSize(),
+                  options.getDefaultHeaders());
+          if (options.isExpectContinue() == Boolean.TRUE) {
+            handler = new JettyHttpExpectAndContinueHandler(handler);
+          }
+          GrpcProcessor grpcProcessor = application.getServices().getOrNull(GrpcProcessor.class);
+          if (grpcProcessor != null) {
+            handler = new JettyGrpcHandler(handler, grpcProcessor);
+          }
+          return Map.entry(application.getContextPath(), handler);
+        })
         .toList();
   }
 

@@ -19,12 +19,11 @@ public class Issue3468 {
   @Test
   public void shouldPrefixWithLeadingSlash() throws Exception {
     new ProcessorRunner(new C3468())
-        .withRouter(
-            (app, source) -> {
-              MockRouter router = new MockRouter(app);
-              MockContext ctx = new MockContext();
-              assertEquals("/test", router.get("/test", ctx).value());
-              assertTrue(source.toString().contains("app.get(\"/test\", this::test)"));
-            });
+        .withRouter((app, source) -> {
+          MockRouter router = new MockRouter(app);
+          MockContext ctx = new MockContext();
+          assertEquals("/test", router.get("/test", ctx).value());
+          assertTrue(source.toString().contains("app.get(\"/test\", this::test)"));
+        });
   }
 }

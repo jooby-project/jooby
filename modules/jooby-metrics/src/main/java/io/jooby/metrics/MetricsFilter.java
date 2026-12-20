@@ -21,12 +21,11 @@ public class MetricsFilter implements Route.Filter {
 
       counter.inc();
 
-      ctx.onComplete(
-          context -> {
-            timer.stop();
-            counter.dec();
-            registry.meter("responses." + context.getResponseCode().value()).mark();
-          });
+      ctx.onComplete(context -> {
+        timer.stop();
+        counter.dec();
+        registry.meter("responses." + context.getResponseCode().value()).mark();
+      });
 
       return next.apply(ctx);
     };

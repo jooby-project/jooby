@@ -61,18 +61,17 @@ public class WebContextImpl implements Pac4jContext {
   }
 
   private void parameters(Map<String, List<String>> params, Map<String, String[]> all) {
-    params.forEach(
-        (k, v) -> {
-          all.merge(
-              k,
-              v.toArray(new String[0]),
-              (oldVal, newVal) -> {
-                String[] merged = new String[oldVal.length + newVal.length];
-                System.arraycopy(oldVal, 0, merged, 0, oldVal.length);
-                System.arraycopy(newVal, 0, merged, oldVal.length, newVal.length);
-                return merged;
-              });
-        });
+    params.forEach((k, v) -> {
+      all.merge(
+          k,
+          v.toArray(new String[0]),
+          (oldVal, newVal) -> {
+            String[] merged = new String[oldVal.length + newVal.length];
+            System.arraycopy(oldVal, 0, merged, 0, oldVal.length);
+            System.arraycopy(newVal, 0, merged, oldVal.length, newVal.length);
+            return merged;
+          });
+    });
   }
 
   @Override

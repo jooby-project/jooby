@@ -44,10 +44,8 @@ public class EnsureRunAppTest {
   private static List<Method> runAppMethods(Class<?> owner) {
     return Stream.of(owner.getDeclaredMethods())
         .filter(method -> method.getName().equals("runApp"))
-        .filter(
-            method ->
-                Modifier.isStatic(method.getModifiers())
-                    && Modifier.isPublic(method.getModifiers()))
+        .filter(method ->
+            Modifier.isStatic(method.getModifiers()) && Modifier.isPublic(method.getModifiers()))
         .toList();
   }
 

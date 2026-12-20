@@ -16,10 +16,9 @@ public class Issue3585 {
   @Test
   public void shouldGenerateDefaultAnnotation() throws Exception {
     new ProcessorRunner(new C3582())
-        .withSourceCode(
-            source -> {
-              assertTrue(source.contains(".setAttributes(java.util.Map.of("));
-              assertTrue(source.contains("\"Annotation3582\", \"\"))"));
-            });
+        .withSourceCode(source -> {
+          assertTrue(source.contains(".setAttributes(java.util.Map.of("));
+          assertTrue(source.contains("\"Annotation3582\", \"\"))"));
+        });
   }
 }

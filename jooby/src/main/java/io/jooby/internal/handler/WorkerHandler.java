@@ -15,14 +15,13 @@ public class WorkerHandler implements Route.Filter {
   @Override
   public Route.Handler apply(Route.Handler next) {
     return ctx ->
-        ctx.dispatch(
-            () -> {
-              try {
-                next.apply(ctx);
-              } catch (Throwable x) {
-                ctx.sendError(x);
-              }
-            });
+        ctx.dispatch(() -> {
+          try {
+            next.apply(ctx);
+          } catch (Throwable x) {
+            ctx.sendError(x);
+          }
+        });
   }
 
   @Override

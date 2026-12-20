@@ -102,11 +102,10 @@ public class ResponseExt extends ApiResponse {
     return ASYNC_TYPES.stream()
         .filter(javaType::startsWith)
         .findFirst()
-        .map(
-            type ->
-                javaType.equals(type)
-                    ? "java.lang.Object"
-                    : javaType.substring(type.length() + 1, javaType.length() - 1))
+        .map(type ->
+            javaType.equals(type)
+                ? "java.lang.Object"
+                : javaType.substring(type.length() + 1, javaType.length() - 1))
         .orElse(javaType);
   }
 }

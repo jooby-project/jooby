@@ -28,13 +28,12 @@ public record StatusCodeList(List<Map<String, Object>> codes)
   @Override
   public String list(Map<String, Object> options) {
     var sb = new StringBuilder();
-    codes.forEach(
-        (row) ->
-            sb.append("* `+")
-                .append(row.get("code"))
-                .append("+`: ")
-                .append(row.get("reason"))
-                .append('\n'));
+    codes.forEach(row ->
+        sb.append("* `+")
+            .append(row.get("code"))
+            .append("+`: ")
+            .append(row.get("reason"))
+            .append('\n'));
     if (!sb.isEmpty()) {
       sb.setLength(sb.length() - 1);
     }
