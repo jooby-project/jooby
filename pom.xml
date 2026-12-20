@@ -58,15 +58,15 @@
 
     <!-- Parser and Renderer -->
     <freemarker.version>2.3.35</freemarker.version>
-    <handlebars.version>4.5.8</handlebars.version>
+    <handlebars.version>4.6.1</handlebars.version>
     <jstachio.version>1.3.7</jstachio.version>
-    <pebble.version>4.1.2</pebble.version>
-    <jackson.version>2.22.4</jackson.version>
+    <pebble.version>4.2.1</pebble.version>
+    <jackson.version>2.23.1</jackson.version>
     <gson.version>2.15.0</gson.version>
     <jakarta.json.bind-api.version>3.0.1</jakarta.json.bind-api.version>
     <yasson.version>3.0.5</yasson.version>
     <rocker.version>2.4.0</rocker.version>
-    <thymeleaf.version>3.1.5.RELEASE</thymeleaf.version>
+    <thymeleaf.version>3.1.7.RELEASE</thymeleaf.version>
     <jte.version>3.2.1</jte.version>
 
     <!-- data -->
@@ -74,21 +74,21 @@
     <log4jdbc.version>1.2</log4jdbc.version>
     <hibernate.version>6.6.59.Final</hibernate.version>
     <ebean.version>15.11.0</ebean.version>
-    <jdbi.version>3.55.0</jdbi.version>
+    <jdbi.version>3.56.0</jdbi.version>
     <flyway.version>11.20.3</flyway.version>
-    <graphql-java.version>24.4</graphql-java.version>
-    <lettuce.version>6.7.1.RELEASE</lettuce.version>
+    <graphql-java.version>24.5</graphql-java.version>
+    <lettuce.version>6.9.0.RELEASE</lettuce.version>
     <commons-pool2.version>2.13.1</commons-pool2.version>
     <kafka.version>4.4.0</kafka.version>
     <caffeine.version>3.3.1</caffeine.version>
 
-    <config.version>1.4.9</config.version>
+    <config.version>1.4.10</config.version>
 
     <!-- dependency injection -->
     <guice.version>7.0.0</guice.version>
 
     <!-- logging -->
-    <logback-classic.version>1.6.6</logback-classic.version>
+    <logback-classic.version>1.6.10</logback-classic.version>
     <log4j.version>2.26.1</log4j.version>
     <slf4j.version>2.0.17</slf4j.version>
 
@@ -106,21 +106,21 @@
 
     <!-- Server -->
     <undertow.version>2.4.4.Final</undertow.version>
-    <jetty.version>12.1.14</jetty.version>
-    <netty.version>4.2.19.Final</netty.version>
+    <jetty.version>12.1.16</jetty.version>
+    <netty.version>4.2.22.Final</netty.version>
 
     <!--OpenAPI-->
-    <swagger.version>2.2.55</swagger.version>
-    <swagger-parser.version>2.1.48</swagger-parser.version>
+    <swagger.version>2.2.56</swagger.version>
+    <swagger-parser.version>2.1.49</swagger-parser.version>
     <redoc.version>2.0.0-rc.20</redoc.version>
 
     <!-- SSL -->
-    <conscrypt.version>2.8.0</conscrypt.version>
+    <conscrypt.version>2.10.0</conscrypt.version>
 
     <!-- avaje -->
     <avaje.inject.version>11.6</avaje.inject.version>
-    <avaje.jsonb.version>3.16</avaje.jsonb.version>
-    <avaje.validator.version>2.18</avaje.validator.version>
+    <avaje.jsonb.version>3.17</avaje.jsonb.version>
+    <avaje.validator.version>2.19</avaje.validator.version>
 
     <!-- jakarta -->
     <jakarta.inject.version>2.0.1.MR</jakarta.inject.version>
@@ -131,18 +131,18 @@
     <!-- Misc -->
     <okhttp.version>5.5.1</okhttp.version>
     <jsonwebtoken.version>0.13.0</jsonwebtoken.version>
-    <pac4j.version>6.6.0</pac4j.version>
+    <pac4j.version>6.7.1</pac4j.version>
     <quartz.version>2.5.2</quartz.version>
     <cron-utils.version>9.2.1</cron-utils.version>
     <bucket4j-core.version>8.0.1</bucket4j-core.version>
     <aws-java-sdk.version>1.12.797</aws-java-sdk.version>
-    <camel.version>4.23.0</camel.version>
+    <camel.version>4.24.0</camel.version>
     <jasypt.version>1.9.3</jasypt.version>
 
     <commons-io.version>2.22.0</commons-io.version>
 
     <!-- Kotlin -->
-    <kotlin.version>2.4.0</kotlin.version>
+    <kotlin.version>2.5.0</kotlin.version>
     <kotlinx-coroutines-core.version>1.11.0</kotlinx-coroutines-core.version>
     <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
 
@@ -152,7 +152,7 @@
     <rest-assured.version>5.5.7</rest-assured.version>
     <assertj-core.version>3.27.7</assertj-core.version>
     <mockito.version>5.24.0</mockito.version>
-    <guava.version>33.7.2-jre</guava.version>
+    <guava.version>33.8.0-jre</guava.version>
 
     <compile-testing.version>0.24.0</compile-testing.version>
     <truth.version>1.4.5</truth.version>
