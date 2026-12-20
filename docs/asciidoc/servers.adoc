@@ -123,7 +123,7 @@ Server behavior can be controlled via the javadoc:ServerOptions[] class or throu
 ===== Core Settings
 
 * `server.port`: The HTTP port (default: `8080`). Use `0` for a random port.
-* `server.ioThreads`: Number of IO threads (Netty/Undertow). Defaults to `Processors * 2`.
+* `server.ioThreads`: Number of IO threads (Netty/Undertow). Defaults to the number of processors available to the JVM (`Runtime.getRuntime().availableProcessors()`).
 * `server.workerThreads`: Number of worker threads. Defaults to `ioThreads * 8`.
 * `server.maxRequestSize`: Maximum request size in bytes. Exceeding this triggers a `413 Request Entity Too Large` response.
 * `server.defaultHeaders`: Automatically sets `Date`, `Content-Type`, and `Server` headers.
