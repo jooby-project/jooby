@@ -281,6 +281,10 @@ public enum StandardConverter implements Converter {
     @Override
     public Object convert(Type type, Value value, ConversionHint hint) {
       try {
+        return java.time.Period.parse(value.value());
+      } catch (DateTimeParseException ignored) {
+      }
+      try {
         return java.time.Period.from((Duration) Duration.convert(type, value, hint));
       } catch (DateTimeException x) {
         return parsePeriod(value.value());

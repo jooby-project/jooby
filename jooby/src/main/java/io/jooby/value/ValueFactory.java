@@ -172,7 +172,11 @@ public class ValueFactory {
     var converter = converterMap.get(type);
     if (converter != null) {
       // Specific converter at type level.
-      return (T) converter.convert(type, value, hint);
+      try {
+        return (T) converter.convert(type, value, hint);
+      } catch (java.time.DateTimeException x) {
+        throw new TypeMismatchException(value.name(), type, x);
+      }
     }
     var rawType = $Types.getRawType(type);
 

@@ -53,6 +53,25 @@ public class ValueFactoryTest {
   }
 
   @Test
+  @DisplayName("Invalid date and time input is a type mismatch")
+  void testInvalidTemporalIsTypeMismatch() {
+    assertThrows(
+        TypeMismatchException.class,
+        () -> factory.convert(LocalDate.class, Value.value(factory, "d", "2024-13-45")));
+    assertThrows(
+        TypeMismatchException.class,
+        () -> factory.convert(Instant.class, Value.value(factory, "d", "nope")));
+  }
+
+  @Test
+  @DisplayName("ISO-8601 periods are accepted")
+  void testPeriod() {
+    assertEquals(Period.ofMonths(1), factory.convert(Period.class, Value.value(factory, "p", "P1M")));
+    assertEquals(
+        Period.of(1, 2, 3), factory.convert(Period.class, Value.value(factory, "p", "P1Y2M3D")));
+  }
+
+  @Test
   @DisplayName("Test Container conversions (List, Set, Optional)")
   void testContainers() {
     Value val = Value.value(factory, "n", "123");
