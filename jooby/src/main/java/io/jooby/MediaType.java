@@ -174,27 +174,51 @@ public final class MediaType implements Comparable<MediaType> {
           continue;
         }
       }
-      // End of one parameter (or of the raw value): parse name=value.
-      String param = raw.substring(paramStart, i);
-      int eq = param.indexOf('=');
-      if (eq > 0 && param.substring(0, eq).trim().equalsIgnoreCase(name)) {
-        return unquote(param.substring(eq + 1).trim());
+      // End of one parameter (or of the raw value): parse name=value without allocating.
+      int eq = raw.indexOf('=', paramStart);
+      if (eq > paramStart && eq < i) {
+        int nameEnd = eq;
+        int nameStart = paramStart;
+        while (nameStart < nameEnd && raw.charAt(nameStart) <= ' ') {
+          nameStart++;
+        }
+        while (nameEnd > nameStart && raw.charAt(nameEnd - 1) <= ' ') {
+          nameEnd--;
+        }
+        if (nameEnd > nameStart
+            && nameEnd - nameStart == name.length()
+            && raw.regionMatches(true, nameStart, name, 0, name.length())) {
+          int valueStart = eq + 1;
+          int valueEnd = i;
+          while (valueStart < valueEnd && raw.charAt(valueStart) <= ' ') {
+            valueStart++;
+          }
+          while (valueEnd > valueStart && raw.charAt(valueEnd - 1) <= ' ') {
+            valueEnd--;
+          }
+          return unquote(valueStart, valueEnd);
+        }
       }
       paramStart = i + 1;
     }
     return null;
   }
 
-  private static String unquote(String value) {
-    if (value.length() < 2 || value.charAt(0) != '"' || value.charAt(value.length() - 1) != '"') {
-      return value;
+  private String unquote(int start, int end) {
+    if (end - start < 2 || raw.charAt(start) != '"' || raw.charAt(end - 1) != '"') {
+      return raw.substring(start, end);
     }
-    StringBuilder result = new StringBuilder(value.length() - 2);
-    for (int i = 1; i < value.length() - 1; i++) {
-      char ch = value.charAt(i);
-      if (ch == '\\' && i + 1 < value.length() - 1) {
-        i++;
-        ch = value.charAt(i);
+    start++;
+    end--;
+    int escape = raw.indexOf('\\', start);
+    if (escape < 0 || escape >= end) {
+      return raw.substring(start, end);
+    }
+    StringBuilder result = new StringBuilder(end - start);
+    for (int i = start; i < end; i++) {
+      char ch = raw.charAt(i);
+      if (ch == '\\' && i + 1 < end) {
+        ch = raw.charAt(++i);
       }
       result.append(ch);
     }
@@ -339,9 +363,14 @@ public final class MediaType implements Comparable<MediaType> {
 
   private int getParameterCount() {
     int p = 0;
+    boolean quoted = false;
     for (int i = subtypeEnd; i < raw.length(); i++) {
       char ch = raw.charAt(i);
-      if (ch == '=') {
+      if (quoted && ch == '\\') {
+        i++;
+      } else if (ch == '"') {
+        quoted = !quoted;
+      } else if (!quoted && ch == '=') {
         p += 1;
       }
     }

@@ -138,6 +138,62 @@ public class MediaTypeTest {
   }
 
   @Test
+  public void getParameterEdgeCases() {
+    MediaType escaped = MediaType.valueOf("text/plain; foo=\"a\\\"b\"; charset=UTF-8");
+    assertEquals("a\"b", escaped.getParameter("foo"));
+    assertEquals("UTF-8", escaped.getParameter("charset"));
+
+    MediaType spaces = MediaType.valueOf("text/plain ;  Q = 0.5 ; x=\"\"");
+    assertEquals("0.5", spaces.getParameter("q"));
+    assertEquals("", spaces.getParameter("x"));
+    assertNull(spaces.getParameter("missing"));
+    assertNull(spaces.getParameter("qq"));
+    assertNull(spaces.getParameter("Q "));
+
+    assertNull(MediaType.valueOf("text/plain; =x").getParameter(""));
+    assertNull(MediaType.valueOf("text/plain; foo").getParameter("foo"));
+    assertNull(MediaType.valueOf("text/plain; foo=\"unterminated;bar=1").getParameter("bar"));
+  }
+
+  @Test
+  public void getParameterBranches() {
+    // '=' at the very start of a parameter, or in a later parameter, is not a name
+    assertNull(MediaType.valueOf("text/plain;=x").getParameter("x"));
+    assertNull(MediaType.valueOf("text/plain; foo; a=1").getParameter("foo"));
+    assertNull(MediaType.valueOf("text/plain; a=1").getParameter("b"));
+    assertNull(MediaType.valueOf("text/plain;  =x").getParameter("x"));
+
+    // values: blank, lone quote, unbalanced quote, backslash outside quotes
+    assertEquals("", MediaType.valueOf("text/plain; a=  ").getParameter("a"));
+    assertEquals("\"", MediaType.valueOf("text/plain; a=\"").getParameter("a"));
+    assertEquals("\"abc", MediaType.valueOf("text/plain; a=\"abc").getParameter("a"));
+    assertEquals("abc\"", MediaType.valueOf("text/plain; a=abc\"").getParameter("a"));
+    assertEquals("b\\c", MediaType.valueOf("text/plain; a=b\\c").getParameter("a"));
+
+    // quoted without escapes, with escapes, and with a dangling backslash
+    assertEquals("abc", MediaType.valueOf("text/plain; a=\"abc\"").getParameter("a"));
+    // a backslash that belongs to a later parameter is not part of this value
+    assertEquals("abc", MediaType.valueOf("text/plain; a=\"abc\"; b=\\x").getParameter("a"));
+    assertEquals("a\\", MediaType.valueOf("text/plain; a=\"a\\\\\"").getParameter("a"));
+    assertEquals("a\\", MediaType.valueOf("text/plain; a=\"a\\\"").getParameter("a"));
+    assertEquals("x", MediaType.valueOf("text/plain; a=\"b\"; c=\"\\x\"").getParameter("c"));
+  }
+
+  @Test
+  public void parameterCountIgnoresQuotedEquals() {
+    // Same effective parameters: the quoted '=' must not add to the count
+    MediaType quotedEquals = MediaType.valueOf("text/*; a=\"x=y\"");
+    MediaType plain = MediaType.valueOf("text/*; a=b");
+    assertEquals(0, quotedEquals.compareTo(plain));
+    assertEquals(0, plain.compareTo(quotedEquals));
+
+    // escaped quote and backslash outside quotes do not break the count
+    MediaType escaped = MediaType.valueOf("text/*; a=\"x\\\"=y\"; b=c\\d");
+    MediaType two = MediaType.valueOf("text/*; a=b; b=c");
+    assertEquals(0, escaped.compareTo(two));
+  }
+
+  @Test
   public void toContentTypeHeader() {
     assertEquals("application/json", MediaType.json.toContentTypeHeader());
     assertEquals("application/octet-stream", MediaType.octetStream.toContentTypeHeader());
