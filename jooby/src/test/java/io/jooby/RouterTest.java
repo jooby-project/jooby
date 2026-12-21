@@ -238,6 +238,27 @@ public class RouterTest {
         });
   }
 
+  @Test
+  public void pathKeysWithRegexContainingColonOrStar() {
+    pathKeys(
+        "/{t:(?:a|b)}",
+        keys -> {
+          assertEquals(Collections.singletonList("t"), keys);
+        });
+
+    pathKeys(
+        "/{id:[a-z]*}",
+        keys -> {
+          assertEquals(Collections.singletonList("id"), keys);
+        });
+  }
+
+  @Test
+  public void reverseWithRegexContainingBracesOrColon() {
+    assertEquals("/12", Router.reverse("/{id:[0-9]{2}}", map("id", 12)));
+    assertEquals("/a", Router.reverse("/{t:(?:a|b)}", map("t", "a")));
+  }
+
   private void pathKeys(String pattern, Consumer<List<String>> consumer) {
     consumer.accept(Router.pathKeys(pattern));
   }
