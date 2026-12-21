@@ -57,6 +57,22 @@ public class ByteRangeTest {
   }
 
   @Test
+  public void malformedByteRangeWithTooManyDashes() {
+    range(
+        "bytes=1-2-3",
+        10,
+        range -> {
+          assertEquals(REQUESTED_RANGE_NOT_SATISFIABLE, range.getStatusCode());
+        });
+    range(
+        "bytes=--5",
+        10,
+        range -> {
+          assertEquals(REQUESTED_RANGE_NOT_SATISFIABLE, range.getStatusCode());
+        });
+  }
+
+  @Test
   public void byteRange() {
     range(
         "bytes=1-10",
