@@ -538,7 +538,7 @@ public class Cookie {
         }
         // parse attribute
         int eq = value.indexOf('=', start);
-        if (eq > 0 && eq < len - 1) {
+        if (eq > start && eq < end && eq < len - 1) {
           attributes.put(
               URLDecoder.decode(value.substring(start, eq), enc),
               URLDecoder.decode(value.substring(eq + 1, end), enc));
