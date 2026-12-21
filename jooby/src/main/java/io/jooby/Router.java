@@ -1002,7 +1002,9 @@ public interface Router extends Registry {
         }
         curly += 1;
       } else if (ch == ':') {
-        end = i;
+        if (curly == 1 && end == Integer.MAX_VALUE) {
+          end = i;
+        }
       } else if (ch == '}') {
         curly -= 1;
         if (curly == 0) {
@@ -1018,7 +1020,7 @@ public interface Router extends Registry {
           start = -1;
           end = Integer.MAX_VALUE;
         }
-      } else if (ch == '*') {
+      } else if (ch == '*' && curly == 0) {
         String id;
         if (i == len - 1) {
           id = "*";
@@ -1165,22 +1167,30 @@ public interface Router extends Registry {
     int end = Integer.MAX_VALUE;
     int len = pattern.length();
     int keyIdx = 0;
+    int curly = 0;
     for (int i = 0; i < len; i++) {
       char ch = pattern.charAt(i);
       if (ch == '{') {
-        path.append(pattern, start, i);
-        start = i + 1;
-        end = Integer.MAX_VALUE;
+        if (curly++ == 0) {
+          path.append(pattern, start, i);
+          start = i + 1;
+          end = Integer.MAX_VALUE;
+        }
       } else if (ch == ':') {
-        end = i;
+        if (curly == 1 && end == Integer.MAX_VALUE) {
+          end = i;
+        }
       } else if (ch == '}') {
+        if (--curly > 0) {
+          continue;
+        }
         String id = pattern.substring(start, Math.min(i, end));
         Object value = keys.getOrDefault(id, keys.get(Integer.toString(keyIdx++)));
         requireNonNull(value, "Missing key: '" + id + "'");
         path.append(value);
         start = i + 1;
         end = Integer.MAX_VALUE;
-      } else if (ch == '*') {
+      } else if (ch == '*' && curly == 0) {
         path.append(pattern, start, i);
         String id;
         if (i == len - 1) {
