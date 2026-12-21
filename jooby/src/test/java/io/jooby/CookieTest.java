@@ -51,6 +51,12 @@ public class CookieTest {
   }
 
   @Test
+  public void decodeMalformedPairDoesNotThrow() {
+    assertEquals(ImmutableMap.of("b", "c"), Cookie.decode("a&b=c"));
+    assertEquals(ImmutableMap.of("b", "c"), Cookie.decode("a&b=c&"));
+  }
+
+  @Test
   public void encodeDecodeExceptions() {
     // Tests the unreachable UnsupportedEncodingException catch blocks using Mockito
     try (MockedStatic<URLEncoder> encoder = mockStatic(URLEncoder.class);
