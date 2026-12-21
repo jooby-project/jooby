@@ -64,6 +64,10 @@ public interface ByteRange {
       // Only Single Byte Range Requests:
       while (i < len && (ch = value.charAt(i)) != ',') {
         if (ch == '-') {
+          if (r > 0) {
+            // A byte-range-spec has exactly one dash: first-pos "-" [ last-pos ]
+            return new NotSatisfiableByteRange(value, contentLength);
+          }
           if (offset < i) {
             range[r] = Long.parseLong(value.substring(offset, i).trim());
           }
