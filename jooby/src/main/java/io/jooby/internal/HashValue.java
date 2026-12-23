@@ -9,6 +9,7 @@ import static java.util.Optional.ofNullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -29,6 +30,14 @@ import io.jooby.value.ValueFactory;
 
 public class HashValue implements Value {
   protected static final Map<String, Value> EMPTY = Map.of();
+
+  /** Any number of this length fits in a long. */
+  private static final int MAX_INDEX_LENGTH = 18;
+
+  /** Order indexes by number, so <code>[2]</code> comes before <code>[10]</code>. */
+  private static final Comparator<String> INDEX_ORDER =
+      Comparator.comparingLong(HashValue::index).thenComparing(Comparator.naturalOrder());
+
   protected final ValueFactory factory;
   protected Map<String, Value> hash = EMPTY;
   private final String name;
@@ -138,7 +147,7 @@ public class HashValue implements Value {
       return;
     }
     this.arrayLike = true;
-    var ordered = new TreeMap<String, Value>();
+    var ordered = new TreeMap<String, Value>(INDEX_ORDER);
     if (hash != EMPTY) {
       ordered.putAll(hash);
       hash.clear();
@@ -146,7 +155,18 @@ public class HashValue implements Value {
     this.hash = ordered;
   }
 
-  private boolean isNumber(String value) {
+  /**
+   * Index as number. The empty index goes first. A name, or an index too long to be one, goes last.
+   * The length is checked first, so a huge key is never read as a number.
+   */
+  private static long index(String key) {
+    if (key.isEmpty()) {
+      return -1;
+    }
+    return key.length() <= MAX_INDEX_LENGTH && isNumber(key) ? Long.parseLong(key) : Long.MAX_VALUE;
+  }
+
+  private static boolean isNumber(String value) {
     for (int i = 0; i < value.length(); i++) {
       if (!Character.isDigit(value.charAt(i))) {
         return false;

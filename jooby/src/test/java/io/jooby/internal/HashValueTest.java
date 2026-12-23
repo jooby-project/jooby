@@ -228,4 +228,23 @@ public class HashValueTest {
 
     assertTrue(nullHash.toList(String.class).isEmpty());
   }
+
+  @Test
+  @DisplayName("Indexes are ordered by number, other keys go last")
+  void testIndexOrder() {
+    HashValue hash = new HashValue(factory, "list");
+    for (String key :
+        List.of("b", "10", "2", "99999999999999999999", "1x", "01", "", "1", "a", "0", "00")) {
+      hash.put("[" + key + "]", key);
+    }
+
+    assertEquals(
+        List.of("", "0", "00", "01", "1", "2", "10", "1x", "99999999999999999999", "a", "b"),
+        List.copyOf(hash.hash().keySet()));
+    // every key is still reachable
+    assertEquals("01", hash.get("01").value());
+    assertEquals("1", hash.get(1).value());
+    assertEquals("10", hash.get(10).value());
+    assertEquals("99999999999999999999", hash.get("99999999999999999999").value());
+  }
 }
