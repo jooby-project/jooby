@@ -13,6 +13,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import io.jooby.annotation.Transactional;
 
@@ -177,6 +179,17 @@ public class RouteTest {
     assertEquals(decoder, route.decoder(MediaType.json));
     assertEquals(MessageDecoder.UNSUPPORTED_MEDIA_TYPE, route.decoder(MediaType.xml));
     assertEquals(1, route.getDecoders().size());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"application/json ; charset=utf-8", "Application/JSON;charset=utf-8"})
+  void testDecoderIgnoresCaseAndWhitespace(String contentType) {
+    Route route = new Route("GET", "/", handler);
+    MessageDecoder decoder = mock(MessageDecoder.class);
+
+    route.setDecoders(Map.of(MediaType.json.getValue(), decoder));
+
+    assertEquals(decoder, route.decoder(MediaType.valueOf(contentType)));
   }
 
   @Test
