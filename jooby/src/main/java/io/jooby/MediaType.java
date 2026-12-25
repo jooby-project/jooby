@@ -114,17 +114,13 @@ public final class MediaType implements Comparable<MediaType> {
 
   private MediaType(String value, Charset charset) {
     this.raw = value;
-    this.subtypeStart = value.indexOf('/');
+    int subtypeEnd = value.indexOf(';');
+    this.subtypeEnd = subtypeEnd < 0 ? value.length() : subtypeEnd;
+    // Type and subtype are case-insensitive and may be followed by whitespace
+    this.value = raw.substring(0, this.subtypeEnd).trim().toLowerCase(Locale.ROOT);
+    this.subtypeStart = this.value.indexOf('/');
     if (subtypeStart < 0) {
       throw new IllegalArgumentException("Invalid media type: " + value);
-    }
-    int subtypeEnd = value.indexOf(';');
-    if (subtypeEnd < 0) {
-      this.value = raw;
-      this.subtypeEnd = value.length();
-    } else {
-      this.value = raw.substring(0, subtypeEnd);
-      this.subtypeEnd = subtypeEnd;
     }
     this.charset = charset;
     this.contentTypeHeader = this.charset == null ? value : value + ";charset=" + charset.name();
@@ -137,7 +133,7 @@ public final class MediaType implements Comparable<MediaType> {
     }
     if (obj instanceof MediaType) {
       MediaType that = (MediaType) obj;
-      return getType().equals(that.getType()) && getSubtype().equals(that.getSubtype());
+      return value.equals(that.value);
     }
     return false;
   }
@@ -226,7 +222,7 @@ public final class MediaType implements Comparable<MediaType> {
   }
 
   /**
-   * Media type value without parameters.
+   * Media type value without parameters, in lower case.
    *
    * @return Media type value.
    */
@@ -318,7 +314,7 @@ public final class MediaType implements Comparable<MediaType> {
    * @return Type segment of mediatype (leading type).
    */
   public String getType() {
-    return raw.substring(0, subtypeStart).trim();
+    return value.substring(0, subtypeStart).trim();
   }
 
   /**
@@ -327,7 +323,7 @@ public final class MediaType implements Comparable<MediaType> {
    * @return Subtype segment of mediatype (trailing type).
    */
   public String getSubtype() {
-    return raw.substring(subtypeStart + 1, subtypeEnd).trim();
+    return value.substring(subtypeStart + 1).trim();
   }
 
   /**
