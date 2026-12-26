@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -537,7 +538,8 @@ public final class SslOptions implements java.io.Closeable {
           }
           if (conf.hasPath(path + ".clientAuth")) {
             options.setClientAuth(
-                ClientAuth.valueOf(conf.getString(path + ".clientAuth").toUpperCase()));
+                ClientAuth.valueOf(
+                    conf.getString(path + ".clientAuth").toUpperCase(Locale.ROOT)));
           }
           if (conf.hasPath(path + ".trust.cert")) {
             options.setTrustCert(getResource(conf.getString(path + ".trust.cert")));

@@ -6,6 +6,7 @@
 package io.jooby.internal.langchain4j;
 
 import java.time.Duration;
+import java.util.Locale;
 
 import com.typesafe.config.Config;
 import dev.langchain4j.model.anthropic.AnthropicChatModel;
@@ -126,7 +127,7 @@ public enum BuiltInModel implements ChatModelFactory {
    */
   public static BuiltInModel resolve(String name) {
     try {
-      return valueOf(name.toUpperCase());
+      return valueOf(name.toUpperCase(Locale.ROOT));
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Unsupported LangChain4j provider: " + name);
     }
