@@ -6,6 +6,7 @@
 package io.jooby.dbscheduler;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
@@ -163,7 +164,8 @@ public class DbSchedulerProperties {
           "pollingStrategy",
           (cfg, prop) ->
               properties.setPollingStrategy(
-                  PollingStrategyConfig.Type.valueOf(cfg.getString(prop).toUpperCase())));
+                  PollingStrategyConfig.Type.valueOf(
+                      cfg.getString(prop).toUpperCase(Locale.ROOT))));
       with(
           config,
           path,
@@ -197,7 +199,7 @@ public class DbSchedulerProperties {
           "failureLoggerLevel",
           (cfg, prop) ->
               properties.setFailureLoggerLevel(
-                  LogLevel.valueOf(cfg.getString(prop).toUpperCase())));
+                  LogLevel.valueOf(cfg.getString(prop).toUpperCase(Locale.ROOT))));
       with(
           config,
           path,
