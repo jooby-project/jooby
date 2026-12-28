@@ -111,7 +111,7 @@
     <undertow.version>2.4.4.Final</undertow.version>
     <jetty.version>12.1.16</jetty.version>
     <netty.version>4.2.22.Final</netty.version>
-    <vertx.version>5.2.4</vertx.version>
+    <vertx.version>5.2.5</vertx.version>
 
     <!--OpenAPI-->
     <swagger.version>3.0.0</swagger.version>
@@ -142,8 +142,8 @@
     <aws-java-sdk.version>1.12.797</aws-java-sdk.version>
     <camel.version>4.24.0</camel.version>
     <jasypt.version>1.9.3</jasypt.version>
-    <opentelemetry.version>1.68.0</opentelemetry.version>
-    <opentelemetry-alpha.version>1.68.0-alpha</opentelemetry-alpha.version>
+    <opentelemetry.version>1.69.1</opentelemetry.version>
+    <opentelemetry-alpha.version>1.69.1-alpha</opentelemetry-alpha.version>
     <opentelemetry-instrumentation-alpha.version>2.34.0-alpha</opentelemetry-instrumentation-alpha.version>
 
     <commons-io.version>2.22.0</commons-io.version>
@@ -191,7 +191,7 @@
     <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
     <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
     <maven-site-plugin.version>3.8.2</maven-site-plugin.version>
-    <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+    <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
     <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
     <mojo-executor.version>2.3.1</mojo-executor.version>
     <plexus-utils.version>4.3.0</plexus-utils.version>
