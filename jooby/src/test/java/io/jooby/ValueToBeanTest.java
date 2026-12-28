@@ -5,6 +5,7 @@
  */
 package io.jooby;
 
+import static java.util.stream.Collectors.joining;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
@@ -382,6 +384,34 @@ public class ValueToBeanTest {
         "children[1]=1&children[2]=2&children[0]=0",
         queryString -> {
           assertEquals("[0, 1, 2]", queryString.to(ListOfStr.class).toString());
+        });
+  }
+
+  @Test
+  public void orderOfTabularDataWithMoreThanTenItems() {
+    var numbers = IntStream.range(0, 12).boxed().toList();
+    queryString(
+        numbers.stream().map(i -> "children[" + i + "]=" + i).collect(joining("&")),
+        queryString -> {
+          assertEquals(numbers.toString(), queryString.to(ListOfStr.class).toString());
+          assertEquals(numbers, queryString.get("children").toList(Integer.class));
+        });
+    queryString(
+        numbers.stream().map(i -> "children." + i + "=" + i).collect(joining("&")),
+        queryString -> {
+          assertEquals(numbers, queryString.get("children").toList(Integer.class));
+          assertEquals(
+              numbers.stream().map(i -> "children." + i).toList(),
+              List.copyOf(queryString.get("children").toMultimap().keySet()));
+        });
+    queryString(
+        numbers.stream()
+            .map(i -> "members[" + i + "]firstname=A&members[" + i + "]lastname=" + i)
+            .collect(joining("&")),
+        queryString -> {
+          assertEquals(
+              numbers.stream().map(i -> "A:" + i).toList().toString(),
+              queryString.to(Group.class).toString());
         });
   }
 
