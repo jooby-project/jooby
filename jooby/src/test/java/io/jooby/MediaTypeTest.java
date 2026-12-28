@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public class MediaTypeTest {
 
@@ -88,6 +89,49 @@ public class MediaTypeTest {
     assertEquals("*", any.getSubtype());
   }
 
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "application/json ; charset=utf-8",
+        "Application/JSON;charset=utf-8",
+        " application/json;charset=utf-8"
+      })
+  public void ignoreCaseAndWhitespaceAroundTypeAndSubtype(String header) {
+    MediaType type = MediaType.valueOf(header);
+    assertEquals("application/json", type.getValue());
+    assertEquals("application", type.getType());
+    assertEquals("json", type.getSubtype());
+    assertTrue(type.isJson());
+
+    assertEquals(MediaType.json, type);
+    assertEquals(type, MediaType.json);
+    assertEquals(MediaType.json.hashCode(), type.hashCode());
+    assertTrue(type.matches(MediaType.json));
+    assertTrue(MediaType.json.matches(type));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"application/json ; charset=utf-8", "Application/JSON;charset=utf-8"})
+  public void keepOriginalValueAndParameters(String header) {
+    MediaType type = MediaType.valueOf(header);
+    assertEquals(header, type.toString());
+    assertEquals(header, type.toContentTypeHeader());
+    assertEquals("utf-8", type.getParameter("charset"));
+    assertEquals("UTF-8", type.getCharset().name());
+  }
+
+  @Test
+  public void acceptIgnoresCase() {
+    accept(
+        "Text/Plain;q=0.8",
+        types -> {
+          assertTrue(MediaType.text.matches(types.get(0)));
+          assertFalse(MediaType.json.matches(types.get(0)));
+          assertEquals(.8f, types.get(0).getQuality());
+          assertEquals("Text/Plain;q=0.8", types.get(0).toString());
+        });
+  }
+
   @Test
   public void valueOfAliases() {
     assertEquals(MediaType.html, MediaType.valueOf("html"));
@@ -110,6 +154,10 @@ public class MediaTypeTest {
     IllegalArgumentException ex =
         assertThrows(IllegalArgumentException.class, () -> MediaType.valueOf("invalidTypeString"));
     assertEquals("Invalid media type: invalidTypeString", ex.getMessage());
+
+    // A slash in a parameter is not a type separator
+    ex = assertThrows(IllegalArgumentException.class, () -> MediaType.valueOf("text; x=a/b"));
+    assertEquals("Invalid media type: text; x=a/b", ex.getMessage());
   }
 
   @Test
