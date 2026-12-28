@@ -48,7 +48,8 @@ public class MetricHandler implements Route.Handler {
               .<MetricFilter>map(name -> (n, m) -> n.startsWith(name))
               .orElse(MetricFilter.ALL);
 
-      TimeUnit unit = TimeUnit.valueOf(ctx.query("unit").value("seconds").toUpperCase());
+      TimeUnit unit =
+          TimeUnit.valueOf(ctx.query("unit").value("seconds").toUpperCase(Locale.ROOT));
       String rateUnitLabel = calculateRateUnit(unit, "ops");
       double rateFactor = unit.toSeconds(1);
 

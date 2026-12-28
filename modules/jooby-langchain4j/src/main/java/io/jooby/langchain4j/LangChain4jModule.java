@@ -132,7 +132,7 @@ public class LangChain4jModule implements Extension {
    * @return This module.
    */
   public LangChain4jModule register(String provider, ChatModelFactory factory) {
-    factories.put(provider.toLowerCase(), factory);
+    factories.put(provider.toLowerCase(Locale.ROOT), factory);
     return this;
   }
 
@@ -174,7 +174,7 @@ public class LangChain4jModule implements Extension {
     // 1. Creation
     for (var name : modelsConfig.root().keySet()) {
       var mConf = modelsConfig.getConfig(name);
-      var provider = mConf.getString("provider").toLowerCase();
+      var provider = mConf.getString("provider").toLowerCase(Locale.ROOT);
       var f =
           factories.containsKey(provider)
               ? factories.get(provider)

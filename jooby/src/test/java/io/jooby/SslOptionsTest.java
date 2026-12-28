@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.net.ssl.SSLContext;
@@ -40,6 +41,23 @@ public class SslOptionsTest {
     Config config = ConfigFactory.empty().resolve();
 
     assertEquals(false, SslOptions.from(config).isPresent());
+  }
+
+  @Test
+  public void shouldReadClientAuthWithTurkishLocale() {
+    Locale defaultLocale = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+      Config config =
+          ConfigFactory.empty()
+              .withValue("ssl.type", fromAnyRef("self-signed"))
+              .withValue("ssl.clientAuth", fromAnyRef("required"))
+              .resolve();
+
+      assertEquals(SslOptions.ClientAuth.REQUIRED, SslOptions.from(config).get().getClientAuth());
+    } finally {
+      Locale.setDefault(defaultLocale);
+    }
   }
 
   @Test
