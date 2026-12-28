@@ -36,9 +36,10 @@ import io.jooby.quartz.QuartzModule
 .Java
 [source, java, role="primary"]
 ----
-import io.quartz.Scheduled;
+import io.jooby.quartz.Scheduled;
 
 import org.quartz.Job;
+import org.quartz.JobExecutionContext;
 
 public class SampleJob implements Job {            <1>
   
@@ -52,9 +53,10 @@ public class SampleJob implements Job {            <1>
 .Kotlin
 [source, kt, role="secondary"]
 ----
-import io.quartz.Scheduled
+import io.jooby.quartz.Scheduled
 
 import org.quartz.Job
+import org.quartz.JobExecutionContext
 
 class SampleJob: Job {                             <1>
   
@@ -77,7 +79,7 @@ an arbitrary method with the javadoc:quartz.Scheduled[artifact="jooby-quartz"] a
 .Without Job interface
 [source, java, role="primary"]
 ----
-import io.quartz.Scheduled;
+import io.jooby.quartz.Scheduled;
 
 public class SampleJob {
   
@@ -91,7 +93,7 @@ public class SampleJob {
 .Kotlin
 [source, kt, role="secondary"]
 ----
-import io.quartz.Scheduled
+import io.jooby.quartz.Scheduled
 
 class SampleJob: Job {
   
@@ -111,7 +113,7 @@ This approach allows you to define multiple job methods:
 .Job Group
 [source, java, role="primary"]
 ----
-import io.quartz.Scheduled;
+import io.jooby.quartz.Scheduled;
 
 public class SampleJob {
   
@@ -130,7 +132,7 @@ public class SampleJob {
 .Kotlin
 [source, kt, role="secondary"]
 ----
-import io.quartz.Scheduled
+import io.jooby.quartz.Scheduled
 
 class SampleJob: Job {
   
