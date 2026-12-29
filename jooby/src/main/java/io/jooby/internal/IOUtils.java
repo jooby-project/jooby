@@ -18,7 +18,7 @@ public class IOUtils {
   }
 
   public static InputStream bounded(InputStream in, long start, long size) throws IOException {
-    in.skip(start);
+    in.skipNBytes(start);
     return new BoundedInputStream(in, size);
   }
 

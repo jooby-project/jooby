@@ -8,7 +8,10 @@ package io.jooby.internal;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
+import java.io.EOFException;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -33,6 +36,49 @@ public class IOUtilsTest {
 
     byte[] result = bounded.readAllBytes();
     assertArrayEquals(new byte[] {2, 3}, result);
+  }
+
+  @Test
+  public void testBoundedWithPartialSkip() throws IOException {
+    InputStream in =
+        new FilterInputStream(new ByteArrayInputStream(new byte[] {0, 1, 2, 3, 4, 5, 6, 7})) {
+          @Override
+          public long skip(long n) throws IOException {
+            return super.skip(Math.min(n, 2));
+          }
+        };
+
+    assertArrayEquals(new byte[] {5, 6}, IOUtils.bounded(in, 5, 2).readAllBytes());
+  }
+
+  @Test
+  public void testBoundedWhenSkipReturnsZero() throws IOException {
+    InputStream in =
+        new FilterInputStream(new ByteArrayInputStream(new byte[] {0, 1, 2, 3, 4})) {
+          @Override
+          public long skip(long n) {
+            return 0;
+          }
+        };
+
+    assertArrayEquals(new byte[] {2, 3}, IOUtils.bounded(in, 2, 2).readAllBytes());
+  }
+
+  @Test
+  public void testBoundedAfterBufferedStreamReset() throws IOException {
+    byte[] data = {0, 1, 2, 3, 4, 5, 6, 7};
+    InputStream in = new BufferedInputStream(new ByteArrayInputStream(data), 4);
+    in.mark(4);
+    in.readNBytes(2);
+    in.reset();
+
+    assertArrayEquals(new byte[] {5, 6}, IOUtils.bounded(in, 5, 2).readAllBytes());
+  }
+
+  @Test
+  public void testBoundedStartPastEndOfStream() {
+    InputStream in = new ByteArrayInputStream(new byte[] {0, 1});
+    assertThrows(EOFException.class, () -> IOUtils.bounded(in, 3, 1));
   }
 
   @Test
