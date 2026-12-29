@@ -9,6 +9,11 @@ import static io.jooby.StatusCode.PARTIAL_CONTENT;
 import static io.jooby.StatusCode.REQUESTED_RANGE_NOT_SATISFIABLE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
@@ -70,6 +75,21 @@ public class ByteRangeTest {
         range -> {
           assertEquals(REQUESTED_RANGE_NOT_SATISFIABLE, range.getStatusCode());
         });
+  }
+
+  @Test
+  public void applyRangeWithPartialSkip() throws IOException {
+    byte[] data = "0123456789".getBytes(StandardCharsets.UTF_8);
+    InputStream in =
+        new FilterInputStream(new ByteArrayInputStream(data)) {
+          @Override
+          public long skip(long n) throws IOException {
+            return super.skip(Math.min(n, 2));
+          }
+        };
+
+    InputStream range = ByteRange.parse("bytes=5-7", 10).apply(in);
+    assertEquals("567", new String(range.readAllBytes(), StandardCharsets.UTF_8));
   }
 
   @Test
