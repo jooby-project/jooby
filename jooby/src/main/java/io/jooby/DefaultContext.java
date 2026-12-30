@@ -320,6 +320,9 @@ public interface DefaultContext extends Context {
     var acceptTypes =
         accept.toList().stream()
             .flatMap(value -> MediaType.parse(value).stream())
+            // A quality value of 0 means "not acceptable" (RFC 9110, Section 12.4.2), so such
+            // a range must never select a produce type.
+            .filter(acceptType -> acceptType.getQuality() > 0)
             .distinct()
             .sorted()
             .toList();
