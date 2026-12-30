@@ -380,6 +380,19 @@ public class DefaultContextTest {
   }
 
   @Test
+  void acceptQualityZeroIsNotAcceptable() {
+    Value acceptHeader = mock(Value.class);
+    when(acceptHeader.isMissing()).thenReturn(false);
+    when(acceptHeader.toList()).thenReturn(Arrays.asList("text/html;q=0, application/json"));
+    doReturn(acceptHeader).when(ctx).header("Accept");
+
+    assertFalse(ctx.accept(MediaType.html));
+    assertTrue(ctx.accept(MediaType.json));
+    assertEquals(
+        MediaType.json, ctx.accept(Arrays.asList(MediaType.html, MediaType.json)));
+  }
+
+  @Test
   void acceptMissingHeader() {
     doReturn(mockMissingValue()).when(ctx).header("Accept");
 
