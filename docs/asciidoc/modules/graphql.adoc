@@ -36,7 +36,7 @@ type Author {
 .Java
 [source, java, role="primary"]
 ----
-import io.jooby.json.Jackson2Module;
+import io.jooby.jackson.Jackson2Module;
 import io.jooby.graphql.GraphQLModule;
 
 {
@@ -56,7 +56,7 @@ import io.jooby.graphql.GraphQLModule;
 .Kotlin
 [source, kt, role="secondary"]
 ----
-import io.jooby.json.Jackson2Module
+import io.jooby.jackson.Jackson2Module
 import io.jooby.graphql.GraphQLModule
 
 {
@@ -88,7 +88,7 @@ the async mode:
 .Async Mode
 [source, java, role="primary"]
 ----
-import io.jooby.json.Jackson2Module;
+import io.jooby.jackson.Jackson2Module;
 import io.jooby.graphql.GraphQLModule;
 
 {
@@ -101,7 +101,7 @@ import io.jooby.graphql.GraphQLModule;
 .Kotlin
 [source, kt, role="secondary"]
 ----
-import io.jooby.json.Jackson2Module
+import io.jooby.jackson.Jackson2Module
 import io.jooby.graphql.GraphQLModule
 
 {
@@ -122,12 +122,12 @@ By default the module only install a HTTP POST route. If you want a HTTP GET:
 .HTTP GET
 [source, java, role="primary"]
 ----
-import io.jooby.json.Jackson2Module;
+import io.jooby.jackson.Jackson2Module;
 import io.jooby.graphql.GraphQLModule;
 
 {
   install(new GraphQLModule(...)
-      .setSupportHttpGet(true)
+      .setSupportGetRequest(true)
   );
 }
 ----
@@ -135,12 +135,12 @@ import io.jooby.graphql.GraphQLModule;
 .Kotlin
 [source, kt, role="secondary"]
 ----
-import io.jooby.json.Jackson2Module
+import io.jooby.jackson.Jackson2Module
 import io.jooby.graphql.GraphQLModule
 
 {
   install(GraphQLModule(...)
-      .setSupportHttpGet(true)
+      .setSupportGetRequest(true)
   )
 }
 ----
@@ -151,12 +151,7 @@ To change the default path: `/graphql` set the `graphql.path` property in your a
 
 === IDE
 
-Jooby comes with supports for two IDE:
-
-- https://github.com/graphql/graphiql[GraphiQL]
-- https://github.com/prisma-labs/graphql-playground[GraphQL Playground]
-
-They are provided as optional dependencies.
+Jooby comes with support for https://github.com/graphql/graphiql[GraphiQL]. It is provided as an optional dependency.
 
 ==== GraphIQL
 
@@ -170,9 +165,9 @@ They are provided as optional dependencies.
 .Java
 [source, java, role="primary"]
 ----
-import io.jooby.json.Jackson2Module;
+import io.jooby.jackson.Jackson2Module;
 import io.jooby.graphql.GraphQLModule;
-import io.jooby.graphql.GraphiQLModule;
+import io.jooby.graphiql.GraphiQLModule;
 
 {
   install(new Jackson2Module());           <1>
@@ -186,9 +181,9 @@ import io.jooby.graphql.GraphiQLModule;
 .Kotlin
 [source, kt, role="secondary"]
 ----
-import io.jooby.json.Jackson2Module
+import io.jooby.jackson.Jackson2Module
 import io.jooby.graphql.GraphQLModule
-import io.jooby.graphql.GraphiQLModule
+import io.jooby.graphiql.GraphiQLModule
 
 {
   install(Jackson2Module())                <1>
@@ -204,50 +199,3 @@ import io.jooby.graphql.GraphiQLModule
 <3> Install GraphiQL
 
 https://github.com/graphql/graphiql[GraphiQL] should be up and running at `/graphql`.
-
-==== GraphQL Playground
-
-1) Add the dependencies:
-
-[dependency, artifactId="jooby-jackson: JSON library, jooby-graphql:GraphQL, jooby-graphiql-playground: GraphQL Playground"]
-.
-
-1) Install
-
-.Java
-[source, java, role="primary"]
-----
-import io.jooby.json.Jackson2Module;
-import io.jooby.graphql.GraphQLModule;
-import io.jooby.graphql.GraphQLPlaygroundModule;
-
-{
-  install(new Jackson2Module());                    <1>
-
-  install(new GraphQLModule(...));                 <2>
-
-  install(new GraphQLPlaygroundModule());          <3>
-}
-----
-
-.Kotlin
-[source, kt, role="secondary"]
-----
-import io.jooby.json.Jackson2Module
-import io.jooby.graphql.GraphQLModule
-import io.jooby.graphql.GraphQLPlaygroundModule
-
-{
-  install(Jackson2Module())                         <1>
-
-  install(GraphQLModule(...))                      <2>
-
-  install(GraphQLPlaygroundModule())               <3>
-}
-----
-
-<1> Install Jackson
-<2> Install GraphQL
-<3> Install GraphQL Playground
-
-https://github.com/prisma-labs/graphql-playground[GraphQL Playground] should be up and running at `/graphql`.
